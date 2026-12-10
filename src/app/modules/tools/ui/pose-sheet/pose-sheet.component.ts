@@ -29,6 +29,7 @@ import { ServerUrlPipe } from '@pipes/server-url.pipe';
 import { UiIcon } from '@shared/components/ui-icon/ui-icon.component';
 import { LightingSelectComponent } from '@shared/components/lighting/lighting-select.component';
 import { LookIntensity } from '@shared/components/lighting/lighting-templates';
+import { SplitResizableDirective } from '@shared/components/split-resizable/split-resizable.directive';
 import { preferredImageResolution } from '@utils/image-resolution';
 
 import {
@@ -63,6 +64,7 @@ const PROGRESS_EXPECTED_MS = 75_000;
     ServerUrlPipe,
     UiIcon,
     LightingSelectComponent,
+    SplitResizableDirective,
   ],
   templateUrl: './pose-sheet.component.html',
   styleUrl: './pose-sheet.component.css',

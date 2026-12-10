@@ -30,6 +30,7 @@ import { ServerUrlPipe } from '@pipes/server-url.pipe';
 import { UiIcon } from '@shared/components/ui-icon/ui-icon.component';
 import { LightingSelectComponent } from '@shared/components/lighting/lighting-select.component';
 import { LookIntensity } from '@shared/components/lighting/lighting-templates';
+import { SplitResizableDirective } from '@shared/components/split-resizable/split-resizable.directive';
 import { downloadRemoteFile } from '@utils/download-url';
 import { environment } from '@env/environment';
 
@@ -72,6 +73,7 @@ const PROGRESS_EXPECTED_MS = 75_000;
     ServerUrlPipe,
     UiIcon,
     LightingSelectComponent,
+    SplitResizableDirective,
   ],
   templateUrl: './image-lab.component.html',
   styleUrl: './image-lab.component.css',
