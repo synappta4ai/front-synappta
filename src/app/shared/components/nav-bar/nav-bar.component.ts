@@ -77,6 +77,12 @@ export class NavBarComponent {
         routerLink: '/tools/image-lab',
       },
       {
+        label: t('TOOLS.PROHANCER'),
+        description: t('TOOLS.PROHANCER_DESC'),
+        icon: 'md md-auto_fix_high',
+        routerLink: '/tools/prohancer',
+      },
+      {
         label: t('TOOLS.EDITOR'),
         description: t('TOOLS.EDITOR_DESC'),
         icon: 'md md-content_cut',

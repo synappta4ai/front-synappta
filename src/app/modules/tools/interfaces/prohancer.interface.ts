@@ -1,0 +1,69 @@
+import type { LookIntensity } from '@shared/components/lighting/lighting-templates';
+
+/** Formato de salida que produce el Prohancer. */
+export type ProhancerFormat = 'video' | 'image';
+
+/** Tipo de archivo de un insumo etiquetado. */
+export type ProhancerAssetKind = 'image' | 'video' | 'audio';
+
+/** Rol del insumo dentro del prompt (lo que representa para el modelo). */
+export type ProhancerAssetRole =
+  'person' | 'product' | 'environment' | 'prop' | 'voiceover' | 'music' | 'dialogue' | 'reference';
+
+export interface ProhancerAsset {
+  /** Id del archivo subido a la biblioteca. */
+  id: string;
+  name: string;
+  kind: ProhancerAssetKind;
+  role: ProhancerAssetRole;
+  /** Miniatura o URL para la vista previa (vacía para audio). */
+  url: string;
+}
+
+export interface ProhancerAssetPayload {
+  file_id: string;
+  name: string;
+  tag: string;
+  kind: ProhancerAssetKind;
+  role: ProhancerAssetRole;
+}
+
+export interface ProhancerRefineRequest {
+  prompt: string;
+  format: ProhancerFormat;
+  model?: string;
+  shot_count?: number;
+  cuts_per_shot?: number;
+  total_duration_s?: number;
+  aspect_ratio?: string;
+  target_model?: string;
+  assets: ProhancerAssetPayload[];
+  look?: string;
+  look_id?: string;
+  look_intensity?: LookIntensity;
+  lighting?: string;
+  camera_movements?: string;
+  notes?: string;
+  /** Instrucción libre del usuario: la mejora que quiere aplicar al prompt. */
+  user_instruction?: string;
+}
+
+export interface ProhancerPrompt {
+  index: number;
+  title?: string;
+  timecode?: string;
+  prompt: string;
+}
+
+export interface ProhancerRefineResponse {
+  text: string;
+  format: ProhancerFormat;
+  prompts: ProhancerPrompt[];
+  model: string;
+  usage?: {
+    prompt_tokens?: number;
+    completion_tokens?: number;
+    cost_usd?: number;
+  };
+  warnings?: string[];
+}
