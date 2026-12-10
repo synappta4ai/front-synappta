@@ -20,6 +20,11 @@ import { SelectButton } from 'primeng/selectbutton';
 import { Tag } from 'primeng/tag';
 
 import { ModelSelectComponent } from '@modules/agency/ui/model-select/model-select.component';
+import {
+  highlightPrompt,
+  PromptSegment,
+  PromptTone,
+} from '@modules/agency/ui/agency/agency-prompt-highlight';
 import { LibraryService } from '@modules/library/services';
 import { ServerUrlPipe } from '@pipes/server-url.pipe';
 import { CameraMovementSelectComponent } from '@shared/components/camera/camera-movement-select.component';
@@ -27,6 +32,7 @@ import { cameraMovementPrompt } from '@shared/components/camera/camera-movements
 import { LightingSelectComponent } from '@shared/components/lighting/lighting-select.component';
 import { LookIntensity } from '@shared/components/lighting/lighting-templates';
 import { SplitResizableDirective } from '@shared/components/split-resizable/split-resizable.directive';
+import { ScrollMirrorDirective } from '@shared/components/scroll-mirror/scroll-mirror.directive';
 
 import {
   ProhancerAsset,
@@ -36,6 +42,8 @@ import {
   ProhancerFormat,
   ProhancerPrompt,
   ProhancerRefineRequest,
+  TOOLS_LOADING_POSTER,
+  TOOLS_LOADING_VIDEO,
 } from '../../interfaces';
 import { ProhancerService } from '../../services';
 
@@ -44,6 +52,8 @@ const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
 const AUDIO_TYPES = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/ogg', 'audio/x-wav'];
 const MAX_CUTS = 15;
+/** Cerebro preferido por defecto: Deepseek v4.1 Flash 1017. */
+const PREFERRED_BRAIN = 'openrouter/deepseek/deepseek-v4.1-flash-1017';
 
 interface RoleOption {
   value: ProhancerAssetRole;
@@ -69,6 +79,41 @@ function tagAssets(assets: readonly ProhancerAsset[]): readonly TaggedAsset[] {
     const ext = dot > 0 ? base.slice(dot) : '';
     return { ...asset, tag: '@' + stem + '-' + count + ext };
   });
+}
+
+/** Tono de color de cada tag según el tipo/rol del asset subido. */
+function prohancerPromptKinds(
+  assets: readonly TaggedAsset[],
+): ReadonlyMap<string, PromptTone | null> {
+  const kinds = new Map<string, PromptTone | null>();
+  for (const asset of assets) {
+    const key = asset.tag.toLowerCase();
+    if (asset.kind === 'video') {
+      kinds.set(key, 'video');
+      continue;
+    }
+    if (asset.kind === 'audio') {
+      kinds.set(key, 'audio');
+      continue;
+    }
+    switch (asset.role) {
+      case 'person':
+        kinds.set(key, 'character');
+        break;
+      case 'environment':
+        kinds.set(key, 'location');
+        break;
+      case 'prop':
+        kinds.set(key, 'props');
+        break;
+      case 'product':
+        kinds.set(key, 'product');
+        break;
+      default:
+        kinds.set(key, 'product');
+    }
+  }
+  return kinds;
 }
 
 function assetKind(mime: string): ProhancerAssetKind | null {
@@ -125,6 +170,7 @@ function categoryFor(kind: ProhancerAssetKind): string {
     LightingSelectComponent,
     CameraMovementSelectComponent,
     SplitResizableDirective,
+    ScrollMirrorDirective,
   ],
   templateUrl: './prohancer.component.html',
   styleUrl: './prohancer.component.css',
@@ -148,12 +194,22 @@ export class ProhancerComponent {
   protected readonly camera = signal<string[]>([]);
   protected readonly model = signal('');
 
+  /** Look/cámara elegidos por toma (fallback al selector global). */
+  private readonly promptLookValues = signal<Record<number, string | null>>({});
+  private readonly promptIntensityValues = signal<Record<number, LookIntensity>>({});
+  private readonly promptCameraValues = signal<Record<number, string[]>>({});
+  private readonly promptLanguages = signal<Record<number, 'en' | 'es'>>({});
+  protected readonly translating = signal<number | null>(null);
+
   protected readonly generating = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly result = signal<readonly ProhancerPrompt[]>([]);
   protected readonly warnings = signal<readonly string[]>([]);
   protected readonly resultModel = signal('');
   protected readonly copied = signal<number | null>(null);
+  protected readonly loadingVideo = TOOLS_LOADING_VIDEO;
+  protected readonly loadingPoster = TOOLS_LOADING_POSTER;
+  protected readonly preferredBrains: readonly string[] = [PREFERRED_BRAIN];
 
   protected readonly formatOptions = computed(() => {
     this.translate.currentLang();
@@ -175,6 +231,17 @@ export class ProhancerComponent {
   });
 
   protected readonly taggedAssets = computed(() => tagAssets(this.assets()));
+
+  private readonly promptTones = computed(() => prohancerPromptKinds(this.taggedAssets()));
+
+  private readonly resultSegments = computed<ReadonlyMap<number, readonly PromptSegment[]>>(() => {
+    const kinds = this.promptTones();
+    const segments = new Map<number, readonly PromptSegment[]>();
+    for (const prompt of this.result()) {
+      segments.set(prompt.index, highlightPrompt(prompt.prompt, [], kinds));
+    }
+    return segments;
+  });
 
   protected readonly canRefine = computed(
     () => this.prompt().trim().length > 0 && !this.generating() && !this.uploading(),
@@ -280,17 +347,83 @@ export class ProhancerComponent {
     ];
   }
 
+  protected segmentsFor(index: number): readonly PromptSegment[] {
+    return this.resultSegments().get(index) ?? [];
+  }
+
+  protected promptLook(index: number): string | null {
+    return this.promptLookValues()[index] ?? this.lighting();
+  }
+
+  protected promptLookIntensity(index: number): LookIntensity {
+    return this.promptIntensityValues()[index] ?? this.lookIntensity();
+  }
+
+  protected promptCamera(index: number): string[] {
+    return this.promptCameraValues()[index] ?? this.camera();
+  }
+
+  protected setPromptLook(index: number, value: string | null): void {
+    this.promptLookValues.update((map) => ({ ...map, [index]: value }));
+  }
+
+  protected setPromptLookIntensity(index: number, value: LookIntensity): void {
+    this.promptIntensityValues.update((map) => ({ ...map, [index]: value }));
+  }
+
+  protected setPromptCamera(index: number, value: string[]): void {
+    this.promptCameraValues.update((map) => ({ ...map, [index]: value }));
+  }
+
+  protected updatePromptText(index: number, text: string): void {
+    this.result.update((list) =>
+      list.map((prompt) => (prompt.index === index ? { ...prompt, prompt: text } : prompt)),
+    );
+  }
+
+  protected promptLanguage(index: number): 'en' | 'es' {
+    return this.promptLanguages()[index] ?? 'en';
+  }
+
+  protected translatePrompt(prompt: ProhancerPrompt): void {
+    if (this.translating() !== null) {
+      return;
+    }
+    const target = this.promptLanguage(prompt.index) === 'en' ? 'es' : 'en';
+    this.translating.set(prompt.index);
+    this.error.set(null);
+    this.prohancer
+      .translate({
+        text: prompt.prompt,
+        target_language: target,
+        model: this.model() || undefined,
+      })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.translating.set(null)),
+      )
+      .subscribe({
+        next: (response) => {
+          this.updatePromptText(prompt.index, response.text);
+          this.promptLanguages.update((map) => ({ ...map, [prompt.index]: target }));
+        },
+        error: (err: unknown) =>
+          this.error.set(this.describeError(err, 'TOOLS.PROHANCER_TRANSLATE_ERROR')),
+      });
+  }
+
   protected refine(): void {
     if (!this.canRefine()) {
       return;
     }
+    const payload = this.buildPayload();
     this.generating.set(true);
     this.error.set(null);
     this.warnings.set([]);
     this.result.set([]);
     this.copied.set(null);
     this.prohancer
-      .refine(this.buildPayload())
+      .refine(payload)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.generating.set(false)),
@@ -304,7 +437,7 @@ export class ProhancerComponent {
             this.error.set(this.translate.instant('TOOLS.PROHANCER_EMPTY'));
           }
         },
-        error: (err: unknown) => this.error.set(this.describeError(err)),
+        error: (err: unknown) => this.error.set(this.describeError(err, 'TOOLS.PROHANCER_ERROR')),
       });
   }
 
@@ -344,6 +477,10 @@ export class ProhancerComponent {
     this.lighting.set(null);
     this.lookIntensity.set('medium');
     this.camera.set([]);
+    this.promptLookValues.set({});
+    this.promptIntensityValues.set({});
+    this.promptCameraValues.set({});
+    this.promptLanguages.set({});
     this.result.set([]);
     this.warnings.set([]);
     this.error.set(null);
@@ -360,6 +497,23 @@ export class ProhancerComponent {
       role: asset.role,
     }));
     const camera = cameraMovementPrompt(this.camera());
+    const promptOverrides = this.result().flatMap((prompt) => {
+      const look = this.promptLookValues()[prompt.index];
+      const intensity = this.promptIntensityValues()[prompt.index];
+      const promptCamera = this.promptCameraValues()[prompt.index];
+      if (look === undefined && intensity === undefined && promptCamera === undefined) {
+        return [];
+      }
+      const cameraBlock = promptCamera ? cameraMovementPrompt(promptCamera) : '';
+      return [
+        {
+          index: prompt.index,
+          look_id: look ?? undefined,
+          look_intensity: look ? (intensity ?? this.lookIntensity()) : undefined,
+          camera_movements: cameraBlock || undefined,
+        },
+      ];
+    });
     return {
       prompt: this.prompt().trim(),
       format,
@@ -373,11 +527,12 @@ export class ProhancerComponent {
       look_id: this.lighting() || undefined,
       look_intensity: this.lighting() ? this.lookIntensity() : undefined,
       camera_movements: camera || undefined,
+      prompt_overrides: promptOverrides.length ? promptOverrides : undefined,
       user_instruction: this.instruction().trim() || undefined,
     };
   }
 
-  private describeError(err: unknown): string {
+  private describeError(err: unknown, fallbackKey = 'TOOLS.PROHANCER_ERROR'): string {
     const http = err as Partial<HttpErrorResponse> | null;
     const payload = http?.error;
     let message = '';
@@ -392,6 +547,6 @@ export class ProhancerComponent {
     if (!message && typeof http?.message === 'string') {
       message = http.message;
     }
-    return message.trim() || this.translate.instant('TOOLS.PROHANCER_ERROR');
+    return message.trim() || this.translate.instant(fallbackKey);
   }
 }

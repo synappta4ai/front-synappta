@@ -35,7 +35,36 @@
   width: 100%;
 }
 
-.prohancer-prompt {
+/* Fila compacta: formato | cortes | duración. */
+.prohancer-config-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.prohancer-config-grid--video {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.prohancer-config-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.prohancer-config-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-ink-muted-on-dark);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.prohancer-original {
   min-height: 150px;
   line-height: 1.55;
 }
@@ -291,19 +320,144 @@
   border-radius: 12px;
   background: var(--color-surface-2);
   overflow: hidden;
+  flex: 0 0 auto;
 }
 
 .prohancer-prompt-head {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+  row-gap: 6px;
   padding: 8px 12px;
   border-bottom: 1px solid var(--color-surface-border);
   background: var(--color-surface);
 }
 
-.prohancer-prompt-head p-button {
+.prohancer-prompt-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1 1 340px;
+  gap: 6px;
   margin-left: auto;
+  min-width: 0;
+}
+
+.prohancer-prompt-controls app-lighting-select,
+.prohancer-prompt-controls app-camera-movement-select {
+  display: block;
+  flex: 1 1 170px;
+  min-width: 140px;
+  max-width: 250px;
+}
+
+.prohancer-prompt-head p-button {
+  margin-left: 0;
+}
+
+/* Botón de traducción EN/ES por prompt. */
+.prohancer-translate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 42px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--color-surface-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-2);
+  color: var(--color-ink-on-dark);
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    border-color 120ms var(--ease-app),
+    color 120ms var(--ease-app);
+}
+
+.prohancer-translate:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.prohancer-translate:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.prohancer-translate-mark {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.prohancer-translate-target {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+
+.prohancer-translate i {
+  font-size: 14px;
+}
+
+/* Editor del prompt final: textarea transparente sobre overlay coloreado. */
+.prohancer-prompt-editor {
+  position: relative;
+  height: clamp(180px, 26vh, 420px);
+  min-height: 120px;
+  max-height: 75vh;
+  resize: vertical;
+  overflow: hidden;
+}
+
+.prohancer-prompt-overlay,
+.prohancer-prompt-input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 12px 14px 16px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.prohancer-prompt-overlay {
+  overflow: hidden;
+  color: var(--color-ink-on-dark);
+  pointer-events: none;
+}
+
+.prohancer-prompt-input {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--color-ink-on-dark);
+  overflow: auto;
+  resize: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-surface-border-strong) transparent;
+}
+
+.prohancer-prompt-input::selection {
+  background: color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+
+.prohancer-prompt-input::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.prohancer-prompt-input::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--color-surface-border-strong);
 }
 
 .prohancer-prompt-index {
@@ -315,12 +469,13 @@
   height: 22px;
   border-radius: 999px;
   background: var(--color-accent);
-  color: var(--color-ink-on-accent, #fff);
+  color: var(--color-on-accent);
   font-size: 11px;
   font-weight: 700;
 }
 
 .prohancer-prompt-title {
+  flex: 1 1 100px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -330,50 +485,39 @@
   text-transform: uppercase;
 }
 
-.prohancer-prompt-text {
-  margin: 0;
-  padding: 12px 14px 16px;
-  color: var(--color-ink-on-dark);
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 12.5px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
 .prohancer-loading {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  gap: 14px;
   flex: 1 1 auto;
   min-height: 280px;
+  overflow: hidden;
   border: 1px dashed var(--color-surface-border);
   border-radius: 12px;
   color: var(--color-ink-muted-on-dark);
   font-size: 13px;
 }
 
-.prohancer-loading i {
-  font-size: 34px;
-  color: var(--color-accent);
+.prohancer-loading-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.8;
+  pointer-events: none;
 }
 
-.prohancer-pulse {
-  animation: prohancer-pulse 1.4s ease-in-out infinite;
-}
-
-@keyframes prohancer-pulse {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(0.94);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.06);
-  }
+.prohancer-loading-label {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 16px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-scrim) 66%, transparent);
+  color: var(--color-ink-on-scrim);
+  font-weight: 600;
 }
 
 .pose-empty {

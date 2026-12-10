@@ -28,6 +28,15 @@ export interface ProhancerAssetPayload {
   role: ProhancerAssetRole;
 }
 
+export interface ProhancerPromptOverride {
+  index: number;
+  look?: string;
+  look_id?: string;
+  look_intensity?: LookIntensity;
+  lighting?: string;
+  camera_movements?: string;
+}
+
 export interface ProhancerRefineRequest {
   prompt: string;
   format: ProhancerFormat;
@@ -43,6 +52,7 @@ export interface ProhancerRefineRequest {
   look_intensity?: LookIntensity;
   lighting?: string;
   camera_movements?: string;
+  prompt_overrides?: ProhancerPromptOverride[];
   notes?: string;
   /** Instrucción libre del usuario: la mejora que quiere aplicar al prompt. */
   user_instruction?: string;
@@ -53,6 +63,22 @@ export interface ProhancerPrompt {
   title?: string;
   timecode?: string;
   prompt: string;
+}
+
+export interface ProhancerTranslateRequest {
+  text: string;
+  target_language: 'es' | 'en';
+  model?: string;
+}
+
+export interface ProhancerTranslateResponse {
+  text: string;
+  model: string;
+  usage?: {
+    prompt_tokens?: number;
+    completion_tokens?: number;
+    cost_usd?: number;
+  };
 }
 
 export interface ProhancerRefineResponse {

@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { ApiResponse } from '@interfaces/api.interface';
 import { environment } from '@env/environment';
 import { ProhancerRefineRequest, ProhancerRefineResponse } from '../interfaces';
+import { ProhancerTranslateRequest, ProhancerTranslateResponse } from '../interfaces';
 
 /** Única capa que toca HttpClient para el refinador de prompts. */
 @Injectable({ providedIn: 'root' })
@@ -15,6 +16,15 @@ export class ProhancerApiRepository {
   refine(payload: ProhancerRefineRequest): Observable<ApiResponse<ProhancerRefineResponse>> {
     return this.http.post<ApiResponse<ProhancerRefineResponse>>(
       `${this.apiUrl}/writing-copilot/refine`,
+      payload,
+    );
+  }
+
+  translate(
+    payload: ProhancerTranslateRequest,
+  ): Observable<ApiResponse<ProhancerTranslateResponse>> {
+    return this.http.post<ApiResponse<ProhancerTranslateResponse>>(
+      `${this.apiUrl}/writing-copilot/translate`,
       payload,
     );
   }
