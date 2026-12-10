@@ -264,6 +264,26 @@ herramienta nueva y a las existentes.
 - Si un elemento concreto no puede rescalarse (p. ej. una grilla de tarjetas),
   documentar el motivo en el commit/PR. La regla por defecto es que sí.
 
+## Prompts editables y bilingües (regla permanente)
+
+- Toda caja de texto que muestre un prompt debe ser **editable in-place**
+  (textarea con overlay coloreado y scroll espejado), no solo de lectura. El
+  usuario ajusta una sección chica sin recrear todo el prompt.
+- Los prompts finales se editan y copian sin pasar por «Recrear»; «Recrear» se
+  usa para aplicar look/cámara por toma o una instrucción del chat.
+- Cada prompt ofrece traducción **EN↔ES** preservando `@tags`, `TIMECODE`,
+  headers `PROMPT n de N` y saltos de línea.
+- Cerebro por defecto: **Deepseek v4.1 Flash 1017**
+  (`openrouter/deepseek/deepseek-v4.1-flash-1017`). Los generadores de imagen y
+  video no cambian.
+
+## Saldos de proveedores (navbar)
+
+- El navbar muestra badges con el logo de OpenRouter y Higgsfield; el saldo se
+  revela al hacer clic, nunca en texto permanente.
+- OpenRouter devuelve saldo real (`GET /credentials/balances`); Higgsfield solo
+  expone gasto mensual (`usage_only`). No inventar un saldo de Higgsfield.
+
 ## Buenas prácticas generales
 
 - Componentes pequeños y con una sola responsabilidad.
