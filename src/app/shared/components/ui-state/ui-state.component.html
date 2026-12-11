@@ -1,0 +1,35 @@
+@if (kind() === 'loading') {
+  <div class="ui-state ui-state--loading" role="status" [attr.aria-label]="title() || defaultTitle()">
+    <div class="skel skel--title"></div>
+    <div class="skel skel--line"></div>
+    <div class="skel skel--line skel--short"></div>
+  </div>
+} @else {
+  <div class="ui-state" [class.ui-state--error]="kind() === 'error'">
+    <span class="md {{ icon() }} ui-state__icon" aria-hidden="true"></span>
+    <p class="ui-state__title">{{ title() || defaultTitle() }}</p>
+    @if (message()) {
+      <p class="ui-state__message">{{ message() }}</p>
+    }
+    <div class="ui-state__actions">
+      @if (actionLabel()) {
+        <button type="button" class="ui-state__action" (click)="action.emit()">
+          {{ actionLabel() }}
+        </button>
+      }
+      @if (hasDetail()) {
+        <button
+          type="button"
+          class="ui-state__toggle"
+          [attr.aria-expanded]="opened()"
+          (click)="toggleDetail()"
+        >
+          {{ opened() ? 'Ocultar detalle' : 'Ver detalle' }}
+        </button>
+      }
+    </div>
+    @if (hasDetail() && opened()) {
+      <pre class="ui-state__detail">{{ detail() }}</pre>
+    }
+  </div>
+}

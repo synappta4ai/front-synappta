@@ -1,9 +1,19 @@
 @if (loading()) {
-  <p class="muted small">{{ 'SHARED.MODEL_SELECT_LOADING' | translate }}</p>
+  <app-ui-state kind="loading" />
 } @else if (failed()) {
-  <p class="muted small">{{ 'SHARED.MODEL_SELECT_ERROR' | translate }}</p>
+  <app-ui-state
+    kind="error"
+    [title]="'SHARED.MODEL_STATE_ERROR_TITLE' | translate"
+    [message]="'SHARED.MODEL_SELECT_ERROR' | translate"
+    [actionLabel]="'SHARED.MODEL_STATE_RETRY' | translate"
+    (action)="reload()"
+  />
 } @else if (empty()) {
-  <p class="muted small">{{ 'SHARED.MODEL_SELECT_EMPTY' | translate }}</p>
+  <app-ui-state
+    kind="empty"
+    [title]="'SHARED.MODEL_STATE_EMPTY_TITLE' | translate"
+    [message]="'SHARED.MODEL_SELECT_EMPTY' | translate"
+  />
 } @else {
   <p-select
     [inputId]="inputId()"

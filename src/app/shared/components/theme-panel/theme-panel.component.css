@@ -82,7 +82,7 @@
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2 var(--ease-app), background-color 0.2 var(--ease-app), border-color 0.2 var(--ease-app), box-shadow 0.2 var(--ease-app), opacity 0.2 var(--ease-app), transform 0.2 var(--ease-app);
   text-align: left;
   width: 100%;
 }
@@ -141,7 +141,7 @@
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2 var(--ease-app), background-color 0.2 var(--ease-app), border-color 0.2 var(--ease-app), box-shadow 0.2 var(--ease-app), opacity 0.2 var(--ease-app), transform 0.2 var(--ease-app);
 }
 
 .color-btn:hover {
@@ -186,7 +186,7 @@
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2 var(--ease-app), background-color 0.2 var(--ease-app), border-color 0.2 var(--ease-app), box-shadow 0.2 var(--ease-app), opacity 0.2 var(--ease-app), transform 0.2 var(--ease-app);
 }
 
 .mode-btn:hover {
@@ -365,7 +365,7 @@
   color: transparent;
   font-size: 1.25rem;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2 var(--ease-app), background-color 0.2 var(--ease-app), border-color 0.2 var(--ease-app), box-shadow 0.2 var(--ease-app), opacity 0.2 var(--ease-app), transform 0.2 var(--ease-app);
   padding: 0;
 }
 

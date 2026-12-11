@@ -24,6 +24,8 @@ import { Tag } from 'primeng/tag';
 import { AiModel, StatusOutput } from '@modules/agency/interfaces';
 import { ModelSelectComponent } from '@modules/agency/ui/model-select/model-select.component';
 import { ActiveProjectPickerComponent } from '@modules/projects/ui/active-project-picker/active-project-picker.component';
+import { ActiveProjectStore } from '@modules/projects/services';
+import { CollapsiblePanelComponent } from '@shared/components/collapsible-panel/collapsible-panel.component';
 import { FileAsset } from '@modules/library/interfaces';
 import { LibraryService } from '@modules/library/services';
 import { ServerUrlPipe } from '@pipes/server-url.pipe';
@@ -75,6 +77,7 @@ interface LocationViewResult {
     Message,
     ModelSelectComponent,
     ActiveProjectPickerComponent,
+    CollapsiblePanelComponent,
     Select,
     Tag,
     ServerUrlPipe,
@@ -121,6 +124,13 @@ export class LocationComponent implements OnInit {
   /** Modelo completo, para leer ratios y resoluciones soportadas. */
   protected readonly activeModel = signal<AiModel | null>(null);
 
+  /** Resumen visible con el panel contraído. */
+  private readonly projectStore = inject(ActiveProjectStore);
+  protected readonly projectSummary = computed(() => this.projectStore.projectName() || null);
+  protected readonly modelSummary = computed(() => {
+    const model = this.activeModel();
+    return model?.display_name || model?.name || null;
+  });
   protected readonly selectedViews = signal<readonly LocationView[]>([LOCATION_DEFAULT_VIEW]);
 
   /** Formato de salida: el usuario puede cambiarlo; el default es 16:9 / 2K. */

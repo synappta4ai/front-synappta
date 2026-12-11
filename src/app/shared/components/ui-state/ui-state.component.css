@@ -1,0 +1,147 @@
+:host {
+  display: block;
+}
+
+.ui-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--color-surface-border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+  text-align: center;
+}
+
+.ui-state__icon {
+  font-size: 22px;
+  color: var(--color-ink-muted);
+}
+
+.ui-state--error .ui-state__icon {
+  color: var(--color-danger-ink);
+}
+
+.ui-state__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.ui-state__message {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+
+.ui-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.ui-state__action {
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-surface-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-app);
+}
+
+.ui-state__action:hover {
+  background: var(--color-accent-hover);
+}
+
+.ui-state__toggle {
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-muted);
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ui-state__toggle:hover {
+  color: var(--color-ink);
+}
+
+.ui-state__detail {
+  max-width: min(60ch, 100%);
+  max-height: 8rem;
+  overflow: auto;
+  margin: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-ink-muted);
+  font-size: 11px;
+  text-align: left;
+  white-space: pre-wrap;
+  resize: vertical;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Loading: esqueleto con la forma del contenido, sin salto de layout. */
+.ui-state--loading {
+  align-items: stretch;
+  gap: var(--space-2);
+  border-style: solid;
+  border-color: transparent;
+  background: transparent;
+}
+
+.skel {
+  height: 12px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-2) 0%,
+    var(--color-surface-hover) 50%,
+    var(--color-surface-2) 100%
+  );
+  background-size: 200% 100%;
+  animation: ui-state-shimmer 1.2s var(--ease-app) infinite;
+}
+
+.skel--title {
+  height: 16px;
+  width: 40%;
+}
+
+.skel--short {
+  width: 65%;
+}
+
+@keyframes ui-state-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skel {
+    animation: none;
+  }
+}

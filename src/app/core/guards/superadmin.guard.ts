@@ -18,7 +18,7 @@ export const superadminGuard: CanActivateFn = async () => {
   const user = sessionStore.currentUser();
 
   if (!user || user.role_level !== 0) {
-    return router.createUrlTree(['/agency']);
+    return router.createUrlTree(['/agentes']);
   }
 
   return true;
