@@ -16,7 +16,7 @@
   height: 40px;
   border-radius: 14px;
   background: var(--color-surface-hover);
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .viewer-head__title {
@@ -95,7 +95,7 @@
 }
 
 .icon-btn:hover:not(:disabled) {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
 
@@ -196,7 +196,7 @@
 }
 
 .edit-thumb.active {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
 }
 
 .edit-thumb img {
@@ -219,7 +219,7 @@
 }
 
 .edit-thumb--add:hover:not(:disabled) {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
 
@@ -276,7 +276,7 @@
   border: 1px solid var(--color-surface-border);
   border-radius: 6px;
   background: var(--color-surface-hover);
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-size: 11.5px;
 }
 
@@ -317,7 +317,7 @@
   border: 1px dashed var(--color-surface-border);
   border-radius: 10px;
   background: transparent;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;

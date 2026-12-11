@@ -93,7 +93,7 @@
 }
 
 .menu-item.logout:hover {
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
 }
 
 .menu-icon {
@@ -151,7 +151,7 @@
 
 .color-btn.active {
   background-color: var(--color-surface-hover);
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   color: var(--color-ink-on-dark);
 }
 
@@ -196,7 +196,7 @@
 
 .mode-btn.active {
   background-color: var(--color-accent);
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   color: var(--color-on-accent);
 }
 
@@ -397,7 +397,7 @@
   padding: 0;
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   cursor: pointer;
   transition: color 0.2s ease;
 }
@@ -409,7 +409,7 @@
 }
 
 .avatar-action--danger:hover {
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
 }
 
 .avatar-action-sep {
@@ -421,5 +421,5 @@
   margin: -0.5rem 0 0;
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
 }

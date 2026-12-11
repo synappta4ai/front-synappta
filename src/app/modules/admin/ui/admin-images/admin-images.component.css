@@ -367,7 +367,7 @@
   border-radius: 999px;
   background: var(--color-surface-2);
   border: 1px solid var(--color-surface-border);
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-size: 26px;
 }
 
