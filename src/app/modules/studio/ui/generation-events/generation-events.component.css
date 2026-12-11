@@ -52,7 +52,7 @@
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: color 0.15 var(--ease-app), background-color 0.15 var(--ease-app), border-color 0.15 var(--ease-app), box-shadow 0.15 var(--ease-app), opacity 0.15 var(--ease-app), transform 0.15 var(--ease-app);
 }
 
 .filter-chip:hover {
@@ -128,7 +128,7 @@
 }
 
 .event-card.selected {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   background: var(--color-surface-2);
   box-shadow: 0 0 0 1px var(--color-accent);
 }
@@ -186,7 +186,7 @@
 .card-foot .pct {
   font-size: 12px;
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .card-foot .meta {

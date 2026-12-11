@@ -1643,6 +1643,12 @@
                                         : 'AGENCY.STUDIO.RATE_GOOD'
                                       ) | translate
                                     "
+                                    [attr.aria-label]="
+                                      (take.ratingGood
+                                        ? 'AGENCY.STUDIO.RATE_GOOD_REMOVE'
+                                        : 'AGENCY.STUDIO.RATE_GOOD'
+                                      ) | translate
+                                    "
                                     (click)="rateTake(take, 'good')"
                                   >
                                     <i class="md md-check"></i>
@@ -1652,6 +1658,12 @@
                                     class="log-rating-check"
                                     [class.active]="take.ratingFinal"
                                     [title]="
+                                      (take.ratingFinal
+                                        ? 'AGENCY.STUDIO.RATE_FINAL_REMOVE'
+                                        : 'AGENCY.STUDIO.RATE_FINAL'
+                                      ) | translate
+                                    "
+                                    [attr.aria-label]="
                                       (take.ratingFinal
                                         ? 'AGENCY.STUDIO.RATE_FINAL_REMOVE'
                                         : 'AGENCY.STUDIO.RATE_FINAL'
@@ -2058,6 +2070,12 @@
                                             : 'AGENCY.STUDIO.RATE_GOOD'
                                           ) | translate
                                         "
+                                        [attr.aria-label]="
+                                          (take.ratingGood
+                                            ? 'AGENCY.STUDIO.RATE_GOOD_REMOVE'
+                                            : 'AGENCY.STUDIO.RATE_GOOD'
+                                          ) | translate
+                                        "
                                         (click)="rateTake(take, 'good')"
                                       >
                                         <i class="md md-check"></i>
@@ -2067,6 +2085,12 @@
                                         class="log-rating-check"
                                         [class.active]="take.ratingFinal"
                                         [title]="
+                                          (take.ratingFinal
+                                            ? 'AGENCY.STUDIO.RATE_FINAL_REMOVE'
+                                            : 'AGENCY.STUDIO.RATE_FINAL'
+                                          ) | translate
+                                        "
+                                        [attr.aria-label]="
                                           (take.ratingFinal
                                             ? 'AGENCY.STUDIO.RATE_FINAL_REMOVE'
                                             : 'AGENCY.STUDIO.RATE_FINAL'
@@ -2746,6 +2770,12 @@
                         : 'AGENCY.STUDIO.RATE_GOOD'
                       ) | translate
                     "
+                    [attr.aria-label]="
+                      (take.ratingGood
+                        ? 'AGENCY.STUDIO.RATE_GOOD_REMOVE'
+                        : 'AGENCY.STUDIO.RATE_GOOD'
+                      ) | translate
+                    "
                     (click)="rateTake(take, 'good')"
                   >
                     <i class="md md-check"></i>
@@ -2755,6 +2785,12 @@
                     class="log-rating-check"
                     [class.active]="take.ratingFinal"
                     [title]="
+                      (take.ratingFinal
+                        ? 'AGENCY.STUDIO.RATE_FINAL_REMOVE'
+                        : 'AGENCY.STUDIO.RATE_FINAL'
+                      ) | translate
+                    "
+                    [attr.aria-label]="
                       (take.ratingFinal
                         ? 'AGENCY.STUDIO.RATE_FINAL_REMOVE'
                         : 'AGENCY.STUDIO.RATE_FINAL'

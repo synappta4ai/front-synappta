@@ -12,15 +12,15 @@ import {
 
 test.describe('agency', () => {
   test('renders the inmobiliaria flow page', async ({ authedPage: page }) => {
-    await page.goto('/agency');
+    await page.goto('/agentes');
     await expectPageTitle(page, 'Agencia · Flujo de Inmobiliaria');
   });
 
-  test('/agency es solo el flujo Inmobiliaria con modelo por paso', async ({
+  test('/agentes es solo el flujo Inmobiliaria con modelo por paso', async ({
     authedPage: page,
   }) => {
     test.setTimeout(60_000);
-    await page.goto('/agency');
+    await page.goto('/agentes');
     await expectPageTitle(page, 'Agencia · Flujo de Inmobiliaria');
     await waitForHydration(page);
 
@@ -83,7 +83,7 @@ test.describe('agency', () => {
       myId = created?.data?.id ?? created?.id ?? null;
       expect(myId, 'el proyecto de prueba debe crearse').toBeTruthy();
 
-      await page.goto('/agency');
+      await page.goto('/agentes');
       await expectPageTitle(page, 'Agencia · Flujo de Inmobiliaria');
       await waitForHydration(page);
 
@@ -164,7 +164,7 @@ test.describe('agency', () => {
     const name = `E2E Agencia Ángulos ${Date.now()}`;
 
     try {
-      await page.goto('/agency');
+      await page.goto('/agentes');
       await expectPageTitle(page, 'Agencia · Flujo de Inmobiliaria');
       await waitForHydration(page);
 
@@ -217,7 +217,7 @@ test.describe('agency', () => {
       expect(agencyMeta.agency?.anglesCount).toBe(4);
 
       // Recuperar: recargar y elegir el proyecto restaura fase y ángulos.
-      await page.goto('/agency');
+      await page.goto('/agentes');
       await expectPageTitle(page, 'Agencia · Flujo de Inmobiliaria');
       await waitForHydration(page);
       await openPrimeSelect(page.locator('#agencyProject'));
@@ -310,7 +310,7 @@ test.describe('agency', () => {
       projectId = created?.data?.id ?? created?.id ?? null;
       expect(projectId, 'el proyecto de prueba debe crearse').toBeTruthy();
 
-      await page.goto('/agency');
+      await page.goto('/agentes');
       await expectPageTitle(page, 'Agencia · Flujo de Inmobiliaria');
       await waitForHydration(page);
 
@@ -492,7 +492,7 @@ test.describe('studio', () => {
 });
 
 // /video y /events quedaron comentadas en app.routes.ts: el wildcard las
-// redirige a /agency. Estos tests documentan ese retiro.
+// redirige a /agentes. Estos tests documentan ese retiro.
 test.describe('menciones @ del studio', () => {
   test('prioriza el id de elemento y abre Referencias al citar', async ({
     authedPage: page,
@@ -562,22 +562,22 @@ test.describe('menciones @ del studio', () => {
 });
 
 test.describe('rutas retiradas', () => {
-  test('/video redirige a /agency', async ({ authedPage: page }) => {
+  test('/video redirige a /agentes', async ({ authedPage: page }) => {
     await page.goto('/video');
-    await page.waitForURL(/\/agency$/);
-    await expect(page).toHaveURL(/\/agency$/);
+    await page.waitForURL(/\/(agentes|agency)$/);
+    await expect(page).toHaveURL(/\/agentes$/);
   });
 
-  test('/events redirige a /agency', async ({ authedPage: page }) => {
+  test('/events redirige a /agentes', async ({ authedPage: page }) => {
     await page.goto('/events');
-    await page.waitForURL(/\/agency$/);
-    await expect(page).toHaveURL(/\/agency$/);
+    await page.waitForURL(/\/(agentes|agency)$/);
+    await expect(page).toHaveURL(/\/agentes$/);
   });
 
-  test('/events/manage redirige a /agency', async ({ authedPage: page }) => {
+  test('/events/manage redirige a /agentes', async ({ authedPage: page }) => {
     await page.goto('/events/manage');
-    await page.waitForURL(/\/agency$/);
-    await expect(page).toHaveURL(/\/agency$/);
+    await page.waitForURL(/\/(agentes|agency)$/);
+    await expect(page).toHaveURL(/\/agentes$/);
   });
 });
 

@@ -25,7 +25,7 @@
 
 .provider-badge:hover,
 .provider-badge:focus-visible {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   background: var(--color-surface-hover);
   outline: none;
   transform: translateY(-1px);
@@ -103,7 +103,7 @@
 }
 
 .balances-refresh:hover:not(:disabled) {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
 }
 
 .balances-refresh:disabled {
@@ -118,12 +118,12 @@
 .balances-amount {
   font-size: 26px;
   font-weight: 800;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .balances-amount--bad {
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
 }
 
 .balances-amount--muted {
@@ -160,7 +160,7 @@
 }
 
 .balances-note--bad {
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
 }
 
 .balances-updated {

@@ -236,6 +236,38 @@ Reglas:
 - Tailwind CSS v4: utilities en los templates. No inventar colores arbitrarios fuera de la paleta sin justificación.
 - No usar `ngStyle` para estilos dinámicos simples; usar bindings `[style]` o clases condicionales con `[class]`.
 
+## Sin scroll: reorganizar antes de desplazar (regla permanente)
+
+El objetivo del layout es que **el contenido de una pantalla entre sin scroll
+vertical**. Antes de agregar un panel, una fila o un bloque nuevo, preguntarse
+qué se puede compactar o redistribuir.
+
+- **Filtros, selectores y controles de parámetros van compactos y en fila**
+  (`min-height` ~2.75rem), no como tarjetas grandes apiladas: cada 20px que
+  ocupa un control es un 20px que pierde el campo de trabajo.
+- **El campo principal absorbe el espacio libre**: el prompt del Studio crece
+  con `field-sizing: content` hasta `46vh` (no se queda en 76px).
+- Si algo no entra, primero probar: compactar controles, mover opciones a un
+  menú/popover, usar dos columnas, o subir el dato a una fila existente. El
+  scroll queda como último recurso, y sólo para listas largas que el usuario
+  espera recorrer (reel, logs, galería).
+- Una caja chica nunca es excusa para dejar contenido inaccesible: para eso
+  está el botón de expansión (siguiente sección).
+
+## Cajas de texto expandibles (regla permanente)
+
+Toda caja de texto editable (`<textarea>`) de la app tiene un botón flotante en
+su esquina superior derecha que la abre en un editor centrado al **60% de la
+altura de la pantalla**.
+
+- Lo provee `TextareaExpanderComponent` (`shared/components/textarea-expander`),
+  montado **una sola vez** en el layout privado. No se cablea por campo: decora
+  el textarea que recibe foco (listener delegado en `document`, mismo patrón que
+  `image-lightbox`).
+- El valor viaja por el DOM (`value` + evento `input`), así que funciona igual
+  con `FormControl`, `ngModel` o `[value]`; el componente no conoce formularios.
+- Para excluir una caja concreta: `data-no-expand`.
+
 ## UI rescalable (regla permanente)
 
 Todo módulo, panel, caja de texto y ventana debe poder expandirse o contraerse,

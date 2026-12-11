@@ -94,7 +94,7 @@
   padding: 1px 7px;
   border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--color-accent) 16%, transparent);
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -203,7 +203,7 @@
   padding: 8px 12px;
   border: 1px solid var(--color-danger);
   border-radius: var(--radius-lg);
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
   font-size: 12px;
   line-height: 1.4;
   overflow-wrap: anywhere;

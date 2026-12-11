@@ -30,7 +30,7 @@
     "ROUTES": {
       "HOME": "Inicio",
       "LOGIN": "Ingresar",
-      "AGENCY": "Fábrica de videos",
+      "AGENCY": "Agentes de video",
       "MY_GENERATIONS": "Mis generaciones",
       "STUDIO": "Estudio",
       "GENERATION_EVENTS": "Eventos de generación",
@@ -755,6 +755,8 @@
     }
   },
   "SHARED": {
+    "EXPAND_FIELD": "Ampliar el campo",
+    "CLOSE": "Cerrar",
     "COMPACT": {
       "SELECT_HINT": "Tocá para elegir entre las opciones disponibles.",
       "NUMBER_HINT": "Tocá para definir este valor; vacío significa automático.",
@@ -762,7 +764,10 @@
       "INCREMENT": "Sumar {{step}}"
     },
     "MODEL_SELECT_LOADING": "Cargando modelos…",
-    "MODEL_SELECT_ERROR": "No se pudo cargar el catálogo de modelos.",
+    "MODEL_SELECT_ERROR": "No pudimos cargar la lista de modelos.",
+    "MODEL_STATE_ERROR_TITLE": "No pudimos cargar los modelos",
+    "MODEL_STATE_EMPTY_TITLE": "Sin modelos disponibles",
+    "MODEL_STATE_RETRY": "Reintentar",
     "MODEL_SELECT_EMPTY": "No hay modelos disponibles para este tipo. Revisá las credenciales en Admin.",
     "MODEL_SELECT_PLACEHOLDER": "Elige el modelo",
     "MODEL_FILTER_PLACEHOLDER": "Buscar modelo...",
@@ -773,6 +778,10 @@
     "MODALITY_VIDEO": "Video",
     "MODALITY_AUDIO": "Audio",
     "NAV": {
+      "SIMPLE_VIDEO": "Video sencillo",
+      "PRE_PRODUCTION": "Pre-producción",
+      "POST_PRODUCTION": "Post-producción",
+      "LIBRARY": "Biblioteca",
       "AVATAR_ALT": "Foto de perfil",
       "LOGO_ALT": "Logo Synapta"
     },
@@ -867,7 +876,6 @@
     "NAME_PLACEHOLDER": "Ej: Lanzamiento Residencias El Parque",
     "SHOW_INACTIVE": "Mostrar inactivos",
     "CREATE_HINT": "Escribí un nombre para crear el evento",
-    "CREATE": "Crear Evento",
     "LOADING": "Cargando eventos…",
     "LIST_TITLE": "Lista de Eventos",
     "COUNT_SINGULAR": "{{count}} evento registrado",
@@ -889,7 +897,9 @@
     }
   },
   "PROJECTS": {
-    "TITLE": "Proyectos",
+        "ACTIVE_PROJECT": "En trabajo",
+    "ACTIVE_PROJECT_NONE": "Sin proyecto",
+"TITLE": "Proyectos",
     "SAVED": "Cambios guardados correctamente.",
     "NEW": "Nuevo",
     "CREATE_PROJECT": "Crear proyecto",
@@ -939,7 +949,6 @@
     "DESCRIPTION": "Descripción",
     "CANCEL": "Cancelar",
     "CREATE_DISABLED_HINT": "Escribí un nombre para crear el proyecto",
-    "CREATE": "Crear",
     "ASSIGN_DIALOG_TITLE": "Asignar recursos al proyecto",
     "FILTERS": {
       "ALL": "Todos",
@@ -958,7 +967,6 @@
     "ERRORS": {
       "LAST_TRACK": "Cada tipo necesita al menos una pista.",
       "LOAD": "No se pudieron cargar los proyectos.",
-      "CREATE": "No se pudo crear el proyecto.",
       "DELETE": "No se pudo eliminar el proyecto.",
       "ASSIGN": "No se pudo asignar \"{{name}}\".",
       "UNASSIGN": "No se pudo quitar el recurso.",
@@ -1120,7 +1128,6 @@
       "CONFIRM_DEACTIVATE_REJECT": "Cancelar",
       "ERRORS": {
         "LOAD": "No se pudieron cargar los tenants.",
-        "CREATE": "No se pudo crear el tenant.",
         "DEACTIVATE": "No se pudo desactivar el tenant."
       }
     },
@@ -1202,7 +1209,6 @@
       "ERRORS": {
         "LOAD_MEMBERS": "No se pudieron cargar los usuarios del tenant.",
         "SAVE_COMPANY": "No se pudieron guardar los permisos de la empresa.",
-        "CREATE": "No se pudo crear el usuario.",
         "CREATE_VALIDATION": "Usuario obligatorio y contraseña de al menos 8 caracteres.",
         "SEARCH": "No se pudo buscar usuarios.",
         "ATTACH": "No se pudo agregar el usuario.",
@@ -1823,7 +1829,7 @@
       }
     },
     "STUDIO": {
-      "TITLE": "Fábrica de videos · {{agent}}",
+      "TITLE": "Agentes de video · {{agent}}",
       "PHASE_DOCUMENTATION": "Documentación",
       "PHASE_ANGLES": "Ángulos",
       "PHASE_PROMPTS": "Prompts",
@@ -2230,6 +2236,11 @@
     "VIEWER_GENERATING": "Generando…",
     "EMPTY_VIEWER_TITLE": "Tus tomas aparecen acá",
     "EMPTY_VIEWER_HINT": "Escribí un prompt y generá tu primer take",
+    "EMPTY_VIEWER_CTA": "Generar mi primer take",
+    "FIRST_STEPS_TITLE": "Cómo arrancar",
+    "FIRST_STEP_1": "Conectá tu proveedor en Admin → Credenciales, o usá un modelo local.",
+    "FIRST_STEP_2": "Elegí modelo y formato en el panel de la izquierda.",
+    "FIRST_STEP_3": "Escribí el prompt y generá: la toma aparece en este panel.",
     "NO_TAKE_SELECTED": "Sin take seleccionado",
     "COST_USD_TOOLTIP": "Costo equivalente en dólares (USD), estimado por Higgsfield",
     "COST_CREDITS_TOOLTIP": "Costo en créditos de Higgsfield. Las generaciones fallidas o canceladas se reembolsan",
@@ -2278,7 +2289,6 @@
     "PROJECT_QUICK": "Creación rápida",
     "PROJECT_NAME_ARIA": "Nombre del proyecto nuevo",
     "PROJECT_NAME_PLACEHOLDER": "Nombre del proyecto",
-    "CREATE": "Crear",
     "DETAIL_SUCCEEDED_NO_VIDEO": "Generación lista sin video almacenado",
     "DETAIL_DATE": "Fecha",
     "DETAIL_USER": "Usuario",
@@ -2295,7 +2305,7 @@
     "COST_TOOLTIP": "Gasto estimado por Higgsfield: {{bits}}. Las generaciones fallidas o canceladas se reembolsan.",
     "COST_TOOLTIP_TX": " Transaction ID: {{id}}",
     "DURATION_ONLY": "Solo {{range}}",
-    "ERR_LOAD_MODELS": "No se pudieron cargar los modelos. ¿Está el backend corriendo?",
+    "ERR_LOAD_MODELS": "No pudimos cargar los modelos. Revisá tu conexión y volvé a intentarlo.",
     "ERR_LOAD_PROJECTS": "No se pudieron cargar los proyectos.",
     "ERR_CREATE_PROJECT": "No se pudo crear el proyecto.",
     "ERR_PREPARE_PROJECT": "No se pudo preparar el proyecto Studio.",

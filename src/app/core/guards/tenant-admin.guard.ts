@@ -23,7 +23,7 @@ export const tenantAdminGuard: CanActivateFn = async () => {
 
   const roleLevel = sessionStore.currentUser()?.role_level;
   if (roleLevel === undefined || roleLevel === null || roleLevel > 1) {
-    return router.createUrlTree(['/agency']);
+    return router.createUrlTree(['/agentes']);
   }
 
   return true;

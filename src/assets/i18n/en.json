@@ -30,7 +30,7 @@
     "ROUTES": {
       "HOME": "Home",
       "LOGIN": "Login",
-      "AGENCY": "Video Factory",
+      "AGENCY": "Video agents",
       "MY_GENERATIONS": "My generations",
       "STUDIO": "Studio",
       "GENERATION_EVENTS": "Generation events",
@@ -754,6 +754,8 @@
     }
   },
   "SHARED": {
+    "EXPAND_FIELD": "Expand field",
+    "CLOSE": "Close",
     "COMPACT": {
       "SELECT_HINT": "Tap to choose from the available options.",
       "NUMBER_HINT": "Tap to set this value; empty means automatic.",
@@ -762,6 +764,9 @@
     },
     "MODEL_SELECT_LOADING": "Loading models…",
     "MODEL_SELECT_ERROR": "The model catalog could not be loaded.",
+    "MODEL_STATE_ERROR_TITLE": "We could not load the models",
+    "MODEL_STATE_EMPTY_TITLE": "No models available",
+    "MODEL_STATE_RETRY": "Retry",
     "MODEL_SELECT_EMPTY": "No models available for this type. Check credentials in Admin.",
     "MODEL_SELECT_PLACEHOLDER": "Choose a model",
     "MODEL_FILTER_PLACEHOLDER": "Search model...",
@@ -772,6 +777,10 @@
     "MODALITY_VIDEO": "Video",
     "MODALITY_AUDIO": "Audio",
     "NAV": {
+      "SIMPLE_VIDEO": "Simple video",
+      "PRE_PRODUCTION": "Pre-production",
+      "POST_PRODUCTION": "Post-production",
+      "LIBRARY": "Library",
       "AVATAR_ALT": "Profile photo",
       "LOGO_ALT": "Synapta logo"
     },
@@ -866,7 +875,6 @@
     "NAME_PLACEHOLDER": "E.g.: Residencias El Parque Launch",
     "SHOW_INACTIVE": "Show inactive",
     "CREATE_HINT": "Type a name to create the event",
-    "CREATE": "Create Event",
     "LOADING": "Loading events…",
     "LIST_TITLE": "Event List",
     "COUNT_SINGULAR": "{{count}} event registered",
@@ -888,7 +896,9 @@
     }
   },
   "PROJECTS": {
-    "TITLE": "Projects",
+        "ACTIVE_PROJECT": "Working on",
+    "ACTIVE_PROJECT_NONE": "No project",
+"TITLE": "Projects",
     "SAVED": "Changes saved successfully.",
     "NEW": "New",
     "CREATE_PROJECT": "Create project",
@@ -938,7 +948,6 @@
     "DESCRIPTION": "Description",
     "CANCEL": "Cancel",
     "CREATE_DISABLED_HINT": "Enter a name to create the project",
-    "CREATE": "Create",
     "ASSIGN_DIALOG_TITLE": "Assign resources to project",
     "FILTERS": {
       "ALL": "All",
@@ -957,7 +966,6 @@
     "ERRORS": {
       "LAST_TRACK": "Each kind needs at least one track.",
       "LOAD": "Could not load projects.",
-      "CREATE": "Could not create the project.",
       "DELETE": "Could not delete the project.",
       "ASSIGN": "Could not assign \"{{name}}\".",
       "UNASSIGN": "Could not remove the resource.",
@@ -1119,7 +1127,6 @@
       "CONFIRM_DEACTIVATE_REJECT": "Cancel",
       "ERRORS": {
         "LOAD": "Could not load tenants.",
-        "CREATE": "Could not create the tenant.",
         "DEACTIVATE": "Could not deactivate the tenant."
       }
     },
@@ -1201,7 +1208,6 @@
       "ERRORS": {
         "LOAD_MEMBERS": "Could not load the tenant users.",
         "SAVE_COMPANY": "Could not save the company permissions.",
-        "CREATE": "Could not create the user.",
         "CREATE_VALIDATION": "Username is required and password must be at least 8 characters.",
         "SEARCH": "Could not search users.",
         "ATTACH": "Could not add the user.",
@@ -1822,7 +1828,7 @@
       }
     },
     "STUDIO": {
-      "TITLE": "Video Factory · {{agent}}",
+      "TITLE": "Video agents · {{agent}}",
       "PHASE_DOCUMENTATION": "Documentation",
       "PHASE_ANGLES": "Angles",
       "PHASE_PROMPTS": "Prompts",
@@ -2229,6 +2235,11 @@
     "VIEWER_GENERATING": "Generating…",
     "EMPTY_VIEWER_TITLE": "Your takes appear here",
     "EMPTY_VIEWER_HINT": "Write a prompt and generate your first take",
+    "EMPTY_VIEWER_CTA": "Generate my first take",
+    "FIRST_STEPS_TITLE": "How to start",
+    "FIRST_STEP_1": "Connect your provider in Admin → Credentials, or use a local model.",
+    "FIRST_STEP_2": "Pick a model and format in the left panel.",
+    "FIRST_STEP_3": "Write the prompt and generate: the take shows up in this panel.",
     "NO_TAKE_SELECTED": "No take selected",
     "COST_USD_TOOLTIP": "USD equivalent cost, estimated by Higgsfield",
     "COST_CREDITS_TOOLTIP": "Higgsfield credits cost. Failed or cancelled generations are refunded",
@@ -2277,7 +2288,6 @@
     "PROJECT_QUICK": "Quick create",
     "PROJECT_NAME_ARIA": "New project name",
     "PROJECT_NAME_PLACEHOLDER": "Project name",
-    "CREATE": "Create",
     "DETAIL_SUCCEEDED_NO_VIDEO": "Generation ready without stored video",
     "DETAIL_DATE": "Date",
     "DETAIL_USER": "User",
@@ -2294,7 +2304,7 @@
     "COST_TOOLTIP": "Estimated spend by Higgsfield: {{bits}}. Failed or cancelled generations are refunded.",
     "COST_TOOLTIP_TX": " Transaction ID: {{id}}",
     "DURATION_ONLY": "Only {{range}}",
-    "ERR_LOAD_MODELS": "Could not load the models. Is the backend running?",
+    "ERR_LOAD_MODELS": "We could not load the models. Check your connection and try again.",
     "ERR_LOAD_PROJECTS": "Could not load the projects.",
     "ERR_CREATE_PROJECT": "Could not create the project.",
     "ERR_PREPARE_PROJECT": "Could not prepare the Studio project.",

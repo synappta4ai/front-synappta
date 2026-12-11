@@ -78,7 +78,7 @@
 }
 
 .pop-head i {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   margin-right: 6px;
 }
 
@@ -88,7 +88,7 @@
   gap: 6px;
   font-size: 12px;
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .pop-live .dot {
@@ -165,7 +165,7 @@
 }
 
 .pop-thumb.icon.spin {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .pop-info {
@@ -227,7 +227,7 @@
   padding: 12px;
   font-size: 12px;
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   text-decoration: none;
 }
 

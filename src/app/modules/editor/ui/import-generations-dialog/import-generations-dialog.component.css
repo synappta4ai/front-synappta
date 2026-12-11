@@ -29,7 +29,7 @@
 }
 
 .gd-chip.active {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
@@ -175,7 +175,7 @@
 }
 
 .gd-card.sel .gd-thumb {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
 }
 
 .gd-dur {
@@ -257,7 +257,7 @@
 }
 
 .gd-btn--primary {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   background: var(--color-accent);
   color: var(--color-on-accent);
 }

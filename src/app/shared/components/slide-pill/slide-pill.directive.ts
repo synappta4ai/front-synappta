@@ -112,6 +112,13 @@ export class SlidePillDirective implements OnInit, OnDestroy {
     }
     const active = this.findActive(container);
     if (!active) {
+      // Sin destino activo (ruta fuera de los grupos): la píldora se apaga en
+      // vez de quedarse pintada sobre el último ítem que la movió.
+      this.renderer.setStyle(this.pill, 'width', '0px');
+      this.renderer.setStyle(this.pill, 'height', '0px');
+      if (container.classList.contains('seg-on')) {
+        this.renderer.removeClass(container, 'seg-on');
+      }
       return;
     }
     const width = active.offsetWidth;
@@ -166,13 +173,25 @@ export class SlidePillDirective implements OnInit, OnDestroy {
     if (!selector) {
       return null;
     }
+    const parentClass = this.activeParentClass().trim();
+    const parentSelector = this.activeParentSelector().trim();
+    // Solo cuentan los items del propio contenedor. El submenú del menubar
+    // cuelga DENTRO del root-list, así que sin este filtro el ítem activo del
+    // desplegable (ej. "Video sencillo") ganaba y la píldora se iba a (0,0)
+    // midiendo el ancho del submenú: tapaba la etiqueta vecina.
+    const items = Array.from(container.querySelectorAll<HTMLElement>(selector)).filter((item) => {
+      if (!parentSelector) {
+        return true;
+      }
+      const owner = item.closest<HTMLElement>(parentSelector);
+      return !owner || owner.parentElement === container;
+    });
     const preferred = this.activeClass().trim();
     const candidates = [preferred, 'active', 'chip-active', 'p-menubar-item-link-active'].filter(
       (cls, index, all) => cls.length > 0 && all.indexOf(cls) === index,
     );
-    const items = container.querySelectorAll<HTMLElement>(selector);
     for (const candidate of candidates) {
-      for (const item of Array.from(items)) {
+      for (const item of items) {
         if (item.classList.contains(candidate)) {
           return item;
         }
@@ -180,9 +199,7 @@ export class SlidePillDirective implements OnInit, OnDestroy {
     }
     // Items sin link activo propio (command-only del menubar): vale la marca
     // del ancestro (ej. Herramientas resaltada en /tools/*).
-    const parentClass = this.activeParentClass().trim();
     if (parentClass) {
-      const parentSelector = this.activeParentSelector().trim();
       for (const item of Array.from(items)) {
         const parent = parentSelector ? item.closest(parentSelector) : item.parentElement;
         if (parent?.classList.contains(parentClass)) {

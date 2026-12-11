@@ -20,7 +20,7 @@
 }
 
 .legal-back:hover {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .legal-doc h1 {
