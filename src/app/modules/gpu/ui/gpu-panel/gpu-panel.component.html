@@ -715,6 +715,8 @@
 
 <!-- ─── Diálogo de nombre y etiqueta ──────────────────────── -->
 <p-dialog
+  [resizable]="true"
+  [maximizable]="true"
   [visible]="!!editingWorker()"
   [header]="'GPU.EDIT_TITLE' | translate"
   [modal]="true"
@@ -761,6 +763,8 @@
 
 <!-- ─── Diálogo de emparejamiento ──────────────────────────── -->
 <p-dialog
+  [resizable]="true"
+  [maximizable]="true"
   [visible]="pairingVisible()"
   [header]="'GPU.PAIRING.TITLE' | translate"
   [modal]="true"

@@ -106,6 +106,8 @@
 }
 
 <p-dialog
+  [resizable]="true"
+  [maximizable]="true"
   [visible]="dialogOpen()"
   (visibleChange)="dialogOpen.set($event)"
   [modal]="true"

@@ -236,6 +236,54 @@ Reglas:
 - Tailwind CSS v4: utilities en los templates. No inventar colores arbitrarios fuera de la paleta sin justificación.
 - No usar `ngStyle` para estilos dinámicos simples; usar bindings `[style]` o clases condicionales con `[class]`.
 
+## UI rescalable (regla permanente)
+
+Todo módulo, panel, caja de texto y ventana debe poder expandirse o contraerse,
+como una ventana de Windows, salvo que rescalarlo rompa la app. Aplica a toda
+herramienta nueva y a las existentes.
+
+- **Layouts de dos columnas** (`studio-shell` de Herramientas): usar la
+  directiva `SplitResizableDirective` (`[appSplitResizable]`). Crea un gutter
+  arrastrable entre los dos primeros hijos, soporta teclado (flechas, Home) y
+  doble clic para resetear, y persiste el ancho por ruta en `localStorage`.
+  Oculto en ≤1100px. Importarla en el componente y agregar el atributo al shell.
+- **Paneles** `.panel`: resize vertical nativo con `overflow: auto`
+  (implementado globalmente en `styles.css`). Mantener la clase `.panel` en
+  contenedores de workspace para heredarlo.
+- **Cajas de texto**: `.p-textarea`, `.pose-textarea` y `.ed-input` tienen
+  `resize: vertical` global. Los textareas con `appAutogrow` conservan
+  `resize: none` porque su alto lo calcula la directiva.
+- **Diálogos**: todo `<p-dialog>` lleva `[resizable]="true"` y
+  `[maximizable]="true"`. No dejar diálogos fijos sin justificación.
+- **Ventana flotante del asistente**: `.assistant-panel` es `resize: both`.
+- **Componentes nuevos**: si un contenedor no encaja en los casos anteriores,
+  usar la clase global `.ui-resizable` (resize en ambos ejes) siempre que el
+  layout lo soporte.
+- El layout de 3 columnas del Studio ya tiene sus propios gutters
+  (`--col-left`/`--col-right`) con persistencia; no duplicar ahí.
+- Si un elemento concreto no puede rescalarse (p. ej. una grilla de tarjetas),
+  documentar el motivo en el commit/PR. La regla por defecto es que sí.
+
+## Prompts editables y bilingües (regla permanente)
+
+- Toda caja de texto que muestre un prompt debe ser **editable in-place**
+  (textarea con overlay coloreado y scroll espejado), no solo de lectura. El
+  usuario ajusta una sección chica sin recrear todo el prompt.
+- Los prompts finales se editan y copian sin pasar por «Recrear»; «Recrear» se
+  usa para aplicar look/cámara por toma o una instrucción del chat.
+- Cada prompt ofrece traducción **EN↔ES** preservando `@tags`, `TIMECODE`,
+  headers `PROMPT n de N` y saltos de línea.
+- Cerebro por defecto: **Deepseek v4.1 Flash 1017**
+  (`openrouter/deepseek/deepseek-v4.1-flash-1017`). Los generadores de imagen y
+  video no cambian.
+
+## Saldos de proveedores (navbar)
+
+- El navbar muestra badges con el logo de OpenRouter y Higgsfield; el saldo se
+  revela al hacer clic, nunca en texto permanente.
+- OpenRouter devuelve saldo real (`GET /credentials/balances`); Higgsfield solo
+  expone gasto mensual (`usage_only`). No inventar un saldo de Higgsfield.
+
 ## Buenas prácticas generales
 
 - Componentes pequeños y con una sola responsabilidad.

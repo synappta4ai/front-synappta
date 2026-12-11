@@ -30,6 +30,7 @@ import { ServerUrlPipe } from '@pipes/server-url.pipe';
 import { UiIcon } from '@shared/components/ui-icon/ui-icon.component';
 import { LightingSelectComponent } from '@shared/components/lighting/lighting-select.component';
 import { LookIntensity } from '@shared/components/lighting/lighting-templates';
+import { SplitResizableDirective } from '@shared/components/split-resizable/split-resizable.directive';
 
 import {
   LOCATION_DEFAULT_RATIO,
@@ -79,6 +80,7 @@ interface LocationViewResult {
     ServerUrlPipe,
     UiIcon,
     LightingSelectComponent,
+    SplitResizableDirective,
   ],
   templateUrl: './location.component.html',
   styleUrl: './location.component.css',

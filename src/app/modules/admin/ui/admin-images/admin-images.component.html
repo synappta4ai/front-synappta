@@ -439,7 +439,7 @@
     [modal]="true"
     [style]="{ width: 'min(94vw, 60rem)' }"
     [draggable]="false"
-    [resizable]="false"
+    [resizable]="true" [maximizable]="true"
     [closeOnEscape]="true"
   >
     @if (selected(); as sel) {
@@ -665,7 +665,7 @@
     [modal]="true"
     [style]="{ width: 'min(92vw, 28rem)' }"
     [draggable]="false"
-    [resizable]="false"
+    [resizable]="true" [maximizable]="true"
     [header]="'ADMIN.IMAGES.ASSIGN_DIALOG_TITLE' | translate"
   >
     <div class="flex flex-col gap-3">

@@ -1,0 +1,377 @@
+<div class="studio-shell prohancer-shell h-full" appSplitResizable animate.enter="anim-page">
+  <!-- ══════════ Columna: configuración ══════════ -->
+  <aside class="studio-left">
+    <p class="project-caption" [title]="'TOOLS.PROHANCER_DESC' | translate">
+      <i class="md md-auto_fix_high"></i> {{ 'TOOLS.PROHANCER' | translate }}
+    </p>
+
+    @if (error()) {
+      <p-message severity="error" [text]="error()!" />
+    }
+    @for (warning of warnings(); track warning) {
+      <p-message severity="warn" [text]="warning" />
+    }
+
+    <div class="panel prohancer-config-panel">
+      <div
+        class="prohancer-config-grid"
+        [class.prohancer-config-grid--video]="format() === 'video'"
+      >
+        <div class="prohancer-config-field">
+          <span class="prohancer-config-label">
+            {{ 'TOOLS.PROHANCER_FORMAT_LABEL' | translate }}
+          </span>
+          <p-selectbutton
+            [options]="formatOptions()"
+            optionLabel="label"
+            optionValue="value"
+            [ngModel]="format()"
+            (ngModelChange)="onFormatChange($event)"
+            [allowEmpty]="false"
+            styleClass="w-full prohancer-format-toggle"
+          />
+        </div>
+        @if (format() === 'video') {
+          <div class="prohancer-config-field">
+            <label class="prohancer-config-label" for="prohancer-cuts">
+              {{ 'TOOLS.PROHANCER_CUTS_LABEL' | translate }}
+            </label>
+            <p-select
+              inputId="prohancer-cuts"
+              [ngModel]="cuts()"
+              (ngModelChange)="cuts.set($event)"
+              [options]="cutOptions()"
+              optionLabel="label"
+              optionValue="value"
+              [showClear]="false"
+              class="w-full"
+              appendTo="body"
+            />
+          </div>
+          <div class="prohancer-config-field">
+            <label class="prohancer-config-label" for="prohancer-duration">
+              {{ 'TOOLS.PROHANCER_DURATION_LABEL' | translate }}
+            </label>
+            <p-inputnumber
+              inputId="prohancer-duration"
+              [ngModel]="duration()"
+              (ngModelChange)="duration.set($event)"
+              [min]="0"
+              [max]="600"
+              [showButtons]="false"
+              suffix=" s"
+              class="w-full"
+            />
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span
+          ><i class="md md-auto_fix_high"></i> {{ 'TOOLS.PROHANCER_MODEL_LABEL' | translate }}</span
+        >
+      </div>
+      <app-model-select
+        inputId="prohancer-model"
+        modality="text"
+        [filter]="true"
+        [prefer]="preferredBrains"
+        [ngModel]="model()"
+        (ngModelChange)="model.set($event)"
+      />
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <label for="prohancer-prompt">{{ 'TOOLS.PROHANCER_PROMPT_LABEL' | translate }}</label>
+      </div>
+      <textarea
+        id="prohancer-prompt"
+        class="pose-textarea prohancer-original"
+        rows="8"
+        [ngModel]="prompt()"
+        (ngModelChange)="prompt.set($event)"
+        [placeholder]="'TOOLS.PROHANCER_PROMPT_PLACEHOLDER' | translate"
+      ></textarea>
+      <p class="muted small mt-2">{{ 'TOOLS.PROHANCER_PROMPT_HINT' | translate }}</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span><i class="md md-upload"></i> {{ 'TOOLS.PROHANCER_ASSETS_LABEL' | translate }}</span>
+        <p-button
+          [label]="'TOOLS.PROHANCER_ASSETS_ADD' | translate"
+          icon="md md-upload"
+          severity="secondary"
+          size="small"
+          [text]="true"
+          [loading]="uploading()"
+          (onClick)="assetsInput.click()"
+        />
+      </div>
+      <input
+        #assetsInput
+        type="file"
+        accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/wav,audio/ogg"
+        multiple
+        class="hidden"
+        [attr.aria-label]="'TOOLS.PROHANCER_ASSETS_ADD' | translate"
+        (change)="onFilesPicked($event)"
+      />
+      <p class="muted small">{{ 'TOOLS.PROHANCER_ASSETS_HINT' | translate }}</p>
+      @if (uploading()) {
+        <p class="muted small mt-2">{{ 'TOOLS.PROHANCER_UPLOADING' | translate }}</p>
+      }
+      @if (assets().length === 0) {
+        <p class="muted small mt-2">{{ 'TOOLS.PROHANCER_ASSETS_EMPTY' | translate }}</p>
+      } @else {
+        <div class="prohancer-assets">
+          @for (asset of assets(); track asset.id) {
+            <div class="prohancer-asset">
+              <div class="prohancer-asset-media">
+                @if (asset.kind === 'image' && asset.url) {
+                  <img [src]="asset.url | serverUrl" [alt]="asset.name" decoding="async" />
+                } @else if (asset.kind === 'audio') {
+                  <i class="md md-music_note"></i>
+                } @else {
+                  <i class="md md-movie"></i>
+                }
+              </div>
+              <div class="prohancer-asset-body">
+                <span class="prohancer-asset-name" [title]="asset.name">{{ asset.name }}</span>
+                <p-select
+                  [ngModel]="asset.role"
+                  (ngModelChange)="setRole(asset.id, $event)"
+                  [options]="rolesFor(asset.kind)"
+                  optionLabel="label"
+                  optionValue="value"
+                  [showClear]="false"
+                  class="w-full"
+                  appendTo="body"
+                  [attr.aria-label]="'TOOLS.PROHANCER_ROLE_ARIA' | translate: { name: asset.name }"
+                />
+              </div>
+              <button
+                type="button"
+                class="prohancer-asset-clear"
+                (click)="removeAsset(asset.id)"
+                [attr.aria-label]="'TOOLS.PROHANCER_REMOVE_ASSET' | translate"
+              >
+                <i class="md md-close"></i>
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="pose-generate-bar">
+      <p-button
+        [label]="
+          generating()
+            ? ('TOOLS.PROHANCER_REFINING' | translate)
+            : ('TOOLS.PROHANCER_REFINE' | translate)
+        "
+        icon="md md-auto_fix_high"
+        [loading]="generating()"
+        [disabled]="!canRefine()"
+        styleClass="w-full"
+        (onClick)="refine()"
+      />
+      <div class="prohancer-bar-footer">
+        <p class="muted small text-center">{{ metaSummary() }}</p>
+        <p-button
+          [label]="'TOOLS.PROHANCER_RESET' | translate"
+          severity="secondary"
+          [text]="true"
+          size="small"
+          (onClick)="reset()"
+        />
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══════════ Visor: prompts finales (texto, sin imágenes) ══════════ -->
+  <div class="studio-center">
+    <div class="panel pose-viewer prohancer-viewer">
+      <div class="panel-head">
+        <span>
+          <i class="md md-description"></i> {{ 'TOOLS.PROHANCER_RESULT_TITLE' | translate }}
+        </span>
+        @if (result().length > 0) {
+          <p-tag
+            [value]="'TOOLS.PROHANCER_RESULT_COUNT' | translate: { count: result().length }"
+            severity="info"
+            styleClass="text-xs"
+          />
+        }
+        @if (resultModel()) {
+          <span class="muted small prohancer-model-badge">{{ resultModel() }}</span>
+        }
+      </div>
+
+      @if (generating()) {
+        <div
+          class="prohancer-loading"
+          role="status"
+          [attr.aria-label]="'TOOLS.PROHANCER_REFINING' | translate"
+        >
+          <video
+            class="prohancer-loading-media"
+            [src]="loadingVideo"
+            [poster]="loadingPoster"
+            autoplay
+            loop
+            muted
+            playsinline
+            preload="auto"
+            aria-hidden="true"
+          ></video>
+          <span class="prohancer-loading-label">{{ 'TOOLS.PROHANCER_REFINING' | translate }}</span>
+        </div>
+      } @else if (result().length === 0) {
+        <div class="pose-empty">
+          <i class="md md-text_fields"></i>
+          <span>{{ 'TOOLS.PROHANCER_DESC' | translate }}</span>
+        </div>
+      } @else {
+        <div class="prohancer-toolbar">
+          <p-button
+            [label]="
+              copied() === -1
+                ? ('TOOLS.PROHANCER_COPIED' | translate)
+                : ('TOOLS.PROHANCER_COPY_ALL' | translate)
+            "
+            icon="md md-content_copy"
+            severity="secondary"
+            size="small"
+            (onClick)="copyAll()"
+          />
+        </div>
+        <div class="prohancer-prompts">
+          @for (prompt of result(); track prompt.index) {
+            <article class="prohancer-prompt">
+              <header class="prohancer-prompt-head">
+                <span class="prohancer-prompt-index">{{ prompt.index }}</span>
+                @if (prompt.title) {
+                  <span class="prohancer-prompt-title">{{ prompt.title }}</span>
+                }
+                @if (prompt.timecode) {
+                  <p-tag [value]="prompt.timecode" severity="info" styleClass="text-xs" />
+                }
+                <div class="prohancer-prompt-controls">
+                  <app-lighting-select
+                    [compact]="true"
+                    [inputId]="'prohancerPromptLook' + prompt.index"
+                    [value]="promptLook(prompt.index)"
+                    [intensity]="promptLookIntensity(prompt.index)"
+                    (valueChange)="setPromptLook(prompt.index, $event)"
+                    (intensityChange)="setPromptLookIntensity(prompt.index, $event)"
+                  />
+                  <app-camera-movement-select
+                    [compact]="true"
+                    [inputId]="'prohancerPromptCamera' + prompt.index"
+                    [value]="promptCamera(prompt.index)"
+                    (valueChange)="setPromptCamera(prompt.index, $event)"
+                  />
+                </div>
+                <button
+                  type="button"
+                  class="prohancer-translate"
+                  [disabled]="translating() !== null || generating()"
+                  (click)="translatePrompt(prompt)"
+                  [attr.data-hint]="
+                    (promptLanguage(prompt.index) === 'en'
+                      ? 'TOOLS.PROHANCER_TRANSLATE_TO_ES'
+                      : 'TOOLS.PROHANCER_TRANSLATE_TO_EN'
+                    ) | translate
+                  "
+                  [attr.aria-label]="
+                    (promptLanguage(prompt.index) === 'en'
+                      ? 'TOOLS.PROHANCER_TRANSLATE_TO_ES'
+                      : 'TOOLS.PROHANCER_TRANSLATE_TO_EN'
+                    ) | translate
+                  "
+                >
+                  @if (translating() === prompt.index) {
+                    <i class="md md-refresh md-spin" aria-hidden="true"></i>
+                  } @else {
+                    <span class="prohancer-translate-mark">Tt</span>
+                    <span class="prohancer-translate-target">
+                      {{ promptLanguage(prompt.index) === 'en' ? 'ES' : 'EN' }}
+                    </span>
+                  }
+                </button>
+                <p-button
+                  [label]="
+                    copied() === prompt.index
+                      ? ('TOOLS.PROHANCER_COPIED' | translate)
+                      : ('TOOLS.PROHANCER_COPY' | translate)
+                  "
+                  icon="md md-content_copy"
+                  severity="secondary"
+                  [text]="true"
+                  size="small"
+                  (onClick)="copy(prompt)"
+                />
+              </header>
+              <div class="prohancer-prompt-editor">
+                <div #promptOverlay class="prohancer-prompt-overlay" aria-hidden="true">
+                  @for (segment of segmentsFor(prompt.index); track $index) {
+                    <span [class]="'prompt-tone-' + segment.tone">{{ segment.text }}</span>
+                  }
+                </div>
+                <textarea
+                  class="prohancer-prompt-input"
+                  [appScrollMirror]="promptOverlay"
+                  [ngModel]="prompt.prompt"
+                  (ngModelChange)="updatePromptText(prompt.index, $event)"
+                  [attr.aria-label]="
+                    'TOOLS.PROHANCER_EDIT_PROMPT' | translate: { index: prompt.index }
+                  "
+                  spellcheck="false"
+                  wrap="soft"
+                ></textarea>
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+      <!-- Compositor libre: el usuario pide la mejora que quiera, como en un chat. -->
+      <form class="prohancer-composer" (submit)="onInstructionSubmit($event)">
+        <label class="prohancer-composer-label" for="prohancer-instruction">
+          <i class="md md-edit_note" aria-hidden="true"></i>
+          {{ 'TOOLS.PROHANCER_INSTRUCTION_LABEL' | translate }}
+        </label>
+        <div class="prohancer-composer-box">
+          <textarea
+            id="prohancer-instruction"
+            name="prohancer-instruction"
+            class="prohancer-instruction"
+            rows="2"
+            [ngModel]="instruction()"
+            (ngModelChange)="instruction.set($event)"
+            (keydown)="onInstructionKey($event)"
+            [placeholder]="'TOOLS.PROHANCER_INSTRUCTION_PLACEHOLDER' | translate"
+            [attr.aria-describedby]="'prohancer-instruction-hint'"
+          ></textarea>
+          <button
+            type="submit"
+            class="prohancer-recreate"
+            [disabled]="!canRefine()"
+            [attr.aria-label]="'TOOLS.PROHANCER_RECREATE' | translate"
+          >
+            <i class="md md-auto_fix_high" aria-hidden="true"></i>
+            <span>{{ 'TOOLS.PROHANCER_RECREATE' | translate }}</span>
+          </button>
+        </div>
+        <p id="prohancer-instruction-hint" class="muted small mt-1">
+          {{ 'TOOLS.PROHANCER_INSTRUCTION_HINT' | translate }}
+        </p>
+      </form>
+    </div>
+  </div>
+</div>

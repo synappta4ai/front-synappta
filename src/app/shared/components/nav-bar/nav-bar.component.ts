@@ -12,6 +12,7 @@ import { UserSessionStore } from '@core/store/user.session';
 import { ServerUrlPipe } from '@core/pipes/server-url.pipe';
 import { GenerationBellComponent } from '../generation-bell/generation-bell.component';
 import { ThemePanelComponent } from '../theme-panel/theme-panel.component';
+import { ProviderBalancesComponent } from '../provider-balances/provider-balances.component';
 import { SlidePillDirective } from '../slide-pill/slide-pill.directive';
 
 @Component({
@@ -23,6 +24,7 @@ import { SlidePillDirective } from '../slide-pill/slide-pill.directive';
     ServerUrlPipe,
     GenerationBellComponent,
     ThemePanelComponent,
+    ProviderBalancesComponent,
     Menubar,
     Popover,
     SlidePillDirective,
@@ -75,6 +77,12 @@ export class NavBarComponent {
         description: t('TOOLS.IMAGE_LAB_DESC'),
         icon: 'md md-image',
         routerLink: '/tools/image-lab',
+      },
+      {
+        label: t('TOOLS.PROHANCER'),
+        description: t('TOOLS.PROHANCER_DESC'),
+        icon: 'md md-auto_fix_high',
+        routerLink: '/tools/prohancer',
       },
       {
         label: t('TOOLS.EDITOR'),

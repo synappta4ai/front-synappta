@@ -2389,6 +2389,8 @@
   }
   <!-- Modal: hoja de storyboard de una escena (varias viñetas) -->
   <p-dialog
+    [resizable]="true"
+    [maximizable]="true"
     [header]="'AGENCY.STUDIO.BOARD_DIALOG_TITLE' | translate"
     [visible]="boardVisible()"
     (onHide)="closeBoardDialog()"
@@ -2799,7 +2801,7 @@
     (onHide)="closeVideoPreview()"
     [modal]="true"
     [draggable]="false"
-    [resizable]="false"
+    [resizable]="true" [maximizable]="true"
     [style]="{ width: 'min(880px, 95vw)' }"
   >
     @if (videoPreview(); as vp) {

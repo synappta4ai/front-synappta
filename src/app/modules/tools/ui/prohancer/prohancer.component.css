@@ -1,0 +1,561 @@
+/* Prohancer: workspace de dos columnas. La izquierda configura (formato,
+   cortes, prompt, assets, look y cámara) y la derecha es la previsualización
+   grande de los prompts finales (solo texto). */
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 480px;
+  padding: 16px 20px;
+}
+
+.studio-shell {
+  --st-bg: var(--color-surface-2);
+  --st-panel: var(--color-surface);
+  --st-panel-2: var(--color-surface-2);
+  --st-line: var(--color-surface-border);
+  --st-text: var(--color-ink-on-dark);
+  --st-text-2: var(--color-ink-muted-on-dark);
+  --st-muted: var(--color-ink-muted-on-dark);
+  --st-accent: var(--color-accent);
+  --st-ok: var(--color-success);
+  --st-err: var(--color-danger);
+  --st-warn: var(--color-warning);
+
+  display: grid;
+  grid-template-columns: 420px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 16px;
+  flex: 1 1 auto;
+  min-height: 0;
+  color: var(--color-ink);
+}
+
+.prohancer-format-toggle {
+  width: 100%;
+}
+
+/* Fila compacta: formato | cortes | duración. */
+.prohancer-config-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.prohancer-config-grid--video {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.prohancer-config-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.prohancer-config-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-ink-muted-on-dark);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.prohancer-original {
+  min-height: 150px;
+  line-height: 1.55;
+}
+
+.pose-textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--color-surface-border);
+  border-radius: 10px;
+  background: var(--color-surface-2);
+  color: var(--color-ink-on-dark);
+  font-size: 13px;
+  resize: vertical;
+}
+
+.pose-textarea::placeholder {
+  color: var(--color-ink-muted-on-dark);
+}
+
+.pose-textarea:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+/* Assets etiquetados: miniatura + rol + quitar. */
+.prohancer-assets {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.prohancer-asset {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid var(--color-surface-border);
+  border-radius: 10px;
+  background: var(--color-surface-2);
+}
+
+.prohancer-asset-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--color-scrim);
+  color: var(--color-ink-muted-on-dark);
+}
+
+.prohancer-asset-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.prohancer-asset-media i {
+  font-size: 24px;
+}
+
+.prohancer-asset-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.prohancer-asset-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.prohancer-asset-clear {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.7);
+  color: #fff;
+  cursor: pointer;
+}
+
+.prohancer-asset-clear i {
+  font-size: 13px;
+}
+
+.prohancer-bar-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pose-generate-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 2px 2px;
+  background: linear-gradient(to bottom, transparent, var(--st-panel-2) 35%);
+}
+
+/* Visor de prompts: ocupa todo el alto y scrollea por dentro. */
+.prohancer-viewer {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  /* El panel no scrollea: scrollean los prompts y el compositor queda fijo
+     abajo. overflow:hidden también habilita el resize del panel. */
+  overflow: hidden;
+}
+
+/* Compositor tipo chat para pedir mejoras libres. */
+.prohancer-composer {
+  flex: 0 0 auto;
+  margin-top: 10px;
+  margin-right: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-surface-border);
+}
+
+.prohancer-composer-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted-on-dark);
+}
+
+.prohancer-composer-label i {
+  font-size: 14px;
+}
+
+.prohancer-composer-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
+  border: 1.5px solid var(--color-accent);
+  border-radius: 14px;
+  background: var(--color-surface-2);
+  transition: box-shadow 150ms var(--ease-app);
+}
+
+.prohancer-composer-box:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 28%, transparent);
+}
+
+.prohancer-instruction {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 160px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-on-dark);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  resize: none;
+  outline: none;
+}
+
+.prohancer-instruction::placeholder {
+  color: var(--color-ink-muted-on-dark);
+}
+
+.prohancer-recreate {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 120ms var(--ease-app),
+    opacity 120ms var(--ease-app);
+}
+
+.prohancer-recreate:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.prohancer-recreate:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.prohancer-recreate i {
+  font-size: 16px;
+}
+
+.prohancer-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: 8px;
+}
+
+.prohancer-model-badge {
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 45%;
+}
+
+.prohancer-prompts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.prohancer-prompt {
+  border: 1px solid var(--color-surface-border);
+  border-radius: 12px;
+  background: var(--color-surface-2);
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.prohancer-prompt-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  row-gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-surface-border);
+  background: var(--color-surface);
+}
+
+.prohancer-prompt-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1 1 340px;
+  gap: 6px;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.prohancer-prompt-controls app-lighting-select,
+.prohancer-prompt-controls app-camera-movement-select {
+  display: block;
+  flex: 1 1 170px;
+  min-width: 140px;
+  max-width: 250px;
+}
+
+.prohancer-prompt-head p-button {
+  margin-left: 0;
+}
+
+/* Botón de traducción EN/ES por prompt. */
+.prohancer-translate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 42px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--color-surface-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-2);
+  color: var(--color-ink-on-dark);
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    border-color 120ms var(--ease-app),
+    color 120ms var(--ease-app);
+}
+
+.prohancer-translate:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.prohancer-translate:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.prohancer-translate-mark {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.prohancer-translate-target {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+
+.prohancer-translate i {
+  font-size: 14px;
+}
+
+/* Editor del prompt final: textarea transparente sobre overlay coloreado. */
+.prohancer-prompt-editor {
+  position: relative;
+  height: clamp(180px, 26vh, 420px);
+  min-height: 120px;
+  max-height: 75vh;
+  resize: vertical;
+  overflow: hidden;
+}
+
+.prohancer-prompt-overlay,
+.prohancer-prompt-input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 12px 14px 16px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.prohancer-prompt-overlay {
+  overflow: hidden;
+  color: var(--color-ink-on-dark);
+  pointer-events: none;
+}
+
+.prohancer-prompt-input {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--color-ink-on-dark);
+  overflow: auto;
+  resize: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-surface-border-strong) transparent;
+}
+
+.prohancer-prompt-input::selection {
+  background: color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+
+.prohancer-prompt-input::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.prohancer-prompt-input::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--color-surface-border-strong);
+}
+
+.prohancer-prompt-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.prohancer-prompt-title {
+  flex: 1 1 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.prohancer-loading {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-height: 280px;
+  overflow: hidden;
+  border: 1px dashed var(--color-surface-border);
+  border-radius: 12px;
+  color: var(--color-ink-muted-on-dark);
+  font-size: 13px;
+}
+
+.prohancer-loading-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.prohancer-loading-label {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 16px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-scrim) 66%, transparent);
+  color: var(--color-ink-on-scrim);
+  font-weight: 600;
+}
+
+.pose-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 280px;
+  border: 1px dashed var(--color-surface-border);
+  border-radius: 12px;
+  color: var(--color-ink-muted-on-dark);
+  font-size: 13px;
+}
+
+.pose-empty i {
+  font-size: 28px;
+}
+
+@media (max-width: 1100px) {
+  .studio-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    height: auto;
+  }
+
+  .pose-generate-bar {
+    position: static;
+    background: none;
+  }
+
+  .prohancer-viewer {
+    min-height: 360px;
+  }
+
+  .prohancer-composer {
+    margin-right: 0;
+  }
+}

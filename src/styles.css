@@ -2503,7 +2503,10 @@ p-selectbutton:has(.section-toggle) {
    y la página nunca hace scroll hacia abajo. */
 main:has(> app-studio),
 main:has(> app-pose-sheet),
-main:has(> app-location) {
+main:has(> app-location),
+main:has(> app-image-lab),
+main:has(> app-storyboard),
+main:has(> app-prohancer) {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
@@ -2519,7 +2522,10 @@ main:has(> app-location) {
 @media (max-width: 1100px) {
   main:has(> app-studio),
   main:has(> app-pose-sheet),
-  main:has(> app-location) {
+  main:has(> app-location),
+  main:has(> app-image-lab),
+  main:has(> app-storyboard),
+  main:has(> app-prohancer) {
     height: auto;
     min-height: calc(100dvh - 64px);
     overflow: visible;
@@ -5910,4 +5916,154 @@ main:has(> app-location) {
   height: 18px;
   align-self: center;
   margin: 0 4px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   UI RESCALABLE — REGLA PERMANENTE DE LA APP
+   Todo módulo, panel, caja de texto y ventana debe poder expandirse
+   o contraerse, como una ventana de Windows, salvo que rescalarlo
+   rompa el layout. Esto aplica a toda herramienta nueva.
+
+   - Layouts de 2 columnas: directiva `appSplitResizable`
+     (gutter arrastrable, teclado con flechas, doble clic resetea,
+     tamaño persistido por ruta en localStorage).
+   - Paneles `.panel`: resize vertical nativo.
+   - Cajas de texto: resize vertical (los autogrow se mantienen fijos).
+   - Diálogos PrimeNG: `[resizable]="true" [maximizable]="true"`.
+   - Panel flotante del asistente: resize en ambos ejes.
+   ═══════════════════════════════════════════════════════════════ */
+
+.studio-shell.app-split-shell {
+  position: relative;
+}
+
+.app-split-gutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  transform: translateX(-50%);
+  z-index: 6;
+  border-radius: 999px;
+  cursor: col-resize;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.app-split-gutter[hidden] {
+  display: none;
+}
+
+.app-split-gutter::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 4px;
+  width: 2px;
+  border-radius: 999px;
+  background: var(--color-surface-border-strong);
+  opacity: 0.55;
+  transition:
+    background-color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.app-split-gutter:hover::after,
+.app-split-gutter:focus-visible::after {
+  background: var(--color-accent);
+  opacity: 1;
+}
+
+.app-split-gutter:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Los paneles del workspace se estiran/encogen en vertical. El handle
+   nativo necesita overflow distinto de visible. */
+.studio-shell .panel {
+  resize: vertical;
+  overflow: auto;
+  min-height: 4.5rem;
+  max-height: none;
+}
+
+.studio-shell .studio-left .panel {
+  max-height: 80vh;
+}
+
+/* Cajas de texto: resize vertical en toda la app. Los textareas con
+   autogrow calculan su alto solos, así que se dejan fijos. */
+.p-textarea,
+.pose-textarea,
+.ed-input {
+  resize: vertical;
+}
+
+textarea[appAutogrow] {
+  resize: none;
+}
+
+/* Ventana flotante del asistente: se puede estirar y encoger. */
+.assistant-panel {
+  resize: both;
+  overflow: hidden;
+  min-width: 300px;
+  min-height: 320px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 100px);
+}
+
+/* Utilidad para componentes nuevos: cualquier caja con esta clase se puede
+   redimensionar en ambos ejes (usar solo donde no rompa el layout). */
+.ui-resizable {
+  resize: both;
+  overflow: auto;
+  min-width: 240px;
+  min-height: 120px;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* Fila compacta de configuración del Prohancer (formato | cortes | duración).
+   Los internals de PrimeNG viven fuera del encapsulado del componente. */
+.prohancer-config-panel .p-selectbutton {
+  display: flex;
+  width: 100%;
+}
+
+.prohancer-config-panel .p-selectbutton .p-togglebutton {
+  flex: 1 1 0;
+}
+
+.prohancer-config-panel .p-togglebutton .p-togglebutton-content {
+  padding: 4px 6px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.prohancer-config-panel .p-select {
+  width: 100%;
+  min-height: 34px;
+}
+
+.prohancer-config-panel .p-select .p-select-label {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.prohancer-config-panel .p-select .p-select-dropdown {
+  width: 28px;
+}
+
+.prohancer-config-panel .p-inputnumber {
+  width: 100%;
+}
+
+.prohancer-config-panel .p-inputnumber-input {
+  width: 100%;
+  height: 34px;
+  padding: 5px 8px;
+  font-size: 12px;
 }

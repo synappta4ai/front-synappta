@@ -64,7 +64,7 @@ type Delivery = 'sequence' | 'shot_pack' | 'auto';
 type AudioMode = 'auto' | 'diegetic_only' | 'with_dialogue' | 'with_music_notes' | 'silent';
 
 const DEFAULT_VIDEO_MODEL = 'higgsfield-seedance-2-5-reference';
-const PREFERRED_BRAIN = 'google/gemini-3.8-flash';
+const PREFERRED_BRAIN = 'openrouter/deepseek/deepseek-v4.1-flash-1017';
 
 interface CopilotShot {
   key: string;
