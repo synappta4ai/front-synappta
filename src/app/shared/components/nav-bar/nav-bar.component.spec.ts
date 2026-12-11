@@ -1,11 +1,8 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { provideRouter, Router } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { MenuItem } from 'primeng/api';
-import { Popover } from 'primeng/popover';
-import { vi } from 'vitest';
 
 import { NavBarComponent } from './nav-bar.component';
 
@@ -18,70 +15,89 @@ interface NavBarInternals {
 @Component({ template: '' })
 class BlankComponent {}
 
-describe('NavBarComponent tools popover', () => {
+/**
+ * Estructura del menú: tres destinos agrupados por tarea (Crear / Biblioteca /
+ * Admin). `provideTranslateService()` sin loader devuelve la key, así que las
+ * etiquetas se comparan por su clave i18n.
+ */
+describe('NavBarComponent menu structure', () => {
   let fixture: ComponentFixture<NavBarComponent>;
   let internals: NavBarInternals;
-  let popover: Popover;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideTranslateService(), provideRouter([{ path: '**', component: BlankComponent }])],
+      providers: [
+        provideTranslateService(),
+        provideRouter([{ path: '**', component: BlankComponent }]),
+      ],
     });
-    // Solo el popover: evita campana, tema y menubar (servicios con back).
+    // Solo el menú: evita campana, tema y menubar (servicios con back).
     TestBed.overrideComponent(NavBarComponent, {
-      set: {
-        template: `<p-popover #toolsPopover styleClass="tools-popover"></p-popover>`,
-        imports: [Popover],
-      },
+      set: { template: '', imports: [] },
     });
     fixture = TestBed.createComponent(NavBarComponent);
     internals = fixture.componentInstance as unknown as NavBarInternals;
     fixture.detectChanges();
-    popover = fixture.debugElement.query(By.directive(Popover)).componentInstance as Popover;
   });
 
-  function toolsItem(): MenuItem {
-    const item = internals.menuItems().find((i) => i.label === 'TOOLS.TITLE' && !!i.command);
-    if (!item?.command) {
-      throw new Error('No se encontró el ítem Herramientas con command');
-    }
-    return item;
+  function top(label: string): MenuItem | undefined {
+    return internals.menuItems().find((item) => item.label === label);
   }
 
-  it('pasa el evento DOM (no el wrapper de PrimeNG) al popover', () => {
-    const toggleSpy = vi.spyOn(popover, 'toggle').mockImplementation(() => undefined);
-    const item = toolsItem();
-    const domEvent = new MouseEvent('click', { bubbles: true });
-
-    // PrimeNG invoca command con MenuItemCommandEvent, no con el evento DOM.
-    item.command!({ originalEvent: domEvent, item });
-
-    expect(toggleSpy).toHaveBeenCalledWith(domEvent);
+  it('tiene exactamente tres destinos de primer nivel', () => {
+    expect(internals.menuItems().map((item) => item.label)).toEqual([
+      'APP.ROUTES.STUDIO',
+      'SHARED.NAV.LIBRARY',
+      'ADMIN.CONSOLE.MENU_TITLE',
+    ]);
   });
 
-  it('no abre el popover si PrimeNG llama sin evento original', () => {
-    const toggleSpy = vi.spyOn(popover, 'toggle').mockImplementation(() => undefined);
-
-    toolsItem().command!({});
-
-    expect(toggleSpy).not.toHaveBeenCalled();
+  it('Estudio no navega: la etiqueta solo abre el desplegable', () => {
+    // Si navegara a /studio, elegir un agente o una herramienta te dejaba
+    // primero dentro de la pantalla de generación.
+    expect(top('APP.ROUTES.STUDIO')?.routerLink).toBeUndefined();
   });
 
-  it('marca Herramientas como activa en las subrutas /tools', async () => {
+  it('Estudio agrupa video sencillo, agentes y las etapas de producción', () => {
+    const items = top('APP.ROUTES.STUDIO')?.items ?? [];
+    const first = items[0];
+    expect(first?.label).toBe('SHARED.NAV.SIMPLE_VIDEO');
+    expect(first?.routerLink).toBe('/studio');
+
+    const links = items.map((item) => item.routerLink).filter(Boolean);
+    expect(links).toContain('/studio');
+    expect(links).toContain('/agentes');
+
+    // Pre y post son submenús por etapa, no una lista plana.
+    const pre = items.find((item) => item.label === 'SHARED.NAV.PRE_PRODUCTION');
+    const post = items.find((item) => item.label === 'SHARED.NAV.POST_PRODUCTION');
+    const preLinks = (pre?.items ?? []).map((item) => item.routerLink);
+    const postLinks = (post?.items ?? []).map((item) => item.routerLink);
+
+    expect(preLinks).toEqual([
+      '/tools/pose-sheet',
+      '/tools/location',
+      '/tools/storyboard',
+      '/tools/image-lab',
+      '/tools/prohancer',
+    ]);
+    expect(postLinks).toEqual(['/tools/editor']);
+  });
+
+  it('Biblioteca contiene proyectos, recursos y generaciones', () => {
+    const links = (top('SHARED.NAV.LIBRARY')?.items ?? []).map((item) => item.routerLink);
+    expect(links).toEqual(['/projects', '/resources', '/my-generations']);
+  });
+
+  it('marca el grupo al que pertenece la ruta (la píldora no se queda atrás)', async () => {
     const router = TestBed.inject(Router);
+    // /agency vive DENTRO de Estudio aunque su routerLink no sea /studio.
+    await router.navigateByUrl('/agentes');
+    expect(top('APP.ROUTES.STUDIO')?.styleClass).toBe('nav-group-active');
+    expect(top('SHARED.NAV.LIBRARY')?.styleClass).toBe('');
 
-    expect(toolsItem().styleClass).toBeFalsy();
-
-    await router.navigateByUrl('/tools/location');
-    fixture.detectChanges();
-    expect(toolsItem().styleClass).toBe('tools-active');
-
-    await router.navigateByUrl('/tools/pose-sheet');
-    fixture.detectChanges();
-    expect(toolsItem().styleClass).toBe('tools-active');
-
-    await router.navigateByUrl('/agency');
-    fixture.detectChanges();
-    expect(toolsItem().styleClass).toBeFalsy();
+    await router.navigateByUrl('/projects');
+    expect(top('SHARED.NAV.LIBRARY')?.styleClass).toBe('nav-group-active');
+    expect(top('APP.ROUTES.STUDIO')?.styleClass).toBe('');
   });
 });
