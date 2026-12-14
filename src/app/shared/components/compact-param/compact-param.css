@@ -21,32 +21,32 @@
 
 .compact-chip:hover,
 .compact-chip:focus-visible {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   background: var(--color-surface-hover);
   outline: none;
 }
 
 /* Ya configurado por el usuario: borde de acento + etiqueta resaltada. */
 .compact-chip.is-configured {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
 .compact-chip.is-configured .compact-chip-label,
 .compact-chip.is-configured .compact-chip-chevron {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 /* Falta elegir/definir este control para poder continuar. */
 .compact-chip.is-attention {
-  border-color: var(--color-danger);
+  border-color: var(--color-danger-ink);
   box-shadow: 0 0 0 1px var(--color-danger);
 }
 
 .compact-chip.is-attention .compact-chip-label,
 .compact-chip.is-attention .compact-chip-value,
 .compact-chip.is-attention .compact-chip-chevron {
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
 }
 
 .compact-chip.is-configured:hover,
@@ -119,7 +119,7 @@
 }
 
 .compact-option.active {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-weight: 700;
 }
 
@@ -160,7 +160,7 @@
 
 .compact-step:hover,
 .compact-step:focus-visible {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   outline: none;
 }
 
@@ -178,7 +178,7 @@
 }
 
 .compact-number-input:focus {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
 }
 
 .compact-number-suffix {

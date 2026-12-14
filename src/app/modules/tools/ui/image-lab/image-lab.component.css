@@ -197,7 +197,7 @@
 .pose-loading-pct {
   font-size: 26px;
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .pose-loading-progress .muted {
@@ -250,7 +250,7 @@
   }
 }
 
-/* Comparador antes/después: solo en Estudio de imagen. El divisor se
+/* Comparador antes/despuï¿½s: solo en Estudio de imagen. El divisor se
    arrastra con el puntero (o se mueve con las flechas). */
 .ba-compare {
   position: relative;

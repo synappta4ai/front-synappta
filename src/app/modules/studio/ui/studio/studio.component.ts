@@ -319,6 +319,16 @@ export class StudioComponent {
     return this.promptTextareaRef?.nativeElement;
   }
 
+  /** Acción primaria del estado vacío del reel: lleva al prompt y lo enfoca. */
+  protected focusPrompt(): void {
+    const el = this.promptTextarea;
+    if (!el) {
+      return;
+    }
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.focus({ preventScroll: true });
+  }
+
   /** Filas del menú @: primero ids de elemento, luego recursos, luego nombres. */
   protected readonly mentionRows = computed<MentionRow[]>(() => {
     const query = this.mentionQuery().trim().toLowerCase();

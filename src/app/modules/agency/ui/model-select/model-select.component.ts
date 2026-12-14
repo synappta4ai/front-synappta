@@ -26,6 +26,7 @@ import { Tooltip } from 'primeng/tooltip';
 
 import { AiModel, CredentialProvider, Modality } from '../../interfaces';
 import { ModelCatalogService } from '../../services';
+import { UiStateComponent } from '@shared/components/ui-state/ui-state.component';
 
 /** Estado de carga del catálogo que alimenta el desplegable. */
 type CatalogState =
@@ -70,7 +71,7 @@ const DEFAULT_IMAGE_MODEL = 'openrouter/openai/gpt-image-2';
  */
 @Component({
   selector: 'app-model-select',
-  imports: [ReactiveFormsModule, TranslatePipe, Select, Tag, Tooltip],
+  imports: [ReactiveFormsModule, TranslatePipe, Select, Tag, Tooltip, UiStateComponent],
   templateUrl: './model-select.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -126,9 +127,12 @@ export class ModelSelectComponent implements ControlValueAccessor {
     return typeof value === 'string' ? [value] : [...value];
   });
 
+  /** Reintento manual: el servicio limpia su caché en error, así que re-suscribir refetchea. */
+  private readonly retryTick = signal(0);
+
   protected readonly state = toSignal(
-    toObservable(this.modalities).pipe(
-      switchMap((modalities) =>
+    toObservable(computed(() => ({ modalities: this.modalities(), tick: this.retryTick() }))).pipe(
+      switchMap(({ modalities }) =>
         this.catalog.byModalities(modalities).pipe(
           map((models): CatalogState => ({ status: 'ready', models })),
           startWith(LOADING),
@@ -138,6 +142,10 @@ export class ModelSelectComponent implements ControlValueAccessor {
     ),
     { initialValue: LOADING },
   );
+
+  protected reload(): void {
+    this.retryTick.update((v) => v + 1);
+  }
 
   /** Control interno: el desplegable habla formularios, el exterior también. */
   protected readonly control = new FormControl<string>('', { nonNullable: true });

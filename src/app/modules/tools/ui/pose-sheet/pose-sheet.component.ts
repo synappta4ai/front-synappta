@@ -23,6 +23,8 @@ import { Tag } from 'primeng/tag';
 import { AiModel, StatusOutput } from '@modules/agency/interfaces';
 import { ModelSelectComponent } from '@modules/agency/ui/model-select/model-select.component';
 import { ActiveProjectPickerComponent } from '@modules/projects/ui/active-project-picker/active-project-picker.component';
+import { ActiveProjectStore } from '@modules/projects/services';
+import { CollapsiblePanelComponent } from '@shared/components/collapsible-panel/collapsible-panel.component';
 import { FileAsset } from '@modules/library/interfaces';
 import { LibraryService } from '@modules/library/services';
 import { ServerUrlPipe } from '@pipes/server-url.pipe';
@@ -60,6 +62,7 @@ const PROGRESS_EXPECTED_MS = 75_000;
     Message,
     ModelSelectComponent,
     ActiveProjectPickerComponent,
+    CollapsiblePanelComponent,
     Tag,
     ServerUrlPipe,
     UiIcon,
@@ -100,6 +103,14 @@ export class PoseSheetComponent implements OnInit {
   protected readonly selectedModel = signal('');
   /** Modelo completo, para leer su resolución máxima soportada. */
   protected readonly activeModel = signal<AiModel | null>(null);
+
+  /** Resumen visible con el panel contraído: proyecto y modelo elegidos. */
+  private readonly projectStore = inject(ActiveProjectStore);
+  protected readonly projectSummary = computed(() => this.projectStore.projectName() || null);
+  protected readonly modelSummary = computed(() => {
+    const model = this.activeModel();
+    return model?.display_name || model?.name || null;
+  });
   /** Esquema de iluminación / dirección de arte de la hoja. */
   protected readonly lighting = signal<string | null>(null);
   protected readonly lookIntensity = signal<LookIntensity>('medium');

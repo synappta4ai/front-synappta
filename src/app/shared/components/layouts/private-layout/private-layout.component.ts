@@ -15,6 +15,7 @@ import { ConsentGateComponent } from '@shared/components/consent-gate/consent-ga
 import { CookieBannerComponent } from '@shared/components/cookie-banner/cookie-banner.component';
 import { AssistantChatComponent } from '@shared/components/assistant-chat/assistant-chat.component';
 import { ImageLightboxComponent } from '@shared/components/image-lightbox/image-lightbox.component';
+import { TextareaExpanderComponent } from '@shared/components/textarea-expander/textarea-expander.component';
 
 const ROUTE_LOADER_TASK = 'private-route';
 
@@ -27,6 +28,7 @@ const ROUTE_LOADER_TASK = 'private-route';
     CookieBannerComponent,
     AssistantChatComponent,
     ImageLightboxComponent,
+    TextareaExpanderComponent,
     NgxUiLoaderModule,
   ],
   templateUrl: './private-layout.component.html',

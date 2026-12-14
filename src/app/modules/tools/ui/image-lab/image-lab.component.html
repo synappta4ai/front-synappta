@@ -5,86 +5,110 @@
       <i class="md md-image"></i> {{ 'TOOLS.IMAGE_LAB' | translate }}
     </p>
 
-    <div class="panel">
-      <div class="panel-head">
-        <span><i class="md md-work"></i> {{ 'PROJECTS.TITLE' | translate }}</span>
-      </div>
-      <app-active-project-picker />
+    <div class="param-row-2">
+      <app-collapsible-panel
+        icon="md-work"
+        [title]="'PROJECTS.TITLE' | translate"
+        [summary]="projectSummary()"
+        storageKey="image-lab.projects"
+      >
+        <app-active-project-picker />
+      </app-collapsible-panel>
+
+      <app-collapsible-panel
+        icon="md-image"
+        [title]="'TOOLS.MODEL_LABEL' | translate"
+        [summary]="modelSummary()"
+        storageKey="image-lab.model"
+      >
+        <app-model-select
+          inputId="image-lab-model"
+          modality="image"
+          [filter]="true"
+          [prefer]="preferredModels"
+          [ngModel]="selectedModel()"
+          (ngModelChange)="selectedModel.set($event)"
+          (selectionChange)="activeModel.set($event)"
+        />
+      </app-collapsible-panel>
     </div>
 
     @if (error()) {
-      <p-message severity="error" [text]="error()!" />
-    }
+        <p-message severity="error" [text]="error()!" />
+      }
+    <div class="param-row-2 param-row-2--form">
+      <div class="panel">
+        <div class="panel-head">
+          <span><i class="md md-grid_view"></i> {{ 'TOOLS.FORMAT_LABEL' | translate }}</span>
+        </div>
 
-    <div class="panel">
-      <div class="panel-head">
-        <span><i class="md md-image"></i> {{ 'TOOLS.MODEL_LABEL' | translate }}</span>
-      </div>
-      <app-model-select
-        inputId="image-lab-model"
-        modality="image"
-        [filter]="true"
-        [prefer]="preferredModels"
-        [ngModel]="selectedModel()"
-        (ngModelChange)="selectedModel.set($event)"
-        (selectionChange)="activeModel.set($event)"
-      />
-    </div>
-
-    <div class="panel">
-      <div class="panel-head">
-        <span><i class="md md-grid_view"></i> {{ 'TOOLS.FORMAT_LABEL' | translate }}</span>
-      </div>
-      <label for="image-lab-ratio" class="muted small mb-1 block">
-        {{ 'TOOLS.RATIO_LABEL' | translate }}
-      </label>
-      <p-select
-        inputId="image-lab-ratio"
-        [ngModel]="ratio()"
-        (ngModelChange)="onRatioChange($event)"
-        [options]="visibleRatioOptions()"
-        optionLabel="value"
-        optionValue="value"
-        [showClear]="false"
-        class="w-full"
-        appendTo="body"
-      >
-        <ng-template pTemplate="selectedItem" let-opt>
-          <span class="ratio-inline">
+        <div class="format-pair">
+          <div class="format-cell">
+            <label for="image-lab-ratio" class="muted small mb-1 block">
+            {{ 'TOOLS.RATIO_LABEL' | translate }}
+            </label>
+            <p-select
+            inputId="image-lab-ratio"
+            [ngModel]="ratio()"
+            (ngModelChange)="onRatioChange($event)"
+            [options]="visibleRatioOptions()"
+            optionLabel="value"
+            optionValue="value"
+            [showClear]="false"
+            class="w-full"
+            appendTo="body"
+            >
+            <ng-template pTemplate="selectedItem" let-opt>
+            <span class="ratio-inline">
             <span class="ratio-screen" [style.aspect-ratio]="opt.w + '/' + opt.h"></span>
             {{ opt.value }}
-          </span>
-        </ng-template>
-        <ng-template #item let-opt>
-          <span class="ratio-inline">
+            </span>
+            </ng-template>
+            <ng-template #item let-opt>
+            <span class="ratio-inline">
             <span class="ratio-screen" [style.aspect-ratio]="opt.w + '/' + opt.h"></span>
             {{ opt.value }}
-          </span>
-        </ng-template>
-      </p-select>
-      <label for="image-lab-resolution" class="muted small mt-2 mb-1 block">
-        {{ 'TOOLS.RESOLUTION_LABEL' | translate }}
-      </label>
-      <p-select
-        inputId="image-lab-resolution"
-        [ngModel]="resolution()"
-        (ngModelChange)="resolution.set($event)"
-        [options]="resolutionOptions()"
-        [showClear]="false"
-        class="w-full"
-        appendTo="body"
-      >
-        <ng-template pTemplate="selectedItem" let-opt>
-          <span class="ratio-inline"
+            </span>
+            </ng-template>
+            </p-select>
+          </div>
+          <div class="format-cell">
+            <label for="image-lab-resolution" class="muted small mt-2 mb-1 block">
+            {{ 'TOOLS.RESOLUTION_LABEL' | translate }}
+            </label>
+            <p-select
+            inputId="image-lab-resolution"
+            [ngModel]="resolution()"
+            (ngModelChange)="resolution.set($event)"
+            [options]="resolutionOptions()"
+            [showClear]="false"
+            class="w-full"
+            appendTo="body"
+            >
+            <ng-template pTemplate="selectedItem" let-opt>
+            <span class="ratio-inline"
             ><i class="md md-desktop_windows foot-icon"></i> {{ opt }}</span
-          >
-        </ng-template>
-        <ng-template #item let-opt>
-          <span class="ratio-inline"
+            >
+            </ng-template>
+            <ng-template #item let-opt>
+            <span class="ratio-inline"
             ><i class="md md-desktop_windows foot-icon"></i> {{ opt }}</span
-          >
-        </ng-template>
-      </p-select>
+            >
+            </ng-template>
+            </p-select>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <app-lighting-select
+          [pill]="true"
+          inputId="imageLabLighting"
+          [value]="lighting()"
+          [intensity]="lookIntensity()"
+          (valueChange)="lighting.set($event)"
+          (intensityChange)="lookIntensity.set($event)"
+        />
+      </div>
     </div>
 
     <div class="panel">
@@ -101,7 +125,6 @@
       ></textarea>
       <p class="muted small mt-2">{{ 'TOOLS.IMAGE_LAB_PROMPT_HINT' | translate }}</p>
     </div>
-
     <div class="panel">
       <div class="panel-head">
         <span><i class="md md-photo_library"></i> {{ 'TOOLS.REFS_LABEL' | translate }}</span>
@@ -152,17 +175,6 @@
           }
         </div>
       }
-    </div>
-
-    <div class="panel">
-      <app-lighting-select
-        [pill]="true"
-        inputId="imageLabLighting"
-        [value]="lighting()"
-        [intensity]="lookIntensity()"
-        (valueChange)="lighting.set($event)"
-        (intensityChange)="lookIntensity.set($event)"
-      />
     </div>
 
     <div class="pose-generate-bar">

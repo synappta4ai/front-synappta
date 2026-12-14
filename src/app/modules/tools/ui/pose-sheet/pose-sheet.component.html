@@ -5,31 +5,36 @@
       <i class="md md-auto_fix_high"></i> {{ 'TOOLS.POSE_SHEET' | translate }}
     </p>
 
-    <div class="panel">
-      <div class="panel-head">
-        <span><i class="md md-work"></i> {{ 'PROJECTS.TITLE' | translate }}</span>
-      </div>
-      <app-active-project-picker />
+    <div class="param-row-2">
+      <app-collapsible-panel
+        icon="md-work"
+        [title]="'PROJECTS.TITLE' | translate"
+        [summary]="projectSummary()"
+        storageKey="pose.projects"
+      >
+        <app-active-project-picker />
+      </app-collapsible-panel>
+
+      <app-collapsible-panel
+        icon="md-image"
+        [title]="'TOOLS.MODEL_LABEL' | translate"
+        [summary]="modelSummary()"
+        storageKey="pose.model"
+      >
+        <app-model-select
+          inputId="pose-model"
+          modality="image"
+          [requiresReferences]="true"
+          [ngModel]="selectedModel()"
+          (ngModelChange)="selectedModel.set($event)"
+          (selectionChange)="activeModel.set($event)"
+        />
+      </app-collapsible-panel>
     </div>
 
     @if (error()) {
-      <p-message severity="error" [text]="error()!" />
-    }
-
-    <div class="panel">
-      <div class="panel-head">
-        <span><i class="md md-image"></i> {{ 'TOOLS.MODEL_LABEL' | translate }}</span>
-      </div>
-      <app-model-select
-        inputId="pose-model"
-        modality="image"
-        [requiresReferences]="true"
-        [ngModel]="selectedModel()"
-        (ngModelChange)="selectedModel.set($event)"
-        (selectionChange)="activeModel.set($event)"
-      />
-    </div>
-
+        <p-message severity="error" [text]="error()!" />
+      }
     <div class="panel">
       <app-lighting-select
         [pill]="true"
@@ -40,7 +45,6 @@
         (intensityChange)="lookIntensity.set($event)"
       />
     </div>
-
     <div class="panel">
       <div class="panel-head">
         <span><i class="md md-grid_view"></i> {{ 'TOOLS.VARIANT_LABEL' | translate }}</span>
@@ -63,7 +67,6 @@
         }
       </div>
     </div>
-
     <div class="panel">
       <div class="panel-head">
         <label for="pose-prompt">{{ 'TOOLS.PROMPT_LABEL' | translate }}</label>
@@ -90,7 +93,6 @@
       }
       <p class="muted small mt-1">{{ 'TOOLS.PROMPT_HINT' | translate }}</p>
     </div>
-
     <div class="panel">
       <div class="panel-head">
         <span><i class="md md-person"></i> {{ 'TOOLS.CHARACTER_NAME_LABEL' | translate }}</span>
@@ -118,7 +120,6 @@
         class="pose-textarea"
       ></textarea>
     </div>
-
     <div class="panel">
       <div class="panel-head">
         <span><i class="md md-photo_library"></i> {{ 'TOOLS.REFS_LABEL' | translate }}</span>
