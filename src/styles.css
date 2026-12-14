@@ -400,12 +400,25 @@
   --color-surface-border-strong: #6b6b6b;
 
   --color-ink: #111111;
-  --color-ink-muted: #595959;
+  --color-ink-muted: #363636;
   /* En el tema claro las superficies son grises, así que el texto que vive
      sobre ellas va en negro (los nombres *-on-dark se conservan para no
      renombrar cientos de usos; en .dark recuperan sus valores claros). */
   --color-ink-on-dark: #141414;
   --color-ink-muted-on-dark: #333333;
+
+  /* Tinta legible de los acentos: el color base (lima, verde, ámbar, rojo,
+     azul) está calibrado para rellenos y para el fondo negro. Como TEXTO
+     sobre los grises del tema claro no alcanza AA (lima 2.0:1, success
+     1.05:1, warning 1.15:1, danger 1.28:1, info 1.10:1), así que todo
+     `color:` usa estas variantes oscuras; en .dark vuelven al tono base.
+     Contrastes verificados contra --color-surface-2 (#a1a1a1):
+       accent-ink #2a380b 4.87 · success-ink #123f26 4.61
+       warning-ink #442f00 4.92 · danger-ink #651f1f 4.59 · info-ink 5.14 */
+  --color-accent-ink: #2a380b;
+  --color-success-ink: #123f26;
+  --color-warning-ink: #442f00;
+  --color-danger-ink: #651f1f;
   /* Texto sobre scrim/velos oscuros (constantes en ambos temas): siempre claro. */
   --color-ink-on-scrim: #f5f5f5;
   --color-ink-muted-on-scrim: #c6c6c6;
@@ -420,7 +433,7 @@
   --color-info: #7fa8cc;
   /* Variante legible del azul como TEXTO sobre superficies claras: en el
      tema blanco #7fa8cc no alcanza contraste (grises brillantes). */
-  --color-info-ink: #0a3a66;
+  --color-info-ink: #08305a;
 
   /* Tipos de recurso del flujo comercial. En claro son tonos oscuros
      (texto legible sobre los grises); en .dark se aclaran. */
@@ -435,7 +448,7 @@
 
   --color-disabled: var(--color-secondary);
   --color-disabled-ink: var(--color-choice);
-  --color-focus-ring: var(--color-accent);
+  --color-focus-ring: var(--color-accent-ink);
 }
 
 /* Radios y espaciados de la app (sin cambios) */
@@ -450,6 +463,12 @@
 
   /* Ease global de la app (movimiento §1): usar en cada transition/animation. */
   --ease-app: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Duraciones (DESIGN.md §2 · Movimiento): feedback, transición de UI y
+     entrada de panel. Toda transition usa una de estas tres. */
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
 
   --space-0: 0;
   --space-1: 0.25rem;
@@ -468,6 +487,27 @@
      El halo sólido anterior (5px ink) se leía como un marco blanco fijo en
      oscuro y negro en claro. */
   --focus-shadow: 0 0 0 4px color-mix(in srgb, var(--color-focus-ring) 22%, transparent);
+}
+
+/* Utilidades de Tailwind que pintan TEXTO con los acentos (`text-accent`,
+   `text-danger`…): en el tema claro el tono base no alcanza AA sobre los
+   grises, así que se remapean a la tinta oscura. En .dark quedan las de
+   Tailwind (el acento brillante ya es legible sobre negro). Sin capa, así
+   que ganan sobre `@layer utilities`. */
+:root:not(.dark) :is(.text-accent, .text-accent-hover, .text-accent-active) {
+  color: var(--color-accent-ink);
+}
+:root:not(.dark) :is(.text-success) {
+  color: var(--color-success-ink);
+}
+:root:not(.dark) :is(.text-warning) {
+  color: var(--color-warning-ink);
+}
+:root:not(.dark) :is(.text-danger, .text-danger-strong) {
+  color: var(--color-danger-ink);
+}
+:root:not(.dark) :is(.text-info) {
+  color: var(--color-info-ink);
 }
 
 /* ============================================
@@ -502,6 +542,12 @@
   /* En oscuro el azul brillante ya lee bien como texto. */
   --color-info-ink: #7fa8cc;
   --color-danger-strong: #e07a7a;
+  /* Tinta de acentos: en oscuro el tono base ya es legible como texto. */
+  --color-accent-ink: #e7fe64;
+  --color-success-ink: #7fbf8e;
+  --color-warning-ink: #d9b45a;
+  --color-danger-ink: #e07a7a;
+  --color-focus-ring: var(--color-accent);
   --color-kind-character: #86d9a4;
   --color-kind-location: #f0b27a;
   --color-kind-props: #8ab4f8;
@@ -552,16 +598,16 @@
   --p-form-field-disabled-background: var(--color-disabled);
   --p-form-field-border-color: var(--color-surface-border-strong);
   --p-form-field-hover-border-color: var(--color-ink-muted-on-dark);
-  --p-form-field-focus-border-color: var(--color-accent);
-  --p-form-field-invalid-border-color: var(--color-danger);
+  --p-form-field-focus-border-color: var(--color-accent-ink);
+  --p-form-field-invalid-border-color: var(--color-danger-ink);
   --p-form-field-color: var(--color-ink-on-dark);
   --p-form-field-disabled-color: var(--color-disabled-ink);
   --p-form-field-placeholder-color: var(--color-ink-muted-on-dark);
-  --p-form-field-invalid-placeholder-color: var(--color-danger);
+  --p-form-field-invalid-placeholder-color: var(--color-danger-ink);
   --p-form-field-float-label-color: var(--color-ink-muted-on-dark);
   --p-form-field-float-label-focus-color: var(--color-accent);
   --p-form-field-float-label-active-color: var(--color-ink-muted-on-dark);
-  --p-form-field-float-label-invalid-color: var(--color-danger);
+  --p-form-field-float-label-invalid-color: var(--color-danger-ink);
   --p-form-field-icon-color: var(--color-ink-muted-on-dark);
   --p-form-field-shadow: none;
 
@@ -603,7 +649,7 @@
   --p-checkbox-border-color: var(--color-surface-border-strong);
   --p-checkbox-hover-border-color: var(--color-ink-muted-on-dark);
   --p-checkbox-checked-background: var(--color-accent);
-  --p-checkbox-checked-border-color: var(--color-accent);
+  --p-checkbox-checked-border-color: var(--color-accent-ink);
   --p-checkbox-checked-hover-background: var(--color-accent-hover);
   --p-checkbox-checked-hover-border-color: var(--color-accent-hover);
   --p-checkbox-icon-checked-color: var(--color-on-accent);
@@ -634,6 +680,14 @@ body {
 body {
   background-color: var(--color-background);
   color: var(--color-ink);
+  /* Red de seguridad contra desbordes horizontales (DESIGN.md §3):
+     `clip` no crea contexto de scroll, así que los paneles flotantes
+     siguen posicionándose bien. */
+  overflow-x: clip;
+}
+
+html {
+  overflow-x: clip;
 }
 
 input {
@@ -793,7 +847,7 @@ h3 {
 
 .p-button.p-button-danger:not(:disabled) {
   background: var(--color-danger);
-  border-color: var(--color-danger);
+  border-color: var(--color-danger-ink);
   color: var(--color-on-accent);
 }
 
@@ -804,7 +858,7 @@ h3 {
 
 .p-button.p-button-success:not(:disabled) {
   background: var(--color-success);
-  border-color: var(--color-success);
+  border-color: var(--color-success-ink);
   color: var(--color-on-accent);
 }
 
@@ -815,13 +869,13 @@ h3 {
 
 .p-button.p-button-info:not(:disabled) {
   background: var(--color-info);
-  border-color: var(--color-info);
+  border-color: var(--color-info-ink);
   color: var(--color-on-accent);
 }
 
 .p-button.p-button-warn:not(:disabled) {
   background: var(--color-warning);
-  border-color: var(--color-warning);
+  border-color: var(--color-warning-ink);
   color: var(--color-on-accent);
 }
 
@@ -829,13 +883,13 @@ h3 {
 .p-button.p-button-text:not(:disabled) {
   background: transparent;
   border-color: transparent;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .p-button.p-button-text:hover:not(:disabled) {
   background: var(--color-surface-hover);
   border-color: transparent;
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink);
 }
 
 .p-button.p-button-text.p-button-secondary:not(:disabled) {
@@ -851,12 +905,12 @@ h3 {
 }
 
 .p-button.p-button-text.p-button-danger:not(:disabled) {
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
 }
 
 .p-button.p-button-text.p-button-danger:hover:not(:disabled) {
   background: var(--color-surface-hover);
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
 }
 
 /* Acción destructiva silenciosa en filas de lista (Projects): gris hasta
@@ -874,8 +928,8 @@ h3 {
 /* Outlined */
 .p-button.p-button-outlined:not(:disabled) {
   background: transparent;
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  border-color: var(--color-accent-ink);
+  color: var(--color-accent-ink);
 }
 
 .p-button.p-button-outlined:hover:not(:disabled) {
@@ -888,8 +942,8 @@ h3 {
 }
 
 .p-button.p-button-outlined.p-button-danger:not(:disabled) {
-  border-color: var(--color-danger);
-  color: var(--color-danger);
+  border-color: var(--color-danger-ink);
+  color: var(--color-danger-ink);
 }
 
 /* Deshabilitado */
@@ -1030,7 +1084,7 @@ h3 {
 
 .p-inputtext:enabled:focus,
 .p-textarea:enabled:focus {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 0;
   box-shadow: none;
@@ -1047,7 +1101,7 @@ h3 {
 .p-inputtext.p-invalid,
 .p-inputtext.ng-invalid.ng-touched,
 .p-textarea.ng-invalid.ng-touched {
-  border-color: var(--color-danger);
+  border-color: var(--color-danger-ink);
 }
 
 /* ============================================
@@ -1113,12 +1167,12 @@ h3 {
      (el tinte lavado no lee sobre el gris). En .dark se restaura abajo. */
   background: var(--color-accent);
   color: var(--color-on-accent);
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
 }
 
 .dark .p-tag.p-tag-success {
   background: color-mix(in srgb, var(--color-success) 14%, var(--color-surface));
-  color: var(--color-success);
+  color: var(--color-success-ink);
   border-color: color-mix(in srgb, var(--color-success) 40%, transparent);
 }
 
@@ -1146,7 +1200,7 @@ h3 {
 
 .dark .p-tag.p-tag-danger {
   background: color-mix(in srgb, var(--color-danger) 14%, var(--color-surface));
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
   border-color: color-mix(in srgb, var(--color-danger) 40%, transparent);
 }
 
@@ -1160,7 +1214,7 @@ h3 {
 
 .dark .p-tag.p-tag-warn {
   background: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface));
-  color: var(--color-warning);
+  color: var(--color-warning-ink);
   border-color: color-mix(in srgb, var(--color-warning) 40%, transparent);
 }
 
@@ -1314,7 +1368,7 @@ h3 {
 .p-checkbox .p-checkbox-box.p-checkbox-checked,
 .p-checkbox.p-checkbox-checked .p-checkbox-box {
   background: var(--color-accent);
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
 }
 
 .p-checkbox .p-checkbox-icon {
@@ -1322,7 +1376,7 @@ h3 {
 }
 
 .p-progressspinner-circle {
-  stroke: var(--color-accent);
+  stroke: var(--color-accent-ink);
 }
 
 /* ============================================
@@ -1343,7 +1397,7 @@ h3 {
 .p-select.p-inputwrapper-focus,
 .p-select.p-focus,
 .p-select.p-select-open {
-  border-color: var(--color-accent) !important;
+  border-color: var(--color-accent-ink) !important;
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 0;
   box-shadow: none;
@@ -1456,7 +1510,7 @@ h3 {
 }
 
 .p-select-overlay .p-select-filter:focus {
-  border-color: var(--color-accent) !important;
+  border-color: var(--color-accent-ink) !important;
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 0;
   box-shadow: none !important;
@@ -1484,15 +1538,15 @@ h3 {
 }
 
 .p-message.p-message-error {
-  border-color: var(--color-danger);
+  border-color: var(--color-danger-ink);
 }
 
 .p-message.p-message-error .p-message-icon {
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
 }
 
 .p-message.p-message-info {
-  border-color: var(--color-info);
+  border-color: var(--color-info-ink);
 }
 
 .p-message.p-message-info .p-message-icon {
@@ -1500,19 +1554,19 @@ h3 {
 }
 
 .p-message.p-message-success {
-  border-color: var(--color-success);
+  border-color: var(--color-success-ink);
 }
 
 .p-message.p-message-success .p-message-icon {
-  color: var(--color-success);
+  color: var(--color-success-ink);
 }
 
 .p-message.p-message-warn {
-  border-color: var(--color-warning);
+  border-color: var(--color-warning-ink);
 }
 
 .p-message.p-message-warn .p-message-icon {
-  color: var(--color-warning);
+  color: var(--color-warning-ink);
 }
 
 .p-popover {
@@ -1549,9 +1603,37 @@ h3 {
   max-width: 100%;
 }
 
-/* Empuja los menús y el bloque derecho (campana/tema) a la derecha */
-.p-menubar .p-menubar-root-list {
-  margin-left: auto;
+/* Los destinos del menú van CENTRADOS en la barra; el logo y los saldos a la
+   izquierda, campana/tema a la derecha. Con `margin-left: auto` quedaban
+   pegados al borde derecho y los desplegables se salían del viewport,
+   encimándose con el reel. Grid de 3 columnas: 1fr | auto | 1fr centra el
+   bloque medio en el ancho real de la barra, no en el espacio sobrante. */
+@media (min-width: 961px) {
+  .p-menubar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-3);
+  }
+
+  .p-menubar .p-menubar-start {
+    justify-self: start;
+    min-width: 0;
+  }
+
+  .p-menubar .p-menubar-end {
+    justify-self: end;
+  }
+
+  .p-menubar .p-menubar-root-list {
+    justify-self: center;
+    margin: 0;
+  }
+}
+
+/* Aire entre destinos: antes los ítems se tocaban y parecían uno solo. */
+.p-menubar-root-list > .p-menubar-item {
+  margin-inline: var(--space-1);
 }
 
 /* Cambio de ítem con transición (antes el color saltaba de golpe). */
@@ -1793,7 +1875,7 @@ h3 {
 }
 
 .gen-bell-popover .pop-head i {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   margin-right: 6px;
 }
 
@@ -1803,7 +1885,7 @@ h3 {
   gap: 6px;
   font-size: 11px;
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .gen-bell-popover .pop-live .dot {
@@ -1867,7 +1949,7 @@ h3 {
 }
 
 .gen-bell-popover .pop-thumb.icon.spin {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .gen-bell-popover .pop-info {
@@ -1934,7 +2016,7 @@ h3 {
 }
 
 .tools-popover .pop-head i {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   margin-right: 6px;
 }
 
@@ -1995,7 +2077,7 @@ h3 {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .tools-popover .pop-thumb.icon i {
@@ -2061,7 +2143,7 @@ h3 {
   padding: 12px;
   font-size: 12px;
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   text-decoration: none;
 }
 
@@ -2135,7 +2217,7 @@ app-generation-events {
 
 .studio-shell .p-select.p-inputwrapper-focus,
 .studio-shell .p-select.p-select-open {
-  border-color: var(--color-accent) !important;
+  border-color: var(--color-accent-ink) !important;
 }
 
 .prompt-foot .p-select {
@@ -2235,7 +2317,7 @@ app-generation-events {
 }
 
 .asset-pop-imgbtn:hover {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
 }
 
 .asset-pop-imgbtn img {
@@ -2571,7 +2653,7 @@ main:has(> app-prohancer) {
 }
 
 .projects-tabs .p-tab.p-tab-active {
-  color: var(--color-ink-on-dark);
+  color: var(--color-on-accent);
   background: var(--color-accent);
 }
 
@@ -2747,7 +2829,7 @@ main:has(> app-prohancer) {
 }
 
 .log-rating-check.active {
-  color: var(--color-warning);
+  color: var(--color-warning-ink);
   background: color-mix(in srgb, var(--color-warning) 14%, transparent);
 }
 
@@ -2764,7 +2846,7 @@ main:has(> app-prohancer) {
   border-right: 0;
   border-bottom: 0;
   background: transparent;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -2798,8 +2880,8 @@ main:has(> app-prohancer) {
 }
 
 .log-reuse:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  border-color: var(--color-accent-ink);
+  color: var(--color-accent-ink);
 }
 
 .log-reuse i {
@@ -2958,6 +3040,106 @@ main:has(> app-prohancer) {
   color: var(--color-on-accent);
 }
 
+/* ── Fila de dos selectores (proyecto + modelo) ─────────────────
+   Los dos paneles que aparecen en todas las herramientas van lado a lado:
+   contraídos ocupan una sola fila de ~2rem en vez de dos. */
+.studio-shell .param-row-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: start;
+}
+
+/* Dentro de Formato: relación de aspecto y resolución lado a lado. */
+.studio-shell .format-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.studio-shell .format-cell {
+  min-width: 0;
+  /* El label de "Relación de aspecto" cae en dos líneas y el de "Resolución"
+     en una: alineando por abajo, los dos selects quedan a la misma altura. */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .studio-shell .format-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Formato + LOOKS: el select de formato no necesita la barra entera y el
+   look es una sola píldora; juntos ahorran una fila completa. */
+.studio-shell .param-row-2--form {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (max-width: 640px) {
+  .studio-shell .param-row-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Paneles contraíbles (CollapsiblePanelComponent) ────────────
+   Cerrado = una fila fina con el valor elegido a la derecha. Global porque
+   .studio-shell .panel (padding 8px) gana en especificidad al estilo
+   encapsulado del componente. */
+.studio-shell .panel.panel-collapsed {
+  padding: 0.25rem 0.5rem;
+  /* .studio-shell .panel fija min-height 4.5rem (72px) para el resize
+     vertical: contraído tiene que ser una fila fina, no un panel vacío. */
+  min-height: 0;
+}
+
+.studio-shell .panel.panel-collapsed .panel-head {
+  margin-bottom: 0;
+}
+
+.studio-shell .panel.panel-collapsed .panel-toggle {
+  min-height: 1.6rem;
+}
+
+/* ── Botón de expansión de cajas de texto ───────────────────────
+   Lo crea TextareaExpanderComponent dentro del contenedor de cada
+   <textarea>, anclado a su esquina superior derecha. Vive acá porque el
+   botón se inserta fuera de la vista del componente (sin encapsulation). */
+.ta-corner {
+  position: absolute;
+  z-index: 6;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  border: 1px solid var(--color-surface-border);
+  border-radius: var(--radius-md, 0.5rem);
+  background: var(--color-surface-2);
+  color: var(--color-ink);
+  cursor: pointer;
+  opacity: 0.7;
+  transition:
+    opacity var(--dur-1) var(--ease-app),
+    background-color var(--dur-1) var(--ease-app);
+}
+
+.ta-corner:hover,
+.ta-corner:focus-visible {
+  opacity: 1;
+  background: var(--color-surface-hover);
+  border-color: var(--color-accent-ink);
+}
+
+.ta-corner .md {
+  font-size: 0.95rem;
+}
+
 /* ── Prompt ──────────────────────────────────────────────────── */
 .studio-shell .prompt-panel {
   padding: 8px;
@@ -2989,8 +3171,10 @@ main:has(> app-prohancer) {
 }
 
 .studio-shell .prompt-input {
-  min-height: 76px;
-  max-height: 320px;
+  /* El prompt es el campo que casi siempre es largo: se lleva el alto libre
+     del panel (hasta 46vh) en vez de quedarse en 76px. */
+  min-height: 104px;
+  max-height: 46vh;
   border: none;
   outline: none;
   resize: none;
@@ -3191,13 +3375,13 @@ main:has(> app-prohancer) {
 }
 
 .studio-shell .mention-ing-icon[data-type='location'] {
-  color: var(--color-success);
+  color: var(--color-success-ink);
   background: color-mix(in srgb, var(--color-success) 14%, var(--color-surface));
   border-color: color-mix(in srgb, var(--color-success) 40%, transparent);
 }
 
 .studio-shell .mention-ing-icon[data-type='prop'] {
-  color: var(--color-warning);
+  color: var(--color-warning-ink);
   background: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface));
   border-color: color-mix(in srgb, var(--color-warning) 40%, transparent);
 }
@@ -3327,8 +3511,8 @@ main:has(> app-prohancer) {
 
 .studio-shell .library-picker-btn:hover {
   background: var(--color-surface-hover);
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  border-color: var(--color-accent-ink);
+  color: var(--color-accent-ink);
 }
 
 .studio-shell .library-picker-btn:active {
@@ -4914,6 +5098,42 @@ main:has(> app-prohancer) {
   color: var(--color-on-accent);
 }
 
+/* Fondo de acento ⇒ tinta oscura, siempre. El submenú del menubar no vive
+   dentro de .seg-on (PrimeNG lo porta fuera del root-list), así que sus ítems
+   activos se quedaban con el texto claro del tema encima del verde. */
+.p-menubar .p-menubar-item-link-active,
+.p-menubar .p-menubar-item-link-active .p-menubar-item-label,
+.p-menubar .p-menubar-item-link-active .p-menubar-item-icon {
+  color: var(--color-on-accent);
+}
+
+.p-menubar .p-menubar-item-link-active:hover,
+.p-menubar .p-menubar-item-link-active:hover .p-menubar-item-label {
+  color: var(--color-on-accent);
+}
+
+/* Grupo activo del navbar (Estudio / Biblioteca / Admin): el destino al que
+   pertenece la ruta. Con la píldora en marcha, el fondo lo pinta la píldora y
+   acá se anula para no pintar dos veces; el texto va SIEMPRE en on-accent, que
+   es lo que hacía ilegible la etiqueta sobre el verde. */
+.p-menubar .p-menubar-item.nav-group-active > .p-menubar-item-content > .p-menubar-item-link,
+.p-menubar
+  .p-menubar-item.nav-group-active
+  > .p-menubar-item-content
+  > .p-menubar-item-link:hover {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.seg-on .p-menubar-item.nav-group-active > .p-menubar-item-content > .p-menubar-item-link,
+.seg-on
+  .p-menubar-item.nav-group-active
+  > .p-menubar-item-content
+  > .p-menubar-item-link:hover {
+  background: transparent;
+  color: var(--color-on-accent);
+}
+
 /* ============================================
    Micro-interacciones globales (fusión para los selectores
    sin regla propia; .p-button/.mode-btn/.generate-btn/
@@ -5230,7 +5450,7 @@ main:has(> app-prohancer) {
 }
 
 .agency-reel-popover .reel-head i {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   margin-right: 6px;
 }
 
@@ -5240,7 +5460,7 @@ main:has(> app-prohancer) {
   gap: 6px;
   font-size: 12px;
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .agency-reel-popover .reel-live .dot {
@@ -5301,11 +5521,11 @@ main:has(> app-prohancer) {
 }
 
 .agency-reel-popover .reel-thumb.icon.spin {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .agency-reel-popover .reel-thumb.icon.danger {
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
 }
 
 .agency-reel-popover .reel-info {
@@ -5342,7 +5562,7 @@ main:has(> app-prohancer) {
 
 .agency-reel-popover .reel-error {
   font-size: 12px;
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
 }
 
 .agency-reel-popover .reel-track {
@@ -5390,7 +5610,7 @@ main:has(> app-prohancer) {
 }
 
 .agency-reel-popover .reel-studio:hover {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   background: var(--color-surface-hover);
 }
 
@@ -5476,7 +5696,7 @@ main:has(> app-prohancer) {
   padding: 1px 7px;
   border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--color-accent) 16%, transparent);
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -5585,8 +5805,8 @@ main:has(> app-prohancer) {
 }
 
 .agency-chat-tool.error {
-  border-color: var(--color-danger);
-  color: var(--color-danger);
+  border-color: var(--color-danger-ink);
+  color: var(--color-danger-ink);
 }
 
 .agency-chat-tool-icon {
@@ -5700,7 +5920,7 @@ main:has(> app-prohancer) {
 }
 
 .prompt-editor:focus-within {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   box-shadow: 0 0 0 1px var(--color-accent);
 }
 
@@ -5797,7 +6017,7 @@ main:has(> app-prohancer) {
 /* CTA que dispara gasto (tokens o generacion): siempre en verde acento. */
 .p-button.cta-spend {
   background: var(--color-accent);
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   color: var(--color-on-accent);
 }
 
@@ -6067,3 +6287,26 @@ textarea[appAutogrow] {
   padding: 5px 8px;
   font-size: 12px;
 }
+
+/* ---------------------------------------------------------------- *
+ * Menubar: submenús de CREAR / BIBLIOTECA / ADMIN
+ * El navbar tiene tres destinos agrupados por tarea; dentro de cada uno
+ * las opciones se leen como una lista, con encabezado de grupo.
+ * ---------------------------------------------------------------- */
+.custom-menubar .p-menubar-submenu {
+  min-width: 14rem;
+  padding: var(--space-1);
+}
+
+.custom-menubar .p-menubar-submenu .p-menubar-item-link {
+  gap: var(--space-2);
+  padding: 0.5rem 0.625rem;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+}
+
+.custom-menubar .p-menubar-submenu .p-menubar-item-link .md {
+  font-size: 16px;
+  color: var(--color-ink-muted);
+}
+

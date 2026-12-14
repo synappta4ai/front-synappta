@@ -24,6 +24,8 @@ import { Tag } from 'primeng/tag';
 import { AiModel, StatusOutput } from '@modules/agency/interfaces';
 import { ModelSelectComponent } from '@modules/agency/ui/model-select/model-select.component';
 import { ActiveProjectPickerComponent } from '@modules/projects/ui/active-project-picker/active-project-picker.component';
+import { ActiveProjectStore } from '@modules/projects/services';
+import { CollapsiblePanelComponent } from '@shared/components/collapsible-panel/collapsible-panel.component';
 import { FileAsset } from '@modules/library/interfaces';
 import { LibraryService } from '@modules/library/services';
 import { ServerUrlPipe } from '@pipes/server-url.pipe';
@@ -68,6 +70,7 @@ const PROGRESS_EXPECTED_MS = 75_000;
     Message,
     ModelSelectComponent,
     ActiveProjectPickerComponent,
+    CollapsiblePanelComponent,
     Select,
     Tag,
     ServerUrlPipe,
@@ -97,7 +100,14 @@ export class ImageLabComponent {
   protected readonly selectedModel = signal('');
   /** Modelo completo, para leer ratios y resoluciones soportadas. */
   protected readonly activeModel = signal<AiModel | null>(null);
-  /** Esquema de iluminación / dirección de arte de la imagen. */
+
+  /** Resumen visible con el panel contraído. */
+  private readonly projectStore = inject(ActiveProjectStore);
+  protected readonly projectSummary = computed(() => this.projectStore.projectName() || null);
+  protected readonly modelSummary = computed(() => {
+    const model = this.activeModel();
+    return model?.display_name || model?.name || null;
+  });  /** Esquema de iluminación / dirección de arte de la imagen. */
   protected readonly lighting = signal<string | null>(null);
   protected readonly lookIntensity = signal<LookIntensity>('medium');
 

@@ -515,6 +515,7 @@
             class="asset-pop-imgbtn"
             (click)="openFullscreen(asset)"
             [title]="'STUDIO.ENLARGE' | translate: { name: asset.filename }"
+            [attr.aria-label]="'STUDIO.ENLARGE' | translate: { name: asset.filename }"
           >
             <img
               [src]="asset.url || asset.thumbnail_url | serverUrl"
@@ -794,6 +795,7 @@
             type="button"
             class="rating-expand"
             [title]="'STUDIO.DETAIL_OPEN' | translate"
+            [attr.aria-label]="'STUDIO.DETAIL_OPEN' | translate"
             (click)="openTakeDetail(take)"
           >
             <i class="md md-visibility"></i>
@@ -864,12 +866,23 @@
       <div class="viewer" [style.--canvas-ar]="canvasAr()">
         <div class="viewer-canvas">
           <div class="viewer-placeholder">
-            <i class="md md-videocam text-4xl"></i>
-            <p>{{ 'STUDIO.EMPTY_VIEWER_TITLE' | translate }}</p>
+            <i class="md md-videocam text-4xl" aria-hidden="true"></i>
+            <p class="viewer-placeholder__title">{{ 'STUDIO.EMPTY_VIEWER_TITLE' | translate }}</p>
             <p class="muted small">{{ 'STUDIO.EMPTY_VIEWER_HINT' | translate }}</p>
+            <p-button
+              [label]="'STUDIO.EMPTY_VIEWER_CTA' | translate"
+              [rounded]="true"
+              size="small"
+              (onClick)="focusPrompt()"
+            />
           </div>
         </div>
       </div>
+      <ol class="first-steps" [attr.aria-label]="'STUDIO.FIRST_STEPS_TITLE' | translate">
+        <li><span class="first-steps__n" aria-hidden="true">1</span>{{ 'STUDIO.FIRST_STEP_1' | translate }}</li>
+        <li><span class="first-steps__n" aria-hidden="true">2</span>{{ 'STUDIO.FIRST_STEP_2' | translate }}</li>
+        <li><span class="first-steps__n" aria-hidden="true">3</span>{{ 'STUDIO.FIRST_STEP_3' | translate }}</li>
+      </ol>
       <div class="viewer-meta muted">{{ 'STUDIO.NO_TAKE_SELECTED' | translate }}</div>
     }
   </section>

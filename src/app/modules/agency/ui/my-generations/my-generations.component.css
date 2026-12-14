@@ -45,7 +45,7 @@
 }
 
 .total-chip .md {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .total-chip small {
@@ -100,8 +100,8 @@
 }
 
 .type-tab.active {
-  color: var(--color-accent);
-  border-bottom-color: var(--color-accent);
+  color: var(--color-accent-ink);
+  border-bottom-color: var(--color-accent-ink);
 }
 
 .type-tab.active .count {
@@ -148,7 +148,7 @@
   margin-bottom: 6px;
   border-radius: 18px;
   background: var(--color-surface-2);
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .skel {
@@ -268,7 +268,7 @@
 }
 
 .date-group-head:hover {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .date-group-head:focus-visible {
@@ -442,7 +442,7 @@
 }
 
 .gen-card__project .md {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-size: 14px;
 }
 
@@ -541,7 +541,7 @@
   height: 40px;
   border-radius: 14px;
   background: var(--color-surface-active);
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .viewer-head__title {

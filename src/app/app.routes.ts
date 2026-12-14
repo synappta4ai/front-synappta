@@ -35,8 +35,9 @@ export const routes: Routes = [
     path: '',
     component: PrivateLayoutComponent,
     children: [
+      { path: 'agency', redirectTo: 'agentes', pathMatch: 'full' },
       {
-        path: 'agency',
+        path: 'agentes',
         canActivate: [authGuard],
         loadChildren: () => import('@modules/agency/agency.routes').then((m) => m.agencyRoutes),
       },

@@ -377,8 +377,8 @@
 }
 
 .prohancer-translate:hover:not(:disabled) {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  border-color: var(--color-accent-ink);
+  color: var(--color-accent-ink);
 }
 
 .prohancer-translate:disabled {
