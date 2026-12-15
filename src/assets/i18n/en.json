@@ -776,6 +776,14 @@
     "MODALITY_IMAGE": "Image",
     "MODALITY_VIDEO": "Video",
     "MODALITY_AUDIO": "Audio",
+    "COVERFLOW": {
+      "PREV": "Previous",
+      "NEXT": "Next",
+      "POSITION": "{{index}} of {{total}}",
+      "LIBRARY_ARIA": "Resource carousel",
+      "GEN_ARIA": "Generation carousel",
+      "HINT": "Scroll the wheel over the cards to move through the carousel"
+    },
     "NAV": {
       "SIMPLE_VIDEO": "Simple video",
       "PRE_PRODUCTION": "Pre-production",
@@ -1619,6 +1627,20 @@
     }
   },
   "LIBRARY": {
+    "CARD_NO_DESCRIPTION": "No description yet, add one",
+    "CARD_PROJECT": "Project",
+    "CARD_CATEGORY": "Category",
+    "CARD_SIZE": "Size",
+    "CARD_DATE": "Date",
+    "CARD_FILES": "Contains",
+    "PROJECTS_COUNT": "{{count}} projects",
+    "CARD_DESCRIPTION": "Description",
+    "CARD_NO_PROJECT": "No project",
+    "CARD_USER": "User",
+    "CARD_MODEL": "Model",
+    "CARD_COST": "Cost",
+    "OPEN": "Open",
+    "THUMB_BROKEN": "No thumbnail",
     "TITLE": "Resources",
     "SEARCH_ARIA": "Search resources by name",
     "SEARCH_PLACEHOLDER": "Search by name…",

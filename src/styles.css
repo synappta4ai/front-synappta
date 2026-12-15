@@ -6310,3 +6310,399 @@ textarea[appAutogrow] {
   color: var(--color-ink-muted);
 }
 
+
+/* ============================================
+   Coverflow: marco de tarjeta compartido por Recursos y Mis generaciones.
+   La imagen manda y la información flota encima con vidrio esmerilado.
+   ============================================ */
+.cf-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-surface-border);
+  color: var(--color-ink);
+  isolation: isolate;
+}
+
+.cf-card__media {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 52%;
+  background: #0b0b0b;
+  /* La miniatura va de fondo mientras carga el archivo completo de la activa. */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.cf-card__media > img,
+.cf-card__media > video {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  /* contain: la foto vertical entra completa. Recortarla centrada dejaba solo
+     el torso y hacía imposible identificar al personaje. */
+  object-fit: contain;
+  object-position: center;
+  display: block;
+}
+
+/* Detrás de la foto, la misma miniatura ampliada y desenfocada rellena el
+   espacio que deja el contain sin barras negras. */
+.cf-card__media::before {
+  content: '';
+  position: absolute;
+  inset: -8%;
+  z-index: 0;
+  background-image: var(--cf-bg, none);
+  background-size: cover;
+  background-position: center;
+  filter: blur(18px) brightness(0.42) saturate(1.1);
+  pointer-events: none;
+}
+
+.cf-card__fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  gap: 0.4rem;
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+}
+
+.cf-card__fallback i {
+  font-size: 2rem;
+}
+
+/* Degradado para que el texto de abajo siempre lea sobre cualquier foto. */
+.cf-card__media::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 34%;
+  background: linear-gradient(to top, rgb(0 0 0 / 55%) 0%, rgb(0 0 0 / 0%) 100%);
+  pointer-events: none;
+}
+
+.cf-card__badge {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full);
+  background: rgb(12 12 12 / 78%);
+  color: #f5f5f5;
+  border: 1px solid rgb(255 255 255 / 14%);
+  backdrop-filter: blur(8px);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.cf-card__badge--ok {
+  color: #b7f0c4;
+}
+
+.cf-card__badge--fail {
+  color: #ffb4b4;
+}
+
+.cf-card__corner {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 2;
+  display: flex;
+  gap: 0.3rem;
+}
+
+.cf-card__panel {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.6rem 0.7rem 0.65rem;
+  background: var(--color-surface-2);
+  border-top: 1px solid var(--color-surface-border);
+}
+
+.cf-card__title {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cf-card__subtitle {
+  margin: 0;
+  font-size: 0.6875rem;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cf-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.cf-card__chips span {
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--radius-full);
+  background: rgb(255 255 255 / 9%);
+  font-size: 0.625rem;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+
+.cf-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.65rem;
+  margin: 0;
+  font-size: 0.6875rem;
+  color: var(--color-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cf-card__meta b {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.cf-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  padding-top: 0.15rem;
+}
+
+/* Las tarjetas del fondo no deben capturar clics de sus botones. */
+.cf-slot:not(.is-active) .cf-card__actions {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .cf-card__panel {
+    inset: auto 0.35rem 0.35rem;
+    padding: 0.5rem 0.55rem;
+  }
+
+  .cf-card__meta {
+    font-size: 0.625rem;
+  }
+}
+
+
+.cf-card__actions .log-rating-group {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-surface-border);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background: rgb(255 255 255 / 5%);
+}
+
+.cf-card__actions .log-rating-check {
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  color: var(--color-ink-muted);
+}
+
+.cf-card__actions .log-rating-check i {
+  font-size: 13px;
+}
+
+.cf-card__actions .log-rating-clear {
+  min-width: 24px;
+  height: 26px;
+  padding: 0 5px;
+  border-left: 1px solid var(--color-surface-border);
+  background: transparent;
+  color: var(--color-ink-muted);
+  cursor: pointer;
+}
+
+
+/* El badge se repite en cada tarjeta: atenuado para no competir con la activa. */
+.cf-slot:not(.is-active) .cf-card__badge {
+  opacity: 0.35;
+}
+
+/* Ficha técnica dentro de la tarjeta: una fila por dato, valor elidido. */
+.cf-card__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin: 0;
+}
+
+.cf-card__row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  min-width: 0;
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: var(--color-ink-muted);
+}
+
+.cf-card__row i {
+  flex: 0 0 auto;
+  font-size: 0.8125rem;
+  opacity: 0.75;
+}
+
+.cf-card__row .k {
+  flex: 0 0 auto;
+  opacity: 0.75;
+}
+
+.cf-card__row .v {
+  min-width: 0;
+  flex: 1 1 auto;
+  color: var(--color-ink);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cf-card__desc {
+  margin: 0.15rem 0 0;
+  padding-top: 0.3rem;
+  border-top: 1px solid var(--color-surface-border);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: var(--color-ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cf-card__desc .k {
+  color: var(--color-ink-muted);
+  font-weight: 600;
+}
+
+.cf-card__desc--empty {
+  color: var(--color-ink-muted);
+  font-style: italic;
+}
+
+.cf-card__media--click {
+  cursor: zoom-in;
+}
+
+/* Ficha en 3 columnas: la descripción gana el ancho completo debajo. */
+.cf-card__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem 0.5rem;
+}
+
+.cf-card__cell {
+  min-width: 0;
+}
+
+.cf-card__cell .lbl {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.625rem;
+  line-height: 1.2;
+  color: var(--color-ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cf-card__cell .lbl i {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.cf-card__cell .val {
+  display: block;
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--color-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* El aviso de "sin descripción" es un botón: invita a escribirla. */
+.cf-card__desc--cta {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  width: 100%;
+  padding: 0.35rem 0.4rem;
+  border: 1px dashed var(--color-surface-border);
+  border-radius: var(--radius-md, 8px);
+  background: transparent;
+  color: var(--color-ink-muted);
+  font: inherit;
+  font-size: 0.6875rem;
+  font-style: italic;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    color 140ms ease,
+    background-color 140ms ease;
+}
+
+.cf-card__desc--cta:hover {
+  border-color: var(--color-accent);
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+
+.cf-card__desc--cta i {
+  font-size: 0.9rem;
+  font-style: normal;
+}
+
+/* Recursos usa 4 columnas (categoría y modelo quedaban con aire de sobra). */
+.cf-card__grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.3rem 0.4rem;
+}
+
+.cf-card__grid--4 .cf-card__cell .val {
+  font-size: 0.65rem;
+}
+
+.cf-card__grid--4 .cf-card__cell .lbl {
+  font-size: 0.575rem;
+}

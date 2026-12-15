@@ -642,3 +642,26 @@
   gap: 8px;
   margin-top: 18px;
 }
+
+/* Botón de play superpuesto en la tarjeta del carrusel. */
+.gen-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-full);
+  background: rgb(12 12 12 / 62%);
+  border: 1px solid rgb(255 255 255 / 22%);
+  color: #fff;
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+.gen-play i {
+  font-size: 1.5rem;
+}
