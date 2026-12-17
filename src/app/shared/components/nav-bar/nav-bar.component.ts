@@ -17,6 +17,14 @@ import { SlidePillDirective } from '../slide-pill/slide-pill.directive';
 /** Etapa de producción de un flujo (el menú los agrupa por etapa). */
 type ToolSection = 'pre' | 'post';
 
+/** Ruta → rótulo del navbar (indicador de dónde está el usuario). */
+interface NavDestination {
+  readonly path: string;
+  readonly label: string;
+  readonly icon: string;
+  readonly group: 'studio' | 'library' | 'admin';
+}
+
 @Component({
   selector: 'app-nav-bar',
   imports: [
@@ -72,6 +80,84 @@ export class NavBarComponent {
       return 'admin';
     }
     return null;
+  });
+
+  /**
+   * Destinos con nombre propio. El navbar los usa para dos cosas: el rótulo de
+   * ubicación (junto al logo) y el texto de la píldora del grupo, que pasa de
+   * «Estudio» a «Hoja de poses» cuando el usuario está dentro de la herramienta.
+   */
+  private readonly destinations: readonly NavDestination[] = [
+    { path: '/studio', label: 'SHARED.NAV.SIMPLE_VIDEO', icon: 'md md-videocam', group: 'studio' },
+    { path: '/agentes', label: 'APP.ROUTES.AGENCY', icon: 'md md-movie', group: 'studio' },
+    { path: '/tools/pose-sheet', label: 'TOOLS.POSE_SHEET', icon: 'md md-person', group: 'studio' },
+    { path: '/tools/location', label: 'TOOLS.LOCATION', icon: 'md md-place', group: 'studio' },
+    { path: '/tools/storyboard', label: 'TOOLS.STORYBOARD', icon: 'md md-movie', group: 'studio' },
+    { path: '/tools/image-lab', label: 'TOOLS.IMAGE_LAB', icon: 'md md-image', group: 'studio' },
+    { path: '/tools/prohancer', label: 'TOOLS.PROHANCER', icon: 'md md-auto_fix_high', group: 'studio' },
+    { path: '/tools/editor', label: 'TOOLS.EDITOR', icon: 'md md-content_cut', group: 'studio' },
+    { path: '/projects', label: 'APP.ROUTES.PROJECTS', icon: 'md md-grid_view', group: 'library' },
+    { path: '/resources', label: 'APP.ROUTES.RESOURCES', icon: 'md md-photo_library', group: 'library' },
+    {
+      path: '/my-generations',
+      label: 'APP.ROUTES.MY_GENERATIONS',
+      icon: 'md md-movie',
+      group: 'library',
+    },
+    { path: '/admin/models', label: 'ADMIN.CONSOLE.MENU_MODELS', icon: 'md md-memory', group: 'admin' },
+    { path: '/admin/maestro', label: 'ADMIN.CONSOLE.MENU_MASTER', icon: 'md md-star', group: 'admin' },
+    { path: '/admin/videos', label: 'ADMIN.CONSOLE.MENU_VIDEOS', icon: 'md md-videocam', group: 'admin' },
+    { path: '/admin/imagenes', label: 'ADMIN.CONSOLE.MENU_IMAGES', icon: 'md md-image', group: 'admin' },
+    { path: '/admin/logs', label: 'ADMIN.CONSOLE.MENU_LOGS', icon: 'md md-list', group: 'admin' },
+    { path: '/admin/gpu', label: 'ADMIN.CONSOLE.MENU_GPU', icon: 'md md-desktop_windows', group: 'admin' },
+    { path: '/admin/users', label: 'ADMIN.CONSOLE.MENU_USERS', icon: 'md md-people', group: 'admin' },
+    { path: '/admin/bucket', label: 'ADMIN.CONSOLE.MENU_BUCKET', icon: 'md md-storage', group: 'admin' },
+    {
+      path: '/admin/notifications',
+      label: 'ADMIN.CONSOLE.MENU_NOTIFICATIONS',
+      icon: 'md md-notifications',
+      group: 'admin',
+    },
+    { path: '/admin/papelera', label: 'ADMIN.CONSOLE.MENU_TRASH', icon: 'md md-delete', group: 'admin' },
+    { path: '/admin/tenants', label: 'ADMIN.CONSOLE.MENU_TENANTS', icon: 'md md-business', group: 'admin' },
+  ];
+
+  /** Destino actual (el prefijo más largo que matchee la URL). */
+  protected readonly currentDestination = computed<NavDestination | null>(() => {
+    const url = this.currentUrl().split('?')[0].split('#')[0];
+    if (!url || url === '/') {
+      return null;
+    }
+    let match: NavDestination | null = null;
+    for (const destination of this.destinations) {
+      const hit = url === destination.path || url.startsWith(`${destination.path}/`);
+      if (hit && (!match || destination.path.length > match.path.length)) {
+        match = destination;
+      }
+    }
+    return match;
+  });
+
+  /** Nombre traducido del destino actual; vacío si la ruta no está mapeada. */
+  protected readonly currentName = computed<string>(() => {
+    this.translate.currentLang();
+    const destination = this.currentDestination();
+    return destination ? this.translate.instant(destination.label) : '';
+  });
+
+  /** Nombre traducido del grupo activo (Estudio / Biblioteca / Admin). */
+  protected readonly currentGroupName = computed<string>(() => {
+    this.translate.currentLang();
+    switch (this.activeGroup()) {
+      case 'studio':
+        return this.translate.instant('APP.ROUTES.STUDIO');
+      case 'library':
+        return this.translate.instant('SHARED.NAV.LIBRARY');
+      case 'admin':
+        return this.translate.instant('ADMIN.CONSOLE.MENU_TITLE');
+      default:
+        return '';
+    }
   });
 
   /** Herramientas del cliente (submenú CREAR; se amplía sin tocar el back). */
@@ -185,9 +271,16 @@ export class NavBarComponent {
     const groupClass = (group: 'studio' | 'library' | 'admin'): string =>
       this.activeGroup() === group ? 'nav-group-active' : '';
 
+    // Dentro de un destino con nombre propio la píldora deja de decir «Estudio»
+    // / «Biblioteca» y muestra dónde está el usuario (Hoja de poses, Recursos…).
+    const sectionName = this.currentName();
+    const studioLabel = this.activeGroup() === 'studio' && sectionName ? sectionName : t('APP.ROUTES.STUDIO');
+    const libraryLabel =
+      this.activeGroup() === 'library' && sectionName ? sectionName : t('SHARED.NAV.LIBRARY');
+
     return [
       {
-        label: t('APP.ROUTES.STUDIO'),
+        label: studioLabel,
         styleClass: groupClass('studio'),
         items: [
           // Video sencillo = el Studio de siempre (prompt → take). Entra como
@@ -207,7 +300,7 @@ export class NavBarComponent {
         ],
       },
       {
-        label: t('SHARED.NAV.LIBRARY'),
+        label: libraryLabel,
         styleClass: groupClass('library'),
         items: [
           { label: t('APP.ROUTES.PROJECTS'), icon: 'md md-grid_view', routerLink: '/projects' },

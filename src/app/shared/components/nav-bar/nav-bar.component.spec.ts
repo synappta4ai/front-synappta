@@ -44,6 +44,11 @@ describe('NavBarComponent menu structure', () => {
     return internals.menuItems().find((item) => item.label === label);
   }
 
+  /** Grupo por posición: sus rótulos cambian según la ruta (Estudio → Hoja de poses). */
+  function group(index: number): MenuItem | undefined {
+    return internals.menuItems()[index];
+  }
+
   it('tiene exactamente tres destinos de primer nivel', () => {
     expect(internals.menuItems().map((item) => item.label)).toEqual([
       'APP.ROUTES.STUDIO',
@@ -93,11 +98,23 @@ describe('NavBarComponent menu structure', () => {
     const router = TestBed.inject(Router);
     // /agency vive DENTRO de Estudio aunque su routerLink no sea /studio.
     await router.navigateByUrl('/agentes');
-    expect(top('APP.ROUTES.STUDIO')?.styleClass).toBe('nav-group-active');
-    expect(top('SHARED.NAV.LIBRARY')?.styleClass).toBe('');
+    expect(group(0)?.styleClass).toBe('nav-group-active');
+    expect(group(1)?.styleClass).toBe('');
 
     await router.navigateByUrl('/projects');
-    expect(top('SHARED.NAV.LIBRARY')?.styleClass).toBe('nav-group-active');
-    expect(top('APP.ROUTES.STUDIO')?.styleClass).toBe('');
+    expect(group(1)?.styleClass).toBe('nav-group-active');
+    expect(group(0)?.styleClass).toBe('');
+  });
+
+  it('la píldora del grupo muestra el destino actual', async () => {
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/tools/pose-sheet');
+    expect(group(0)?.label).toBe('TOOLS.POSE_SHEET');
+    expect(group(1)?.label).toBe('SHARED.NAV.LIBRARY');
+
+    await router.navigateByUrl('/resources');
+    expect(group(1)?.label).toBe('APP.ROUTES.RESOURCES');
+    expect(group(0)?.label).toBe('APP.ROUTES.STUDIO');
   });
 });

@@ -36,6 +36,14 @@
           class="h-5.5 w-auto"
         />
       </a>
+      @if (currentDestination(); as destination) {
+        <span class="nav-location" [attr.aria-label]="currentGroupName() + ' · ' + currentName()">
+          <i [class]="destination.icon" aria-hidden="true"></i>
+          <span class="nav-location__group">{{ currentGroupName() }}</span>
+          <span class="nav-location__sep" aria-hidden="true">›</span>
+          <span class="nav-location__name">{{ currentName() }}</span>
+        </span>
+      }
       <app-provider-balances />
     </ng-template>
     <ng-template #end>
