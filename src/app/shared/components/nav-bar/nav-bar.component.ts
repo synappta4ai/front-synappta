@@ -1,5 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { NgOptimizedImage } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  PLATFORM_ID,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
+import { NgOptimizedImage, isPlatformBrowser } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
@@ -45,6 +55,65 @@ export class NavBarComponent {
   private readonly sessionStore = inject(UserSessionStore);
   private readonly translate = inject(TranslateService);
   private readonly router = inject(Router);
+  private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly platformId = inject(PLATFORM_ID);
+
+  /**
+   * Barra colapsada: una sola pastilla «Menú» en el centro que despliega los
+   * tres destinos. El chip de la izquierda (grupo › herramienta) sigue
+   * diciendo dónde está el usuario, así que la pastilla no repite ese dato.
+   */
+  private readonly menuOpen = signal(false);
+  protected readonly menuExpanded = this.menuOpen.asReadonly();
+
+  /**
+   * Por debajo de 961 px el `root-list` deja de ser una fila y pasa a ser el
+   * panel del hamburguesa: ahí colapsar solo agrega un toque, así que el
+   * despliegue progresivo es exclusivo de la barra ancha.
+   */
+  private readonly wideViewport = signal(true);
+
+  constructor() {
+    // jsdom no implementa matchMedia: sin el guard, el spec revienta al crear
+    // el componente. Sin soporte se asume barra ancha (comportamiento previo),
+    // que es lo que hacía la barra antes de este cambio.
+    if (isPlatformBrowser(this.platformId) && typeof window.matchMedia === 'function') {
+      const query = window.matchMedia('(min-width: 961px)');
+      this.wideViewport.set(query.matches);
+      const onViewportChange = (event: MediaQueryListEvent): void => this.wideViewport.set(event.matches);
+      query.addEventListener('change', onViewportChange);
+
+      const onDocumentClick = (event: MouseEvent): void => {
+        const target = event.target as Node | null;
+        if (!this.menuOpen() || !target) {
+          return;
+        }
+        if (!this.hostRef.nativeElement.contains(target)) {
+          this.menuOpen.set(false);
+        }
+      };
+      const onKeydown = (event: KeyboardEvent): void => {
+        if (event.key === 'Escape' && this.menuOpen()) {
+          this.menuOpen.set(false);
+        }
+      };
+      document.addEventListener('click', onDocumentClick);
+      document.addEventListener('keydown', onKeydown);
+
+      this.destroyRef.onDestroy(() => {
+        query.removeEventListener('change', onViewportChange);
+        document.removeEventListener('click', onDocumentClick);
+        document.removeEventListener('keydown', onKeydown);
+      });
+    }
+
+    // Al navegar, la barra vuelve a su estado tranquilo: una sola pastilla.
+    effect(() => {
+      this.currentUrl();
+      this.menuOpen.set(false);
+    });
+  }
 
   /** URL actual: decide a qué grupo del menú pertenece la ruta. */
   private readonly currentUrl = toSignal(
@@ -271,16 +340,13 @@ export class NavBarComponent {
     const groupClass = (group: 'studio' | 'library' | 'admin'): string =>
       this.activeGroup() === group ? 'nav-group-active' : '';
 
-    // Dentro de un destino con nombre propio la píldora deja de decir «Estudio»
-    // / «Biblioteca» y muestra dónde está el usuario (Hoja de poses, Recursos…).
-    const sectionName = this.currentName();
-    const studioLabel = this.activeGroup() === 'studio' && sectionName ? sectionName : t('APP.ROUTES.STUDIO');
-    const libraryLabel =
-      this.activeGroup() === 'library' && sectionName ? sectionName : t('SHARED.NAV.LIBRARY');
-
-    return [
+    // Las pastillas nombran DESTINOS (Estudio / Biblioteca / Admin), nunca la
+    // pantalla concreta: eso ya lo dice el chip de la izquierda («Estudio ›
+    // Video sencillo»). Repetirlo aquí era el error de UX que había dos veces
+    // el mismo dato a 60 px de distancia.
+    const destinations: MenuItem[] = [
       {
-        label: studioLabel,
+        label: t('APP.ROUTES.STUDIO'),
         styleClass: groupClass('studio'),
         items: [
           // Video sencillo = el Studio de siempre (prompt → take). Entra como
@@ -300,7 +366,7 @@ export class NavBarComponent {
         ],
       },
       {
-        label: libraryLabel,
+        label: t('SHARED.NAV.LIBRARY'),
         styleClass: groupClass('library'),
         items: [
           { label: t('APP.ROUTES.PROJECTS'), icon: 'md md-grid_view', routerLink: '/projects' },
@@ -322,6 +388,21 @@ export class NavBarComponent {
         styleClass: groupClass('admin'),
         routerLinkActiveOptions: { exact: false },
         items: adminItems,
+      },
+    ];
+
+    // Barra ancha y menú cerrado = una sola pastilla. En móvil (panel del
+    // hamburguesa) los tres destinos van siempre visibles.
+    if (!this.wideViewport() || this.menuOpen()) {
+      return destinations;
+    }
+
+    return [
+      {
+        label: t('SHARED.NAV.MENU'),
+        icon: 'md md-menu',
+        styleClass: 'nav-menu-toggle',
+        command: () => this.menuOpen.set(true),
       },
     ];
   });

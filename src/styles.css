@@ -6747,6 +6747,53 @@ textarea[appAutogrow] {
   color: var(--color-ink);
 }
 
+/* ── Pastilla única del navbar («Menú») ───────────────────────────────────
+   La barra ancha muestra un solo control en el centro y los tres destinos
+   aparecen al tocarlo. El chip de la izquierda ya dice grupo › herramienta,
+   así que la pastilla nunca repite la pantalla en la que está el usuario. */
+.custom-menubar .nav-menu-toggle > .p-menubar-item-content > .p-menubar-item-link {
+  gap: 0.375rem;
+  border: 1px solid var(--color-surface-border);
+  background: color-mix(in srgb, var(--color-background) 55%, transparent);
+  color: var(--color-ink-on-dark);
+}
+
+.custom-menubar .nav-menu-toggle > .p-menubar-item-content > .p-menubar-item-link:hover,
+.custom-menubar .nav-menu-toggle > .p-menubar-item-content > .p-menubar-item-link:focus-visible {
+  background: var(--color-surface-hover);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-surface-border));
+}
+
+/* Aparición de los destinos: solo opacidad, con un pelo de retardo entre
+   pastillas. Animar transform descoloca la píldora deslizante, que mide
+   geometría justo cuando el ítem se monta. */
+.custom-menubar--open .p-menubar-root-list > .p-menubar-item {
+  animation: nav-destinations-in 180ms var(--ease-app) both;
+}
+
+.custom-menubar--open .p-menubar-root-list > .p-menubar-item:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.custom-menubar--open .p-menubar-root-list > .p-menubar-item:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+@keyframes nav-destinations-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .custom-menubar--open .p-menubar-root-list > .p-menubar-item {
+    animation: none;
+  }
+}
+
 @media (max-width: 1180px) {
   .nav-location__group,
   .nav-location__sep {
