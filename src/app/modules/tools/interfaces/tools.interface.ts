@@ -1,3 +1,5 @@
+import { DEFAULT_IMAGE_MODEL_PREFERENCE } from '@core/constants';
+
 /** Variante de hoja de poses: cada una tiene su system prompt por defecto. */
 export type PoseSheetVariant = 'body' | 'expressions';
 
@@ -24,7 +26,7 @@ export const POSE_SHEET_VARIANTS: readonly PoseSheetVariantDef[] = [
   },
 ];
 
-/** Tríptico horizontal (frente / perfil / cuerpo entero). */
+/** Tríptico horizontal (rostro frontal / cuerpo frontal / cuerpo de espalda). */
 export const POSE_SHEET_RATIO = '3:2';
 
 /** Anchor de proyecto/pieza para los logs del back (idempotente por código). */
@@ -211,11 +213,8 @@ export const TOOLS_LOADING_POSTER = './assets/tools/carga-poster.jpeg';
 export const IMAGE_LAB_PIECE_CODE = 'TOOLS-IMAGE-LAB';
 
 /**
- * Preferencia de modelo del Estudio de imagen: gana el primero de la lista
- * que exista en el catálogo (Nano Banana de OpenRouter y sus sucesores).
+ * Preferencia de modelo del Estudio de imagen: la MISMA cadena que el resto de
+ * la app (Google primero), para que el modelo por defecto no cambie según la
+ * herramienta que abra el usuario.
  */
-export const IMAGE_LAB_PREFERRED_MODELS: readonly string[] = [
-  'openrouter/google/gemini-3.1-flash-image-preview',
-  'gemini-3-pro-image-preview',
-  'gemini-nano-banana',
-];
+export const IMAGE_LAB_PREFERRED_MODELS: readonly string[] = DEFAULT_IMAGE_MODEL_PREFERENCE;

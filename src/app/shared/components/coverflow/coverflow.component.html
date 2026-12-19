@@ -1,0 +1,56 @@
+<div class="cf">
+  <div
+    #stage
+    class="cf-stage"
+    role="listbox"
+    tabindex="0"
+    [attr.aria-label]="label() || null"
+    (wheel)="onWheel($event)"
+    (keydown)="onKey($event)"
+  >
+    @for (slot of visible(); track itemId()(slot.item)) {
+      <div
+        class="cf-slot"
+        role="option"
+        [attr.aria-selected]="slot.offset === 0"
+        [attr.tabindex]="slot.offset === 0 ? 0 : -1"
+        [class.is-active]="slot.offset === 0"
+        [style.transform]="slot.transform"
+        [style.opacity]="slot.opacity"
+        [style.z-index]="slot.zIndex"
+        (click)="select(slot.index)"
+      >
+        <ng-container
+          [ngTemplateOutlet]="card()"
+          [ngTemplateOutletContext]="{ $implicit: slot.item, active: slot.offset === 0 }"
+        />
+      </div>
+    }
+  </div>
+
+  @if (items().length > 1) {
+    <button
+      type="button"
+      class="cf-nav cf-nav--prev"
+      [disabled]="!canPrev()"
+      (click)="step(-1)"
+      [attr.aria-label]="'SHARED.COVERFLOW.PREV' | translate"
+    >
+      <i class="md md-chevron_left" aria-hidden="true"></i>
+    </button>
+    <button
+      type="button"
+      class="cf-nav cf-nav--next"
+      [disabled]="!canNext()"
+      (click)="step(1)"
+      [attr.aria-label]="'SHARED.COVERFLOW.NEXT' | translate"
+    >
+      <i class="md md-chevron_right" aria-hidden="true"></i>
+    </button>
+  }
+
+  <p class="cf-counter" aria-hidden="true">
+    <strong>{{ current() + 1 }}</strong> / {{ items().length }}
+  </p>
+  <p class="sr-only" aria-live="polite">{{ announce() }}</p>
+</div>

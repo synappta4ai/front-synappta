@@ -453,7 +453,7 @@
     "MODEL_LABEL": "Image model",
     "VARIANT_LABEL": "Sheet type",
     "VARIANT_BODY": "Full body",
-    "VARIANT_BODY_DESC": "Front, profile and full body",
+    "VARIANT_BODY_DESC": "Face + body front and back",
     "VARIANT_EXPRESSIONS": "Expressions",
     "VARIANT_EXPRESSIONS_DESC": "Facial expression grid",
     "PROMPT_LABEL": "Instructions",
@@ -505,6 +505,9 @@
     "LOCATION_DESC_PLACEHOLDER": "Describe materials, light, style…",
     "LOCATION_REFS_HINT": "PNG or JPEG, 10 MB max per image. Optional: with no references it generates from text alone.",
     "LOCATION_REFS_EMPTY": "No references: generates from text.",
+    "LOCATION_NEUTRAL_TOO": "Also generate the neutral version",
+    "LOCATION_NEUTRAL_HINT": "The look is an art direction; the neutral version is the reference plate used in video.",
+    "LOCATION_NEUTRAL_TAG": "neutral",
     "SAVE_LOCATION": "Save to Library as location",
     "SAVED_LOCATION": "Saved to Library as location.",
     "VIEWS_PARTIAL": "{{ok}} of {{total}} views generated.",
@@ -776,13 +779,22 @@
     "MODALITY_IMAGE": "Image",
     "MODALITY_VIDEO": "Video",
     "MODALITY_AUDIO": "Audio",
+    "COVERFLOW": {
+      "PREV": "Previous",
+      "NEXT": "Next",
+      "POSITION": "{{index}} of {{total}}",
+      "LIBRARY_ARIA": "Resource carousel",
+      "GEN_ARIA": "Generation carousel",
+      "HINT": "Scroll the wheel over the cards to move through the carousel"
+    },
     "NAV": {
       "SIMPLE_VIDEO": "Simple video",
       "PRE_PRODUCTION": "Pre-production",
       "POST_PRODUCTION": "Post-production",
       "LIBRARY": "Library",
       "AVATAR_ALT": "Profile photo",
-      "LOGO_ALT": "Synapta logo"
+      "LOGO_ALT": "Synapta logo",
+      "MENU": "Menu"
     },
     "IMAGE_VIEWER": {
       "ARIA": "Enlarged image view",
@@ -1619,6 +1631,20 @@
     }
   },
   "LIBRARY": {
+    "CARD_NO_DESCRIPTION": "No description yet, add one",
+    "CARD_PROJECT": "Project",
+    "CARD_CATEGORY": "Category",
+    "CARD_SIZE": "Size",
+    "CARD_DATE": "Date",
+    "CARD_FILES": "Contains",
+    "PROJECTS_COUNT": "{{count}} projects",
+    "CARD_DESCRIPTION": "Description",
+    "CARD_NO_PROJECT": "No project",
+    "CARD_USER": "User",
+    "CARD_MODEL": "Model",
+    "CARD_COST": "Cost",
+    "OPEN": "Open",
+    "THUMB_BROKEN": "No thumbnail",
     "TITLE": "Resources",
     "SEARCH_ARIA": "Search resources by name",
     "SEARCH_PLACEHOLDER": "Search by name…",

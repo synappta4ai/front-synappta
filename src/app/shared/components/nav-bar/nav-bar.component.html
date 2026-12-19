@@ -1,7 +1,7 @@
 <header class="sticky top-0 z-20 w-full">
   <p-menubar
     [model]="menuItems()"
-    styleClass="custom-menubar"
+    [styleClass]="menuExpanded() ? 'custom-menubar custom-menubar--open' : 'custom-menubar'"
     appSlidePill=".p-menubar-item-link"
     activeClass="p-menubar-item-link-active"
     activeParentClass="nav-group-active"
@@ -36,6 +36,14 @@
           class="h-5.5 w-auto"
         />
       </a>
+      @if (currentDestination(); as destination) {
+        <span class="nav-location" [attr.aria-label]="currentGroupName() + ' · ' + currentName()">
+          <i [class]="destination.icon" aria-hidden="true"></i>
+          <span class="nav-location__group">{{ currentGroupName() }}</span>
+          <span class="nav-location__sep" aria-hidden="true">›</span>
+          <span class="nav-location__name">{{ currentName() }}</span>
+        </span>
+      }
       <app-provider-balances />
     </ng-template>
     <ng-template #end>

@@ -114,52 +114,41 @@
       <p>{{ 'AGENCY.HISTORY.EMPTY_HINT' | translate }}</p>
     </div>
   } @else {
-    <div class="gen-grid">
-      @for (log of filtered(); track log.task_id; let i = $index) {
-        <article
-          class="gen-card"
-          animate.enter="anim-item"
-          [style.animation-delay.ms]="i < 8 ? i * 35 : 280"
-        >
-          <!-- Preview + click abre detalle -->
+    <app-coverflow
+      [items]="filtered()"
+      [itemId]="logKey"
+      [(active)]="cfIndex"
+      [label]="'SHARED.COVERFLOW.GEN_ARIA' | translate"
+      [positionLabel]="positionLabel"
+    >
+      <ng-template #card let-log let-isActive="active">
+        <article class="cf-card">
           <div
-            class="gen-card__media"
+            class="cf-card__media cf-card__media--click"
             role="button"
             tabindex="0"
-            [attr.aria-label]="'AGENCY.HISTORY.VIEW_DETAIL_ARIA' | translate"
-            (click)="open(log)"
-            (keydown.enter)="open(log)"
-            (keydown.space)="$event.preventDefault(); open(log)"
+            [style.--cf-bg]="hasOutput(log) ? 'url(' + absoluteUrl(outputThumb(log)) + ')' : ''"
+            [attr.aria-label]="log.model_name || ('AGENCY.HISTORY.GENERATION' | translate)"
+            (click)="openCard(log, isActive)"
+            (keydown.enter)="openCard(log, isActive)"
           >
             @if (hasOutput(log)) {
               @if (isVideo(log)) {
-                <video
-                  [src]="absoluteUrl(outputUrl(log))"
-                  preload="metadata"
-                  tabindex="-1"
-                  aria-hidden="true"
-                ></video>
-                <span class="gen-card__play" aria-hidden="true"
-                  ><i class="md md-play_arrow"></i
-                ></span>
+                <video appVideoFrame [src]="absoluteUrl(outputUrl(log))" tabindex="-1" aria-hidden="true"></video>
+                <span class="gen-play" aria-hidden="true"><i class="md md-play_arrow"></i></span>
               } @else {
                 <img
                   appImgFade
-                  [src]="absoluteUrl(outputThumb(log))"
-                  [alt]="
-                    log.piece_name || log.model_name || ('AGENCY.HISTORY.GENERATION' | translate)
-                  "
-                  width="640"
-                  height="360"
+                  [src]="absoluteUrl(isActive ? outputPreview(log) : outputThumb(log))"
+                  [alt]="log.piece_name || log.model_name || ('AGENCY.HISTORY.GENERATION' | translate)"
+                  width="720"
+                  height="900"
                   loading="lazy"
                   decoding="async"
                 />
               }
-              <span class="gen-card__duration" [title]="'AGENCY.HISTORY.DURATION' | translate">{{
-                duration(log.video_duration)
-              }}</span>
             } @else {
-              <div class="gen-card__placeholder">
+              <div class="cf-card__fallback">
                 @if (log.status === 'failed') {
                   <i class="md md-error"></i>
                   <span>{{ 'AGENCY.HISTORY.NO_PREVIEW' | translate }}</span>
@@ -169,101 +158,73 @@
                 }
               </div>
             }
-            <p-tag
-              [value]="statusKey(log.status) | translate"
-              [severity]="severity(log.status)"
-              styleClass="gen-card__status"
-            />
-            @if (dispatchOrigin(log.task_id); as origin) {
-              <span class="gen-card__dispatch" [title]="dispatchTitle(origin)">
-                <p-tag
-                  [value]="dispatchLabel(origin)"
-                  [severity]="origin === 'bridge' ? 'success' : 'secondary'"
-                />
-              </span>
-            }
           </div>
 
-          <!-- Metadata -->
-          <div class="gen-card__body">
-            <div class="gen-card__head">
-              <p class="gen-card__model" [title]="log.model_name">
-                {{ log.model_name || ('AGENCY.HISTORY.MODEL_UNKNOWN' | translate) }}
-              </p>
-              @if (log.video_fps && log.video_fps > 0) {
-                <span class="chip-mini">{{ log.video_fps }} fps</span>
-              }
-            </div>
+          <span [class]="'cf-card__badge ' + statusTone(log.status)">
+            {{ statusKey(log.status) | translate }}
+          </span>
 
-            <p class="gen-card__project" [title]="projectLabel(log)">
-              <i class="md md-work"></i>
-              <span class="truncate">{{
-                projectLabel(log) || ('AGENCY.HISTORY.NO_PROJECT' | translate)
-              }}</span>
-              @if (log.piece_code || log.piece_name) {
-                <span class="gen-card__piece" [title]="log.piece_name || log.piece_code"
-                  >· {{ log.piece_code || log.piece_name }}</span
-                >
-              }
+          <div class="cf-card__panel">
+            <p class="cf-card__title" [title]="log.model_name">
+              {{ log.model_name || ('AGENCY.HISTORY.MODEL_UNKNOWN' | translate) }}
             </p>
 
-            <dl class="gen-card__meta">
-              <div>
-                <dt [title]="'AGENCY.HISTORY.USER' | translate">
-                  <i class="md md-person"></i>{{ 'AGENCY.HISTORY.USER' | translate }}
-                </dt>
-                <dd>{{ log.user_display_name || ('AGENCY.HISTORY.YOU' | translate) }}</dd>
+            <div class="cf-card__grid">
+              <div class="cf-card__cell">
+                <span class="lbl"><i class="md md-label" aria-hidden="true"></i>{{ 'LIBRARY.CARD_MODEL' | translate }}</span>
+                <span class="val" [title]="log.model_name">{{ log.model_name || '—' }}</span>
               </div>
-              <div>
-                <dt [title]="'AGENCY.HISTORY.DATE' | translate">
-                  <i class="md md-schedule"></i>{{ 'AGENCY.HISTORY.DATE' | translate }}
-                </dt>
-                <dd>{{ log.created_at | date: 'short' }}</dd>
+              <div class="cf-card__cell">
+                <span class="lbl"><i class="md md-work" aria-hidden="true"></i>{{ 'LIBRARY.CARD_PROJECT' | translate }}</span>
+                <span class="val" [title]="projectLabel(log)">
+                  {{ projectLabel(log) || ('LIBRARY.CARD_NO_PROJECT' | translate) }}
+                </span>
               </div>
-              <div>
-                <dt [title]="'AGENCY.HISTORY.COST' | translate">
-                  <i class="md md-bolt"></i>{{ 'AGENCY.HISTORY.COST' | translate }}
-                </dt>
-                <dd>{{ cost(log) | currency: 'USD' : 'symbol' : '1.2-4' }}</dd>
+              <div class="cf-card__cell">
+                <span class="lbl"><i class="md md-person" aria-hidden="true"></i>{{ 'LIBRARY.CARD_USER' | translate }}</span>
+                <span class="val" [title]="log.user_display_name || ''">{{ log.user_display_name || '—' }}</span>
               </div>
-              <div>
-                <dt [title]="'AGENCY.HISTORY.ELAPSED' | translate">
-                  <i class="md md-timer"></i>{{ 'AGENCY.HISTORY.ELAPSED' | translate }}
-                </dt>
-                <dd>{{ elapsedLabel(log) }}</dd>
+              <div class="cf-card__cell">
+                <span class="lbl"><i class="md md-inventory_2" aria-hidden="true"></i>{{ 'LIBRARY.CARD_COST' | translate }}</span>
+                <span class="val">{{ cost(log) | currency: 'USD' : 'symbol' : '1.2-4' }}</span>
               </div>
-              <div>
-                <dt [title]="'AGENCY.HISTORY.RESOLUTION' | translate">
-                  <i class="md md-desktop_windows"></i>{{ 'AGENCY.HISTORY.RESOLUTION' | translate }}
-                </dt>
-                <dd>
-                  {{ log.video_resolution || '—' }}
+              <div class="cf-card__cell">
+                <span class="lbl"><i class="md md-image" aria-hidden="true"></i>{{ 'LIBRARY.CARD_CATEGORY' | translate }}</span>
+                <span class="val">
+                  {{ (isVideo(log) ? 'LIBRARY.FILTER_VIDEOS' : 'LIBRARY.FILTER_IMAGES') | translate }}
+                  @if (log.video_resolution) {
+                    · {{ log.video_resolution }}
+                  }
                   @if (log.video_duration && log.video_duration > 0) {
                     · {{ duration(log.video_duration) }}
                   }
-                </dd>
+                </span>
               </div>
-            </dl>
+              <div class="cf-card__cell">
+                <span class="lbl"><i class="md md-label" aria-hidden="true"></i>{{ 'LIBRARY.CARD_DATE' | translate }}</span>
+                <span class="val">{{ log.created_at | date: 'short' }}</span>
+              </div>
+            </div>
 
-            <!-- Acciones -->
-            <div class="gen-card__actions">
+            <div class="cf-card__actions">
               <button
                 type="button"
                 class="log-reuse"
                 [title]="'AGENCY.HISTORY.REUSE_TITLE' | translate"
                 [disabled]="!log.request"
-                (click)="reuse(log)"
+                (click)="$event.stopPropagation(); reuse(log)"
               >
-                <i class="md md-refresh"></i
-                ><span>{{ 'AGENCY.HISTORY.REUSE_SHORT' | translate }}</span>
+                <i class="md md-refresh" aria-hidden="true"></i>
+                <span>{{ 'AGENCY.HISTORY.REUSE_SHORT' | translate }}</span>
               </button>
 
               <p-button
                 icon="md md-download"
-                [label]="'AGENCY.HISTORY.DOWNLOAD' | translate"
                 size="small"
                 severity="secondary"
                 [outlined]="true"
+                [rounded]="true"
+                [title]="'AGENCY.HISTORY.DOWNLOAD' | translate"
                 [disabled]="!hasOutput(log)"
                 (onClick)="downloadOutput(log, absoluteUrl(outputUrl(log)))"
               />
@@ -277,16 +238,12 @@
                   type="button"
                   class="log-rating-check"
                   [class.active]="log.rating_good"
-                  [title]="
-                    (log.rating_good ? 'AGENCY.HISTORY.RATE_UNLIKE' : 'AGENCY.HISTORY.RATE_LIKE')
-                      | translate
-                  "
                   [attr.aria-label]="
                     (log.rating_good ? 'AGENCY.HISTORY.RATE_UNLIKE' : 'AGENCY.HISTORY.RATE_LIKE')
                       | translate
                   "
                   [attr.aria-pressed]="log.rating_good"
-                  (click)="rate(log, 'good')"
+                  (click)="$event.stopPropagation(); rate(log, 'good')"
                 >
                   <ui-icon name="md-check" />
                 </button>
@@ -294,16 +251,12 @@
                   type="button"
                   class="log-rating-check"
                   [class.active]="log.rating_final"
-                  [title]="
-                    (log.rating_final ? 'AGENCY.HISTORY.RATE_UNFINAL' : 'AGENCY.HISTORY.RATE_FINAL')
-                      | translate
-                  "
                   [attr.aria-label]="
                     (log.rating_final ? 'AGENCY.HISTORY.RATE_UNFINAL' : 'AGENCY.HISTORY.RATE_FINAL')
                       | translate
                   "
                   [attr.aria-pressed]="log.rating_final"
-                  (click)="rate(log, 'final')"
+                  (click)="$event.stopPropagation(); rate(log, 'final')"
                 >
                   <ui-icon name="md-check md-double" />
                 </button>
@@ -311,9 +264,8 @@
                   <button
                     type="button"
                     class="log-rating-clear"
-                    [title]="'AGENCY.HISTORY.RATE_CLEAR' | translate"
                     [attr.aria-label]="'AGENCY.HISTORY.RATE_CLEAR' | translate"
-                    (click)="clearRating(log)"
+                    (click)="$event.stopPropagation(); clearRating(log)"
                   >
                     <ui-icon name="md-close" />
                   </button>
@@ -322,8 +274,8 @@
             </div>
           </div>
         </article>
-      }
-    </div>
+      </ng-template>
+    </app-coverflow>
 
     <!-- Paginado incremental -->
     <div class="load-more">
