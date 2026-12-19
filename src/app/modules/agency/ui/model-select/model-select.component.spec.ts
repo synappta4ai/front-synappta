@@ -4,8 +4,10 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { provideTranslateService } from '@ngx-translate/core';
+import { of } from 'rxjs';
 
 import { environment } from '@env/environment';
+import { GpuCapabilityService } from '@modules/gpu/services/gpu-capability.service';
 
 import { AiModel } from '../../interfaces';
 import { ModelSelectComponent } from './model-select.component';
@@ -33,12 +35,29 @@ function model(
   };
 }
 
+/** Modelo local (worker) con spec de VRAM conocido. */
+function downloadedModel(name: string, vramGb: number): AiModel {
+  return {
+    ...model(name, 'image', ['1:1']),
+    type: 'downloaded',
+    downloaded: { vram_gb: vramGb },
+  };
+}
+
 /** Estado protegido que el test necesita leer. */
 interface Internals {
   filtered: () => readonly AiModel[];
   showFilter: () => boolean;
   control: FormControl<string>;
+  fitFor: (model: AiModel) => 'good' | 'tight' | 'insufficient' | null;
+  workerVramMb: () => number | null;
 }
+
+/** Stub del servicio de capacidad GPU: «sin GPU conocida», orden intacto. */
+const NO_GPU_STUB = {
+  provide: GpuCapabilityService,
+  useValue: { vramMb: () => of(null), refresh: () => {} },
+};
 
 const imageCatalog: AiModel[] = [
   model('higgsfield-soul-2-standard', 'image', ['1:1', '3:2', '16:9'], 'higgsfield'),
@@ -71,7 +90,12 @@ describe('ModelSelectComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideTranslateService()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTranslateService(),
+        NO_GPU_STUB,
+      ],
     });
     httpMock = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ModelSelectComponent);
@@ -255,7 +279,12 @@ describe('ModelSelectComponent en un formulario reactivo', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [FormHostComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideTranslateService()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTranslateService(),
+        NO_GPU_STUB,
+      ],
     });
     httpMock = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(FormHostComponent);
@@ -282,5 +311,88 @@ describe('ModelSelectComponent en un formulario reactivo', () => {
       text: 'claude-text',
       image: 'gemini-3-pro-image-preview',
     });
+  });
+});
+
+describe('ModelSelectComponent recomendación por VRAM del worker', () => {
+  let fixture: ComponentFixture<ModelSelectComponent>;
+  let httpMock: HttpTestingController;
+  let internals: Internals;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideTranslateService()],
+    });
+    httpMock = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(ModelSelectComponent);
+    internals = fixture.componentInstance as unknown as Internals;
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+  });
+
+  /** Carga la lista de GPUs y el catálogo de imagen, dejando el componente estable. */
+  async function load(workers: unknown[], data: AiModel[]): Promise<void> {
+    fixture.detectChanges();
+    httpMock
+      .expectOne(`${base}/gpu/workers`)
+      .flush({ success: true, message: 'success', data: workers });
+    httpMock.expectOne(`${base}/models/image`).flush({ success: true, message: 'success', data });
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  it('pone primero lo que corre cómodo y al final lo que no entra en la GPU', async () => {
+    const catalog = [
+      downloadedModel('heavy-12gb', 12), // insufficient con 8 GB
+      downloadedModel('medium-6.5gb', 6.5), // tight: 6.5×1.25 > 8 pero 6.5 ≤ 8
+      downloadedModel('light-4gb', 4), // good: 4×1.25 = 5 ≤ 8
+    ];
+    await load([{ id: 'w1', online: true, paused: false, vram_total_mb: 8192 }], catalog);
+
+    expect(internals.filtered().map((m) => m.name)).toEqual([
+      'light-4gb',
+      'medium-6.5gb',
+      'heavy-12gb',
+    ]);
+    expect(internals.fitFor(catalog[0]!)).toBe('insufficient');
+    expect(internals.fitFor(catalog[1]!)).toBe('tight');
+    expect(internals.fitFor(catalog[2]!)).toBe('good');
+  });
+
+  it('ignora GPUs offline o pausadas y usa la de más VRAM utilizable', async () => {
+    const mid = downloadedModel('mid-5gb', 5);
+    await load(
+      [
+        { id: 'w1', online: false, paused: false, vram_total_mb: 24576 }, // offline
+        { id: 'w2', online: true, paused: true, vram_total_mb: 16384 }, // en pausa
+        { id: 'w3', online: true, paused: false, vram_total_mb: 6144 }, // utilizable
+      ],
+      [mid],
+    );
+
+    expect(internals.workerVramMb()).toBe(6144);
+    // 5×1.25 = 6.25 > 6 pero 5 ≤ 6 → tight, no good.
+    expect(internals.fitFor(mid)).toBe('tight');
+  });
+
+  it('sin GPUs emparejadas no reordena ni inventa veredictos', async () => {
+    const catalog = [downloadedModel('heavy-12gb', 12), downloadedModel('light-4gb', 4)];
+    await load([], catalog);
+
+    expect(internals.workerVramMb()).toBeNull();
+    expect(internals.filtered().map((m) => m.name)).toEqual(['heavy-12gb', 'light-4gb']);
+    expect(internals.fitFor(catalog[0]!)).toBeNull();
+  });
+
+  it('no inventa veredictos para modelos no descargados ni sin spec de VRAM', async () => {
+    const remote = model('remote-gemini', 'image', ['1:1']);
+    const noSpec: AiModel = { ...model('no-spec', 'image', ['1:1']), type: 'downloaded' };
+    await load([{ id: 'w1', online: true, paused: false, vram_total_mb: 8192 }], [remote, noSpec]);
+
+    expect(internals.filtered().length).toBe(2);
+    expect(internals.fitFor(remote)).toBeNull();
+    expect(internals.fitFor(noSpec)).toBeNull();
   });
 });
