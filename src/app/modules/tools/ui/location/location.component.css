@@ -181,7 +181,7 @@
 .pose-loading-pct {
   font-size: 26px;
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .pose-loading-progress .muted {
@@ -251,7 +251,7 @@
 }
 
 .pose-variant.active {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
@@ -284,6 +284,20 @@
   border-radius: 2.5px;
   opacity: 0.85;
   flex-shrink: 0;
+}
+
+/* Fila de la versión neutral: aparece solo cuando hay un look elegido. */
+.neutral-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.neutral-option label {
+  cursor: pointer;
 }
 
 /* Responsive: apilar en pantallas angostas (igual que el Studio). */

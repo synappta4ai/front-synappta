@@ -1,0 +1,141 @@
+/* ============================================================================
+   Coverflow — carrusel 3D tipo galería de iTunes.
+   La tarjeta activa va al frente; las vecinas se hunden y giran sobre Y.
+   ========================================================================= */
+
+:host {
+  display: block;
+  --cf-card-w: clamp(248px, 26vw, 430px);
+  --cf-card-h: calc(var(--cf-card-w) * 1.16);
+  --cf-gap: 2.5rem;
+}
+
+.cf {
+  position: relative;
+  /* Las tarjetas de los extremos se recortan contra el borde del contenedor,
+     como en la galería de referencia, en vez de desbordar la página. */
+  overflow: hidden;
+  margin-inline: calc(var(--cf-gap) * -1);
+  padding-block: calc(var(--cf-card-h) * 0.06) var(--cf-gap);
+}
+
+.cf-stage {
+  position: relative;
+  height: var(--cf-card-h);
+  perspective: 1800px;
+  perspective-origin: 50% 45%;
+  transform-style: preserve-3d;
+  outline: none;
+  touch-action: pan-y;
+}
+
+.cf-stage:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 6px;
+  border-radius: var(--radius-lg);
+}
+
+.cf-slot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--cf-card-w);
+  height: var(--cf-card-h);
+  transform-style: preserve-3d;
+  transition:
+    transform 460ms cubic-bezier(0.22, 0.61, 0.24, 1),
+    opacity 460ms var(--ease-app, ease);
+  will-change: transform;
+  cursor: pointer;
+  border-radius: var(--radius-lg);
+}
+
+.cf-slot.is-active {
+  cursor: default;
+}
+
+.cf-slot.is-active > * {
+  box-shadow:
+    0 24px 60px -20px rgb(0 0 0 / 65%),
+    0 0 0 1px var(--color-surface-border);
+}
+
+/* Las tarjetas de atrás no deben robar el foco ni el hover interno. */
+.cf-slot:not(.is-active) {
+  pointer-events: auto;
+}
+
+.cf-slot:not(.is-active) > * {
+  filter: saturate(0.9) brightness(0.85);
+}
+
+.cf-nav {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-surface-border);
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  color: var(--color-ink);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease-app, ease),
+    transform 160ms var(--ease-app, ease);
+}
+
+.cf-nav:hover:not(:disabled) {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.cf-nav:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.cf-nav--prev {
+  left: 0.5rem;
+}
+
+.cf-nav--next {
+  right: 0.5rem;
+}
+
+.cf-counter {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  margin: 0;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--color-ink-muted);
+  letter-spacing: 0.02em;
+}
+
+.cf-counter strong {
+  color: var(--color-accent-ink);
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  :host {
+    --cf-card-w: clamp(190px, 62vw, 280px);
+  }
+
+  .cf-nav {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-slot {
+    transition: none;
+  }
+}

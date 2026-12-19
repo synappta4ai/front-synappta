@@ -30,11 +30,12 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     const text = (compiled.textContent ?? '').replace(/\s+/g, ' ');
     const headline = compiled.querySelector('h1')?.textContent ?? '';
-    expect(headline).toContain('Hacemos que');
-    expect(headline).toContain('las ideas');
-    expect(headline).toContain('conecten');
+    expect(headline).toContain('De la idea');
+    expect(headline).toContain('al video');
+    expect(headline).toContain('terminado');
     expect(compiled.querySelector('header img')?.getAttribute('alt')).toContain('Synappta');
-    expect(text).toContain('Prueba nuestro estudio de creación con IA');
-    expect(text).toContain('Escríbenos');
+    expect(compiled.querySelector('.hero__video')).toBeTruthy();
+    expect(text).toContain('Crear mi primera pieza');
+    expect(text).toContain('Empezar ahora');
   });
 });

@@ -177,7 +177,7 @@
   [modal]="true"
   [style]="{ width: 'min(92vw, 24rem)' }"
   [draggable]="false"
-  [resizable]="false"
+  [resizable]="true" [maximizable]="true"
   header="{{ 'ADMIN.NOTIFICATIONS.PAIR_TITLE' | translate }}"
 >
   <div class="flex flex-col items-center gap-3 text-center">
@@ -209,7 +209,7 @@
   [modal]="true"
   [style]="{ width: 'min(92vw, 32rem)' }"
   [draggable]="false"
-  [resizable]="false"
+  [resizable]="true" [maximizable]="true"
   header="{{ 'ADMIN.NOTIFICATIONS.DEVICES_TITLE' | translate }} ({{ devices().length }})"
 >
   <p class="mb-3 text-xs text-ink-muted-on-dark">
@@ -298,7 +298,7 @@
   [modal]="true"
   [style]="{ width: 'min(92vw, 28rem)' }"
   [draggable]="false"
-  [resizable]="false"
+  [resizable]="true" [maximizable]="true"
   header="{{ (editingId() ? 'ADMIN.NOTIFICATIONS.EDIT_TITLE' : 'ADMIN.NOTIFICATIONS.NEW_TITLE') | translate }}"
 >
   <div class="flex flex-col gap-4">

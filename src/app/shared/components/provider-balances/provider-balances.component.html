@@ -1,0 +1,101 @@
+<div class="provider-balances">
+  @for (provider of providers; track provider) {
+    <button
+      type="button"
+      class="provider-badge"
+      [class.provider-badge--openrouter]="provider === 'openrouter'"
+      [class.provider-badge--higgsfield]="provider === 'higgsfield'"
+      (click)="open(provider, $event)"
+      [attr.data-hint]="
+        (provider === 'openrouter' ? 'BALANCES.OPENROUTER' : 'BALANCES.HIGGSFIELD') | translate
+      "
+      [attr.aria-label]="
+        (provider === 'openrouter' ? 'BALANCES.OPENROUTER' : 'BALANCES.HIGGSFIELD') | translate
+      "
+    >
+      <img
+        class="provider-logo"
+        [src]="
+          provider === 'openrouter'
+            ? 'assets/providers/openrouter.ico'
+            : 'assets/providers/higgsfield.ico'
+        "
+        alt=""
+        aria-hidden="true"
+        decoding="async"
+      />
+      <span [class]="dotClass(provider)" aria-hidden="true"></span>
+    </button>
+  }
+</div>
+
+<p-popover #balancesPopover styleClass="balances-popover">
+  @if (loading()) {
+    <div class="balances-panel">
+      <p class="balances-note">{{ 'BALANCES.LOADING' | translate }}</p>
+    </div>
+  } @else if (selected(); as record) {
+    <div class="balances-panel">
+      <div class="balances-head">
+        <span class="balances-provider">{{ providerLabel(record.provider) }}</span>
+        <button
+          type="button"
+          class="balances-refresh"
+          [disabled]="loading()"
+          (click)="refresh()"
+          [attr.aria-label]="'BALANCES.REFRESH' | translate"
+        >
+          <i class="md md-refresh" [class.md-spin]="loading()" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      @if (record.status === 'ok' && record.balance !== undefined) {
+        <div class="balances-amount" [class.balances-amount--bad]="isNegative(record.balance)">
+          {{ money(record.balance) }}
+        </div>
+        <div class="balances-label">{{ 'BALANCES.AVAILABLE' | translate }}</div>
+        @if (record.provider === 'openrouter') {
+          <div class="balances-row">
+            <span>{{ 'BALANCES.TOTAL' | translate }}</span>
+            <span>{{ money(record.total) }}</span>
+          </div>
+          <div class="balances-row">
+            <span>{{ 'BALANCES.USED' | translate }}</span>
+            <span>{{ money(record.used) }}</span>
+          </div>
+        } @else {
+          <div class="balances-row">
+            <span>{{ 'BALANCES.BUDGET' | translate }}</span>
+            <span>{{ money(record.budget) }}</span>
+          </div>
+          <div class="balances-row">
+            <span>{{ 'BALANCES.SPENT' | translate }}</span>
+            <span>{{ money(record.spent) }}</span>
+          </div>
+        }
+      } @else if (record.status === 'usage_only') {
+        <div class="balances-amount balances-amount--muted">&mdash;</div>
+        <div class="balances-label">{{ 'BALANCES.NO_BALANCE' | translate }}</div>
+        <div class="balances-row">
+          <span>{{ 'BALANCES.SPENT' | translate }}</span>
+          <span>{{ money(record.spent) }}</span>
+        </div>
+        <p class="balances-note">{{ note(record) }}</p>
+      } @else if (record.status === 'not_configured') {
+        <p class="balances-note">{{ 'BALANCES.NOT_CONFIGURED' | translate }}</p>
+      } @else {
+        <p class="balances-note balances-note--bad">{{ note(record) }}</p>
+      }
+
+      @if (record.updated_at) {
+        <p class="balances-updated">{{ 'BALANCES.UPDATED' | translate }} {{ record.updated_at }}</p>
+      }
+    </div>
+  } @else {
+    <div class="balances-panel">
+      <p class="balances-note">
+        {{ loading() ? ('BALANCES.LOADING' | translate) : ('BALANCES.ERROR' | translate) }}
+      </p>
+    </div>
+  }
+</p-popover>

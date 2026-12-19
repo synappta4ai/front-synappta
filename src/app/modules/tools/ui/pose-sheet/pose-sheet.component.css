@@ -165,7 +165,7 @@
 .pose-loading-pct {
   font-size: 26px;
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .pose-loading-progress .muted {
@@ -235,7 +235,7 @@
 }
 
 .pose-variant.active {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   background: var(--color-accent);
   color: var(--color-on-accent);
 }

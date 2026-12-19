@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, PLATFORM_ID, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DOCUMENT,
+  ElementRef,
+  PLATFORM_ID,
+  afterRenderEffect,
+  inject,
+  signal,
+} from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -29,6 +38,8 @@ interface CookieConsent {
 })
 export class CookieBannerComponent {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly doc = inject(DOCUMENT);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly visible = signal(false);
   protected readonly expanded = signal(false);
@@ -46,6 +57,24 @@ export class CookieBannerComponent {
     } catch {
       // Sin almacenamiento: no se insiste.
     }
+
+    // Publica el alto del banner en `--consent-h`: los layouts con contenido
+    // centrado (login) y el footer reservan ese espacio para que el banner no
+    // los tape. El valor se recalcula al expandir/contraer.
+    afterRenderEffect(() => {
+      const open = this.visible();
+      this.expanded(); // dependencia: el alto cambia al expandir
+      const root = this.doc.documentElement;
+      if (!open) {
+        root.style.removeProperty('--consent-h');
+        return;
+      }
+      const el = this.host.nativeElement.querySelector<HTMLElement>('.cookie-banner');
+      const height = el ? Math.ceil(el.getBoundingClientRect().height) : 0;
+      if (height > 0) {
+        root.style.setProperty('--consent-h', `${height + 16}px`);
+      }
+    });
   }
 
   protected acceptAll(): void {

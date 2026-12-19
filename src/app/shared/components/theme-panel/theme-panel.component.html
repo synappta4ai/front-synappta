@@ -149,7 +149,8 @@
   [modal]="true"
   [style]="{ width: 'min(92vw, 24rem)' }"
   [draggable]="false"
-  [resizable]="false"
+  [resizable]="true"
+  [maximizable]="true"
   header="{{ 'SHARED.THEME_PANEL.MENU_PROFILE' | translate }}"
 >
   @if (currentUser(); as user) {
@@ -263,7 +264,8 @@
   [modal]="true"
   [style]="{ width: 'min(92vw, 26rem)' }"
   [draggable]="false"
-  [resizable]="false"
+  [resizable]="true"
+  [maximizable]="true"
   header="{{ 'SHARED.THEME_PANEL.MENU_SETTINGS' | translate }}"
 >
   <div class="section">

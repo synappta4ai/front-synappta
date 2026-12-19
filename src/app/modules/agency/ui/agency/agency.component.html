@@ -1643,6 +1643,12 @@
                                         : 'AGENCY.STUDIO.RATE_GOOD'
                                       ) | translate
                                     "
+                                    [attr.aria-label]="
+                                      (take.ratingGood
+                                        ? 'AGENCY.STUDIO.RATE_GOOD_REMOVE'
+                                        : 'AGENCY.STUDIO.RATE_GOOD'
+                                      ) | translate
+                                    "
                                     (click)="rateTake(take, 'good')"
                                   >
                                     <i class="md md-check"></i>
@@ -1652,6 +1658,12 @@
                                     class="log-rating-check"
                                     [class.active]="take.ratingFinal"
                                     [title]="
+                                      (take.ratingFinal
+                                        ? 'AGENCY.STUDIO.RATE_FINAL_REMOVE'
+                                        : 'AGENCY.STUDIO.RATE_FINAL'
+                                      ) | translate
+                                    "
+                                    [attr.aria-label]="
                                       (take.ratingFinal
                                         ? 'AGENCY.STUDIO.RATE_FINAL_REMOVE'
                                         : 'AGENCY.STUDIO.RATE_FINAL'
@@ -2058,6 +2070,12 @@
                                             : 'AGENCY.STUDIO.RATE_GOOD'
                                           ) | translate
                                         "
+                                        [attr.aria-label]="
+                                          (take.ratingGood
+                                            ? 'AGENCY.STUDIO.RATE_GOOD_REMOVE'
+                                            : 'AGENCY.STUDIO.RATE_GOOD'
+                                          ) | translate
+                                        "
                                         (click)="rateTake(take, 'good')"
                                       >
                                         <i class="md md-check"></i>
@@ -2067,6 +2085,12 @@
                                         class="log-rating-check"
                                         [class.active]="take.ratingFinal"
                                         [title]="
+                                          (take.ratingFinal
+                                            ? 'AGENCY.STUDIO.RATE_FINAL_REMOVE'
+                                            : 'AGENCY.STUDIO.RATE_FINAL'
+                                          ) | translate
+                                        "
+                                        [attr.aria-label]="
                                           (take.ratingFinal
                                             ? 'AGENCY.STUDIO.RATE_FINAL_REMOVE'
                                             : 'AGENCY.STUDIO.RATE_FINAL'
@@ -2389,6 +2413,8 @@
   }
   <!-- Modal: hoja de storyboard de una escena (varias viñetas) -->
   <p-dialog
+    [resizable]="true"
+    [maximizable]="true"
     [header]="'AGENCY.STUDIO.BOARD_DIALOG_TITLE' | translate"
     [visible]="boardVisible()"
     (onHide)="closeBoardDialog()"
@@ -2744,6 +2770,12 @@
                         : 'AGENCY.STUDIO.RATE_GOOD'
                       ) | translate
                     "
+                    [attr.aria-label]="
+                      (take.ratingGood
+                        ? 'AGENCY.STUDIO.RATE_GOOD_REMOVE'
+                        : 'AGENCY.STUDIO.RATE_GOOD'
+                      ) | translate
+                    "
                     (click)="rateTake(take, 'good')"
                   >
                     <i class="md md-check"></i>
@@ -2753,6 +2785,12 @@
                     class="log-rating-check"
                     [class.active]="take.ratingFinal"
                     [title]="
+                      (take.ratingFinal
+                        ? 'AGENCY.STUDIO.RATE_FINAL_REMOVE'
+                        : 'AGENCY.STUDIO.RATE_FINAL'
+                      ) | translate
+                    "
+                    [attr.aria-label]="
                       (take.ratingFinal
                         ? 'AGENCY.STUDIO.RATE_FINAL_REMOVE'
                         : 'AGENCY.STUDIO.RATE_FINAL'
@@ -2799,7 +2837,7 @@
     (onHide)="closeVideoPreview()"
     [modal]="true"
     [draggable]="false"
-    [resizable]="false"
+    [resizable]="true" [maximizable]="true"
     [style]="{ width: 'min(880px, 95vw)' }"
   >
     @if (videoPreview(); as vp) {

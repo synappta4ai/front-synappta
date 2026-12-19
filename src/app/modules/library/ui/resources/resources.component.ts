@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,7 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { catchError, debounceTime, EMPTY, finalize, lastValueFrom, Subject } from 'rxjs';
+import { catchError, debounceTime, EMPTY, finalize, lastValueFrom, of, Subject } from 'rxjs';
 
 import { Button } from 'primeng/button';
 import { IconField } from 'primeng/iconfield';
@@ -27,11 +27,15 @@ import {
   FileIngredientRef,
   FileListFilters,
 } from '@modules/library/interfaces';
+import { AgencyService } from '@modules/agency/services';
+import { GenerationLog } from '@modules/agency/interfaces';
 import { LibraryService } from '@modules/library/services';
 import { ActiveProjectStore } from '@modules/projects/services';
 import { SendToEditorButtonComponent } from '@modules/editor/ui/send-to-editor-button/send-to-editor-button.component';
 import { AssetEditDialogComponent } from '@shared/components/asset-edit-dialog/asset-edit-dialog';
+import { CoverflowComponent } from '@shared/components/coverflow/coverflow.component';
 import { ImgFadeDirective } from '@shared/components/img-fade/img-fade.directive';
+import { VideoFrameDirective } from '@shared/components/video-frame/video-frame.directive';
 import { PageContainerComponent } from '@shared/components/page-container/page-container.component';
 import { downloadRemoteFile } from '@utils/download-url';
 
@@ -59,6 +63,22 @@ interface ResourceGroup {
 
 /** Cuántos mini iconos entran en la card antes de resumir con "+N". */
 const GROUP_THUMBS_VISIBLE = 5;
+
+interface GenerationMeta {
+  model: string;
+  cost: number;
+  user: string;
+}
+
+/** Clave laxa para comparar nombres de ingrediente: "Enrrique" ≡ "Enrique". */
+function normalizeName(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+    .replace(/(.)\1+/g, '$1');
+}
 /** Cuántos chips de ingrediente se muestran antes de resumir con "+N". */
 const INGREDIENTS_VISIBLE = 3;
 
@@ -74,9 +94,12 @@ const INGREDIENTS_VISIBLE = 3;
     InputText,
     Message,
     DatePipe,
+    CurrencyPipe,
     ServerUrlPipe,
     ImgFadeDirective,
+    VideoFrameDirective,
     SendToEditorButtonComponent,
+    CoverflowComponent,
     TranslatePipe,
   ],
   providers: [ServerUrlPipe],
@@ -86,6 +109,8 @@ const INGREDIENTS_VISIBLE = 3;
 })
 export class ResourcesComponent {
   private readonly libraryService = inject(LibraryService);
+  /** Trazabilidad: qué modelo/usuario/costo hay detrás de un recurso. */
+  private readonly agencyService = inject(AgencyService);
   private readonly activeProject = inject(ActiveProjectStore);
   private readonly destroyRef = inject(DestroyRef);
   private readonly serverUrl = inject(ServerUrlPipe);
@@ -116,6 +141,160 @@ export class ResourcesComponent {
     { value: 'other', labelKey: 'LIBRARY.FILTER_OTHER', icon: 'md md-description' },
   ];
 
+  /**
+   * Metadatos de la generación que produjo un archivo (modelo, costo, autor).
+   * Se indexan por nombre de archivo porque el modelo de `files` no guarda el
+   * vínculo con la generación; si no hay coincidencia, la ficha muestra "—".
+   */
+  private readonly generationByFile = signal<Record<string, GenerationMeta>>({});
+
+  private loadGenerationMeta(): void {
+    this.agencyService
+      .listGenerationLogs({ limit: 300 })
+      .pipe(
+        catchError(() => of(null)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((page) => {
+        if (!page) {
+          return;
+        }
+        const map: Record<string, GenerationMeta> = {};
+        for (const log of page.logs ?? []) {
+          for (const output of log.outputs ?? []) {
+            const url = output.localUrl || output.url || '';
+            const base = decodeURIComponent(url.split('?')[0].split('/').pop() ?? '').trim().toLowerCase();
+            if (!base) {
+              continue;
+            }
+            map[base] = {
+              model: log.model_name,
+              cost: log.estimated_cost ?? 0,
+              user: log.user_display_name ?? '',
+            };
+          }
+        }
+        this.generationByFile.set(map);
+      });
+  }
+
+  /** Ficha de la generación detrás del recurso, si el catálogo la reconoce. */
+  protected generationMeta(file: FileAsset): GenerationMeta | null {
+    return this.generationByFile()[file.filename.trim().toLowerCase()] ?? null;
+  }
+
+  protected cardModel(file: FileAsset): string {
+    return this.generationMeta(file)?.model || '';
+  }
+
+  protected cardUser(file: FileAsset): string {
+    return this.generationMeta(file)?.user || '';
+  }
+
+  protected cardCost(file: FileAsset): number | null {
+    return this.generationMeta(file)?.cost ?? null;
+  }
+
+  /** Descripción de cada personaje/locación/prop, por id de ingrediente. */
+  private readonly ingredientDescriptions = signal<Record<string, string>>({});
+  /** El mismo dato por nombre normalizado: hay ingredientes duplicados por nombre. */
+  private readonly ingredientDescriptionsByName = signal<Record<string, string>>({});
+
+  /** Nombres de proyecto, por id (catálogo ya cargado por ActiveProjectStore). */
+  private readonly projectNamesById = computed<Record<string, string>>(() => {
+    const map: Record<string, string> = {};
+    for (const project of this.activeProject.projects()) {
+      map[project.id] = project.name;
+    }
+    return map;
+  });
+
+  /** Proyectos a los que está ligado el recurso (nombres, no ids). */
+  protected projectLabel(group: ResourceGroup): string {
+    const ids = group.primary.project_ids ?? [];
+    const names = ids.map((id) => this.projectNamesById()[id]).filter((name): name is string => !!name);
+    if (names.length > 0) {
+      return names.join(', ');
+    }
+    return ids.length > 0
+      ? this.translate.instant('LIBRARY.PROJECTS_COUNT', { count: ids.length })
+      : '';
+  }
+
+  /** Descripción del primer ingrediente del grupo, si el catálogo la tiene. */
+  /**
+   * Ingredientes sin repetir por nombre: un mismo grupo puede arrastrar la
+   * misma referencia varias veces (una por archivo) y la ficha la mostraba
+   * dos veces.
+   */
+  protected uniqueIngredients(group: ResourceGroup): FileIngredientRef[] {
+    const seen = new Set<string>();
+    const out: FileIngredientRef[] = [];
+    for (const ing of group.ingredients) {
+      const key = normalizeName(ing.name);
+      if (seen.has(key)) {
+        continue;
+      }
+      seen.add(key);
+      out.push(ing);
+    }
+    return out;
+  }
+
+  protected ingredientDescription(group: ResourceGroup): string {
+    const byId = this.ingredientDescriptions();
+    const byName = this.ingredientDescriptionsByName();
+    for (const ing of group.ingredients) {
+      const description = (byId[ing.id] || byName[normalizeName(ing.name)] || '').trim();
+      if (description) {
+        return description;
+      }
+    }
+    return '';
+  }
+
+  // ── Carrusel coverflow ───────────────────────────────────────────────────
+  /** Índice activo del carrusel. Se reinicia al cambiar filtro o búsqueda. */
+  protected readonly cfIndex = signal(0);
+
+  /** El carrusel pide una identidad estable por item. */
+  protected readonly groupKey = (group: ResourceGroup): string => group.key;
+
+  protected readonly positionLabel = (index: number, total: number): string =>
+    this.translate.instant('SHARED.COVERFLOW.POSITION', { index, total });
+
+  protected setFilter(value: ResFilter): void {
+    this.filter.set(value);
+    this.cfIndex.set(0);
+  }
+
+  /**
+   * La tarjeta activa usa el archivo completo (nitidez); las de fondo, la
+   * miniatura. La miniatura queda de fondo en CSS para que el cambio no parpadee.
+   */
+  /** Original a resolución completa: solo la tarjeta activa lo pide. */
+  protected fullUrl(file: FileAsset): string {
+    return file.url || this.thumbUrl(file);
+  }
+
+  protected thumbUrl(file: FileAsset): string {
+    return file.thumbnail_url || file.url || '';
+  }
+
+  protected kindIcon(file: FileAsset): string {
+    if (file.mime_type?.startsWith('image/')) return 'md md-image';
+    if (file.mime_type?.startsWith('video/')) return 'md md-videocam';
+    if (file.mime_type?.startsWith('audio/')) return 'md md-play_circle';
+    return 'md md-description';
+  }
+
+  protected kindLabel(file: FileAsset): string {
+    if (file.mime_type?.startsWith('image/')) return this.translate.instant('LIBRARY.FILTER_IMAGES');
+    if (file.mime_type?.startsWith('video/')) return this.translate.instant('LIBRARY.FILTER_VIDEOS');
+    if (file.mime_type?.startsWith('audio/')) return this.translate.instant('LIBRARY.FILTER_AUDIO');
+    return this.translate.instant('LIBRARY.FILTER_OTHER');
+  }
+
   // ── Modal "Editar elemento" (componente compartido) ─────────────────────
   protected readonly editorVisible = signal(false);
   protected readonly editorAsset = signal<FileAsset | null>(null);
@@ -136,9 +315,12 @@ export class ResourcesComponent {
   }
 
   constructor() {
+    this.loadIngredientDescriptions();
+    this.loadGenerationMeta();
     this.search$.pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
       this.searchTerm.set(value);
       this.page.set(1);
+      this.cfIndex.set(0);
       this.load();
     });
 
@@ -178,12 +360,14 @@ export class ResourcesComponent {
   protected prevPage(): void {
     if (this.page() <= 1) return;
     this.page.update((value) => value - 1);
+    this.cfIndex.set(0);
     this.load();
   }
 
   protected nextPage(): void {
     if (!this.hasNext()) return;
     this.page.update((value) => value + 1);
+    this.cfIndex.set(0);
     this.load();
   }
 
@@ -192,6 +376,33 @@ export class ResourcesComponent {
   }
 
   // ── Clasificación ────────────────────────────────────────────────────────
+
+  /**
+   * El listado de /files solo trae id/tipo/nombre del ingrediente; la
+   * descripción vive en el catálogo, que se pide una vez y se cachea.
+   */
+  private loadIngredientDescriptions(): void {
+    this.libraryService
+      .listIngredients()
+      .pipe(
+        catchError(() => of([])),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((list) => {
+        const byId: Record<string, string> = {};
+        const byName: Record<string, string> = {};
+        for (const item of list) {
+          const description = item.ingredient.description?.trim();
+          if (!description) {
+            continue;
+          }
+          byId[item.ingredient.id] = description;
+          byName[normalizeName(item.ingredient.name)] = description;
+        }
+        this.ingredientDescriptions.set(byId);
+        this.ingredientDescriptionsByName.set(byName);
+      });
+  }
 
   private matchesFilter(file: FileAsset, key: ResFilter): boolean {
     switch (key) {
@@ -372,6 +583,16 @@ export class ResourcesComponent {
   }
 
   /** Abre la modal "Editar elemento" del componente compartido. */
+  /**
+   * Clic/tap sobre la foto: si la tarjeta ya está al frente se abre el visor;
+   * si está de lado, el clic solo la trae al centro (lo hace el carrusel).
+   */
+  protected openCard(group: ResourceGroup, isActive: boolean): void {
+    if (isActive) {
+      this.openViewer(group.primary);
+    }
+  }
+
   protected openViewer(file: FileAsset): void {
     this.editorAsset.set(file);
     this.editorVisible.set(true);

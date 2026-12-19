@@ -17,6 +17,7 @@ import { Observable, defer, finalize, forkJoin, from, of } from 'rxjs';
 import { catchError, concatMap, map, mergeMap, tap } from 'rxjs/operators';
 
 import { Button } from 'primeng/button';
+import { Checkbox } from 'primeng/checkbox';
 import { Message } from 'primeng/message';
 import { Select } from 'primeng/select';
 import { Tag } from 'primeng/tag';
@@ -24,12 +25,15 @@ import { Tag } from 'primeng/tag';
 import { AiModel, StatusOutput } from '@modules/agency/interfaces';
 import { ModelSelectComponent } from '@modules/agency/ui/model-select/model-select.component';
 import { ActiveProjectPickerComponent } from '@modules/projects/ui/active-project-picker/active-project-picker.component';
+import { ActiveProjectStore } from '@modules/projects/services';
+import { CollapsiblePanelComponent } from '@shared/components/collapsible-panel/collapsible-panel.component';
 import { FileAsset } from '@modules/library/interfaces';
 import { LibraryService } from '@modules/library/services';
 import { ServerUrlPipe } from '@pipes/server-url.pipe';
 import { UiIcon } from '@shared/components/ui-icon/ui-icon.component';
 import { LightingSelectComponent } from '@shared/components/lighting/lighting-select.component';
-import { LookIntensity } from '@shared/components/lighting/lighting-templates';
+import { LIGHTING_TEMPLATES, LookIntensity } from '@shared/components/lighting/lighting-templates';
+import { SplitResizableDirective } from '@shared/components/split-resizable/split-resizable.directive';
 
 import {
   LOCATION_DEFAULT_RATIO,
@@ -71,14 +75,17 @@ interface LocationViewResult {
     FormsModule,
     TranslatePipe,
     Button,
+    Checkbox,
     Message,
     ModelSelectComponent,
     ActiveProjectPickerComponent,
+    CollapsiblePanelComponent,
     Select,
     Tag,
     ServerUrlPipe,
     UiIcon,
     LightingSelectComponent,
+    SplitResizableDirective,
   ],
   templateUrl: './location.component.html',
   styleUrl: './location.component.css',
@@ -116,10 +123,46 @@ export class LocationComponent implements OnInit {
   /** Esquema de iluminación / dirección de arte de la locación. */
   protected readonly lighting = signal<string | null>(null);
   protected readonly lookIntensity = signal<LookIntensity>('medium');
+  /**
+   * Con un look elegido, generar además la versión neutral del plató.
+   *
+   * El default del sistema es el plató neutral (luz motivada, color sin
+   * etalonaje): esa es la referencia que después entra al modelo de video. El
+   * look es una decisión de arte —a veces es lo que enamora al cliente— así que
+   * se ofrecen las dos y se elige con las imágenes en la mano.
+   */
+  protected readonly neutralToo = signal(true);
   /** Modelo completo, para leer ratios y resoluciones soportadas. */
   protected readonly activeModel = signal<AiModel | null>(null);
 
+  /** Resumen visible con el panel contraído. */
+  private readonly projectStore = inject(ActiveProjectStore);
+  protected readonly projectSummary = computed(() => this.projectStore.projectName() || null);
+  protected readonly modelSummary = computed(() => {
+    const model = this.activeModel();
+    return model?.display_name || model?.name || null;
+  });
   protected readonly selectedViews = signal<readonly LocationView[]>([LOCATION_DEFAULT_VIEW]);
+
+  /**
+   * Cola real de generaciones: una por vista y, si hay look y se pidió también
+   * la neutral, dos por vista (neutral primero, que es la referencia del plató).
+   */
+  protected readonly plannedShots = computed<
+    readonly { view: LocationView; look: string | null }[]
+  >(() => {
+    const views = this.selectedViews();
+    const look = this.lighting();
+    if (!look) {
+      return views.map((view) => ({ view, look: null }));
+    }
+    return this.neutralToo()
+      ? views.flatMap((view) => [
+          { view, look: null },
+          { view, look },
+        ])
+      : views.map((view) => ({ view, look }));
+  });
 
   /** Formato de salida: el usuario puede cambiarlo; el default es 16:9 / 2K. */
   protected readonly ratio = signal<string>(LOCATION_DEFAULT_RATIO);
@@ -254,8 +297,8 @@ export class LocationComponent implements OnInit {
 
   protected generate(): void {
     const model = this.selectedModel();
-    const views = this.selectedViews();
-    if (!model || views.length === 0 || this.generating()) {
+    const shots = this.plannedShots();
+    if (!model || shots.length === 0 || this.generating()) {
       return;
     }
     const startedAt = Date.now();
@@ -266,17 +309,20 @@ export class LocationComponent implements OnInit {
     this.results.set([]);
     this.savedName.set(null);
     this.failedViews.set(0);
-    this.totalViews.set(views.length);
+    this.totalViews.set(shots.length);
     this.currentView.set(1);
+    // Con look elegido las imágenes se etiquetan ("neutral" / nombre del look)
+    // para poder distinguirlas al guardarlas en Recursos.
+    const tagged = !!this.lighting();
     this.toolsService
       .ensureLocationAnchor(this.translate.instant('TOOLS.ANCHOR_LOCATION'))
       .pipe(
         mergeMap((anchor) => {
           this.anchor = anchor;
-          // Una generación por vista, en serie: el modelo de imagen es
-          // sincrónico (cada POST bloquea hasta devolver la imagen).
-          return from(views).pipe(
-            concatMap((view, index) => this.generateView(view, index, model, anchor)),
+          // En serie: el modelo de imagen es sincrónico (cada POST bloquea
+          // hasta devolver la imagen).
+          return from(shots).pipe(
+            concatMap((shot, index) => this.generateShot(shot, index, model, anchor, tagged)),
           );
         }),
         takeUntilDestroyed(this.destroyRef),
@@ -289,27 +335,28 @@ export class LocationComponent implements OnInit {
   }
 
   /**
-   * Genera una vista. Si falla, se registra y la cola sigue con la siguiente
-   * (así las vistas que sí salieron se guardan igual).
+   * Genera una toma (vista, con o sin look). Si falla, se registra y la cola
+   * sigue con la siguiente (así las que sí salieron se guardan igual).
    */
-  private generateView(
-    view: LocationView,
+  private generateShot(
+    shot: { view: LocationView; look: string | null },
     index: number,
     model: string,
     anchor: PoseSheetAnchor,
+    tagged: boolean,
   ): Observable<void> {
     return defer(() => {
       this.currentView.set(index + 1);
       this.startProgressRamp();
-      const viewLabel = this.translate.instant(this.viewDef(view).labelKey);
+      const viewLabel = this.shotLabel(shot, tagged);
       return this.toolsService
         .generateLocation({
           model,
-          prompt: this.composePrompt(view),
+          prompt: this.composePrompt(shot.view),
           ratio: this.ratio(),
           resolution: this.resolution(),
           referenceIds: this.refs().map((r) => ({ id: r.id, name: r.filename })),
-          look: this.lighting(),
+          look: shot.look,
           lookIntensity: this.lookIntensity(),
           eventId: anchor.project.id,
           pieceId: anchor.piece.id,
@@ -325,6 +372,23 @@ export class LocationComponent implements OnInit {
           }),
         );
     });
+  }
+
+  /**
+   * Rótulo de la toma. Sin look no se etiqueta (la vista a secas); con look se
+   * añade «neutral» o el nombre del esquema, para que las dos versiones de la
+   * misma vista no se confundan al revisarlas ni al guardarlas.
+   */
+  private shotLabel(shot: { view: LocationView; look: string | null }, tagged: boolean): string {
+    const view = this.translate.instant(this.viewDef(shot.view).labelKey);
+    if (!tagged) {
+      return view;
+    }
+    if (!shot.look) {
+      return `${view} · ${this.translate.instant('TOOLS.LOCATION_NEUTRAL_TAG')}`;
+    }
+    const name = LIGHTING_TEMPLATES.find((template) => template.id === shot.look)?.name ?? shot.look;
+    return `${view} · ${name}`;
   }
 
   private applyOutput(outputs: readonly StatusOutput[], viewLabel: string, taskId: string): void {

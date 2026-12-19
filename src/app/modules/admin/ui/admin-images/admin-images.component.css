@@ -64,7 +64,7 @@
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: color 0.15 var(--ease-app), background-color 0.15 var(--ease-app), border-color 0.15 var(--ease-app), box-shadow 0.15 var(--ease-app), opacity 0.15 var(--ease-app), transform 0.15 var(--ease-app);
   white-space: nowrap;
 }
 
@@ -201,7 +201,7 @@
   background: color-mix(in srgb, var(--color-scrim) 50%, transparent);
   color: var(--color-ink-on-dark);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: color 0.15 var(--ease-app), background-color 0.15 var(--ease-app), border-color 0.15 var(--ease-app), box-shadow 0.15 var(--ease-app), opacity 0.15 var(--ease-app), transform 0.15 var(--ease-app);
 }
 
 .resource-card .select-chip:hover {
@@ -367,7 +367,7 @@
   border-radius: 999px;
   background: var(--color-surface-2);
   border: 1px solid var(--color-surface-border);
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-size: 26px;
 }
 

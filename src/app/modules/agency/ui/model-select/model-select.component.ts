@@ -26,6 +26,8 @@ import { Tooltip } from 'primeng/tooltip';
 
 import { AiModel, CredentialProvider, Modality } from '../../interfaces';
 import { ModelCatalogService } from '../../services';
+import { DEFAULT_IMAGE_MODEL_PREFERENCE } from '@core/constants';
+import { UiStateComponent } from '@shared/components/ui-state/ui-state.component';
 
 /** Estado de carga del catálogo que alimenta el desplegable. */
 type CatalogState =
@@ -39,7 +41,7 @@ const LOADING: CatalogState = { status: 'loading', models: [] };
 const FILTER_AUTO_THRESHOLD = 5;
 
 /** Modelo por defecto cuando el consumidor no elige uno (solo modalidad imagen). */
-const DEFAULT_IMAGE_MODEL = 'openrouter/openai/gpt-image-2';
+const DEFAULT_IMAGE_MODELS = DEFAULT_IMAGE_MODEL_PREFERENCE;
 
 /**
  * Selector de modelos del catálogo, reusable y por modalidad.
@@ -70,7 +72,7 @@ const DEFAULT_IMAGE_MODEL = 'openrouter/openai/gpt-image-2';
  */
 @Component({
   selector: 'app-model-select',
-  imports: [ReactiveFormsModule, TranslatePipe, Select, Tag, Tooltip],
+  imports: [ReactiveFormsModule, TranslatePipe, Select, Tag, Tooltip, UiStateComponent],
   templateUrl: './model-select.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -126,9 +128,12 @@ export class ModelSelectComponent implements ControlValueAccessor {
     return typeof value === 'string' ? [value] : [...value];
   });
 
+  /** Reintento manual: el servicio limpia su caché en error, así que re-suscribir refetchea. */
+  private readonly retryTick = signal(0);
+
   protected readonly state = toSignal(
-    toObservable(this.modalities).pipe(
-      switchMap((modalities) =>
+    toObservable(computed(() => ({ modalities: this.modalities(), tick: this.retryTick() }))).pipe(
+      switchMap(({ modalities }) =>
         this.catalog.byModalities(modalities).pipe(
           map((models): CatalogState => ({ status: 'ready', models })),
           startWith(LOADING),
@@ -138,6 +143,10 @@ export class ModelSelectComponent implements ControlValueAccessor {
     ),
     { initialValue: LOADING },
   );
+
+  protected reload(): void {
+    this.retryTick.update((v) => v + 1);
+  }
 
   /** Control interno: el desplegable habla formularios, el exterior también. */
   protected readonly control = new FormControl<string>('', { nonNullable: true });
@@ -253,7 +262,13 @@ export class ModelSelectComponent implements ControlValueAccessor {
       }
       const isImageOnly =
         this.modalities().includes('image') && !this.modalities().includes('video');
-      const preferNames = this.prefer() ?? (isImageOnly ? [DEFAULT_IMAGE_MODEL] : []);
+      // El modelo por defecto de la app solo aplica cuando el consumidor no
+      // impone una lista (`prefer`) y cuando el selector NO tiene opción
+      // «Automático»: en Agency, '' significa "que decida el back" y pisarlo
+      // con un modelo concreto cambiaría el comportamiento de esa pantalla.
+      const preferNames =
+        this.prefer() ??
+        (isImageOnly && !this.autoLabel() ? DEFAULT_IMAGE_MODELS : []);
       const preferred = preferNames.find((name) => options.some((model) => model.name === name));
       this.control.setValue(preferred ?? options[0]!.name);
     });

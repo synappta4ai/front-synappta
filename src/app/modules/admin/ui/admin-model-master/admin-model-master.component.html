@@ -259,7 +259,7 @@
   }
 
   <!-- Diálogo de etiquetas: checks predefinidas + personalizada (sin perder el foco). -->
-  <p-dialog
+  <p-dialog [resizable]="true" [maximizable]="true"
     [visible]="tagsDialogRow() !== null"
     [header]="'ADMIN.MODEL_MASTER.TAGS_TITLE' | translate"
     [modal]="true"
@@ -306,7 +306,7 @@
   </p-dialog>
 
   <!-- Diálogo de metadata: lista existente + alta nueva (sin perder el foco). -->
-  <p-dialog
+  <p-dialog [resizable]="true" [maximizable]="true"
     [visible]="metaDialogRow() !== null"
     [header]="'ADMIN.MODEL_MASTER.META_TITLE' | translate"
     [modal]="true"

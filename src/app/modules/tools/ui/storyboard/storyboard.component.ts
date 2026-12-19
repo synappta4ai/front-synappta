@@ -24,12 +24,15 @@ import { Tag } from 'primeng/tag';
 import { AiModel, StatusOutput } from '@modules/agency/interfaces';
 import { ModelSelectComponent } from '@modules/agency/ui/model-select/model-select.component';
 import { ActiveProjectPickerComponent } from '@modules/projects/ui/active-project-picker/active-project-picker.component';
+import { ActiveProjectStore } from '@modules/projects/services';
+import { CollapsiblePanelComponent } from '@shared/components/collapsible-panel/collapsible-panel.component';
 import { FileAsset } from '@modules/library/interfaces';
 import { LibraryService } from '@modules/library/services';
 import { ServerUrlPipe } from '@pipes/server-url.pipe';
 import { UiIcon } from '@shared/components/ui-icon/ui-icon.component';
 import { LightingSelectComponent } from '@shared/components/lighting/lighting-select.component';
 import { LookIntensity } from '@shared/components/lighting/lighting-templates';
+import { SplitResizableDirective } from '@shared/components/split-resizable/split-resizable.directive';
 import { downloadRemoteFile } from '@utils/download-url';
 import { environment } from '@env/environment';
 
@@ -72,10 +75,12 @@ type RefPreviewStage = 'original' | 'failed';
     Message,
     ModelSelectComponent,
     ActiveProjectPickerComponent,
+    CollapsiblePanelComponent,
     ServerUrlPipe,
     Tag,
     UiIcon,
     LightingSelectComponent,
+    SplitResizableDirective,
   ],
   templateUrl: './storyboard.component.html',
   styleUrl: './storyboard.component.css',
@@ -117,6 +122,13 @@ export class StoryboardComponent implements OnInit {
   /** Modelo completo, para leer sus defaults (resoluciones). */
   protected readonly activeModel = signal<AiModel | null>(null);
 
+  /** Resumen visible con el panel contraído. */
+  private readonly projectStore = inject(ActiveProjectStore);
+  protected readonly projectSummary = computed(() => this.projectStore.projectName() || null);
+  protected readonly modelSummary = computed(() => {
+    const model = this.activeModel();
+    return model?.display_name || model?.name || null;
+  });
   protected readonly panelCount = signal(STORYBOARD_DEFAULT_PANEL_COUNT);
   protected readonly activePanel = computed<StoryboardPanelOption>(
     () =>

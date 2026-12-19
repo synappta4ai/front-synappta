@@ -205,3 +205,52 @@
   opacity: 0.85;
   flex-shrink: 0;
 }
+
+/* Estado vacío del reel (DESIGN.md §3.5): título legible sobre el scrim y los
+   tres pasos para arrancar. Sin datos inventados: el paso 1 lleva a Admin. */
+.viewer-placeholder__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.first-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: var(--space-1) 0;
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--color-ink-muted);
+}
+
+.first-steps li {
+  display: flex;
+  flex: 1 1 30ch;
+  gap: 6px;
+  align-items: flex-start;
+  max-width: 40ch;
+}
+
+.first-steps__n {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-2);
+  color: var(--color-ink);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+@media (max-width: 1100px) {
+  .first-steps {
+    flex-direction: column;
+  }
+}

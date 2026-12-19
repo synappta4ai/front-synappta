@@ -84,8 +84,15 @@ const bridging: FileAsset[] = [
   },
 ];
 
+interface GroupLike {
+  files: FileAsset[];
+  primary: FileAsset;
+  ingredients: FileIngredientRef[];
+}
+
 interface Internals {
   counts: () => Record<string, number>;
+  filteredGroups: () => readonly GroupLike[];
 }
 
 describe('ResourcesComponent — agrupación por ingrediente', () => {
@@ -113,6 +120,24 @@ describe('ResourcesComponent — agrupación por ingrediente', () => {
     }
   }
 
+  /** El componente pide el catálogo de ingredientes para las descripciones. */
+  function flushIngredients(): void {
+    for (const req of http.match((request) => request.url === `${base}/ingredients`)) {
+      req.flush({ success: true, message: 'success', data: [] });
+    }
+  }
+
+  /** Y el histórico de generaciones, para la trazabilidad de la ficha. */
+  function flushGenerations(): void {
+    for (const req of http.match((request) => request.url === `${base}/agency/logs/generation`)) {
+      req.flush({
+        success: true,
+        message: 'success',
+        data: { logs: [], total: 0, page: 1, limit: 300, total_pages: 0 },
+      });
+    }
+  }
+
   /** Sirve una página de /files/page y deja la grilla renderizada. */
   async function load(items: FileAsset[]): Promise<HTMLElement> {
     fixture.detectChanges();
@@ -124,49 +149,46 @@ describe('ResourcesComponent — agrupación por ingrediente', () => {
         data: { items, total: items.length, page: 1, page_size: 48 },
       });
     flushEvents();
+    flushIngredients();
+    flushGenerations();
     await fixture.whenStable();
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('junta en una card los recursos del mismo ingrediente y cuenta sus imágenes', async () => {
+  it('junta en una tarjeta los recursos del mismo ingrediente y cuenta sus imágenes', async () => {
     const dom = await load(files);
-    const cards = dom.querySelectorAll('.resource-card');
+    const groups = (fixture.componentInstance as unknown as Internals).filteredGroups();
 
-    expect(cards.length).toBe(2);
+    expect(groups.length).toBe(2);
+    expect(groups[0].files.length).toBe(2);
+    // La tarjeta del grupo representa el recurso más nuevo.
+    expect(groups[0].primary.filename).toBe('tech/45° frontal izquierda.jpg');
+    expect(groups[1].files.length).toBe(1);
 
-    // La card del grupo representa el recurso más nuevo y muestra el contador.
-    const grouped = cards[0];
-    expect(grouped.querySelector('.resource-card__name')?.textContent?.trim()).toBe(
+    // El carrusel pinta la tarjeta activa con el nombre y la ficha del recurso.
+    const active = dom.querySelector('.cf-slot.is-active');
+    expect(active?.querySelector('.cf-card__title')?.textContent?.trim()).toBe(
       'tech/45° frontal izquierda.jpg',
     );
-    expect(grouped.querySelector('.overlay-badge--top')?.textContent?.trim()).toBe('2');
-
-    // Un mini icono por imagen del grupo, cada uno apunta a su archivo.
-    const thumbs = grouped.querySelectorAll('.group-strip__item');
-    expect(thumbs.length).toBe(2);
-    expect(thumbs[0].getAttribute('title')).toBe('tech/45° frontal izquierda.jpg');
-    expect(thumbs[1].getAttribute('title')).toBe('tech/Cenital.jpg');
-
-    // El recurso sin ingrediente queda solo: sin contador ni miniaturas.
-    const single = cards[1];
-    expect(single.querySelector('.resource-card__name')?.textContent?.trim()).toBe('suelto.jpg');
-    expect(single.querySelector('.overlay-badge--top')).toBeNull();
-    expect(single.querySelectorAll('.group-strip__item').length).toBe(0);
+    const cells = [...(active?.querySelectorAll('.cf-card__cell') ?? [])].map((cell) =>
+      cell.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(cells.some((cell) => cell?.includes('tech'))).toBe(true);
+    expect(cells.some((cell) => cell?.includes('LIBRARY.CARD_PROJECT'))).toBe(true);
   });
 
   it('une en un solo grupo los archivos que comparten ingrediente por cualquiera de sus refs', async () => {
-    const dom = await load(bridging);
-    const cards = dom.querySelectorAll('.resource-card');
+    await load(bridging);
+    const groups = (fixture.componentInstance as unknown as Internals).filteredGroups();
 
-    expect(cards.length).toBe(1);
-    expect(cards[0].querySelector('.overlay-badge--top')?.textContent?.trim()).toBe('3');
-    expect(cards[0].querySelectorAll('.group-strip__item').length).toBe(3);
-    // La card muestra todos los ingredientes que la componen, sin repetir.
-    expect(cards[0].querySelectorAll('.ing-chip').length).toBe(2);
+    expect(groups.length).toBe(1);
+    expect(groups[0].files.length).toBe(3);
+    // La tarjeta muestra todos los ingredientes que la componen, sin repetir.
+    expect(groups[0].ingredients.length).toBe(2);
   });
 
-  it('resume con "+N" cuando el grupo tiene más imágenes que mini iconos', async () => {
+  it('resume el grupo completo aunque el carrusel solo monte las tarjetas vecinas', async () => {
     // El back devuelve lo más nuevo primero.
     const many: FileAsset[] = Array.from({ length: 7 }, (_, i) => ({
       ...files[0],
@@ -177,11 +199,12 @@ describe('ResourcesComponent — agrupación por ingrediente', () => {
     })).reverse();
 
     const dom = await load(many);
+    const groups = (fixture.componentInstance as unknown as Internals).filteredGroups();
 
-    expect(dom.querySelectorAll('.resource-card').length).toBe(1);
-    expect(dom.querySelector('.overlay-badge--top')?.textContent?.trim()).toBe('7');
-    expect(dom.querySelectorAll('.group-strip__item').length).toBe(5);
-    expect(dom.querySelector('.group-strip__more')?.textContent?.trim()).toBe('+2');
+    expect(groups.length).toBe(1);
+    expect(groups[0].files.length).toBe(7);
+    expect(dom.querySelectorAll('.cf-slot').length).toBeLessThan(7);
+    expect(dom.querySelector('.cf-slot.is-active')).toBeTruthy();
   });
 
   it('cuenta cards y no archivos en las pestañas de filtro', async () => {

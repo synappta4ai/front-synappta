@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 import { ImageLabComponent } from './ui/image-lab/image-lab.component';
 import { LocationComponent } from './ui/location/location.component';
 import { PoseSheetComponent } from './ui/pose-sheet/pose-sheet.component';
+import { ProhancerComponent } from './ui/prohancer/prohancer.component';
 import { StoryboardComponent } from './ui/storyboard/storyboard.component';
 
 /**
@@ -25,6 +26,10 @@ export const toolsRoutes: Routes = [
   {
     path: 'image-lab',
     component: ImageLabComponent,
+  },
+  {
+    path: 'prohancer',
+    component: ProhancerComponent,
   },
   {
     path: 'editor',

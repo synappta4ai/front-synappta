@@ -101,8 +101,9 @@ describe('ModelSelectComponent', () => {
 
     await loadImages();
 
-    // Soul 2 y Gemini declaran 3:2; Recraft y Seedream no entran.
-    expect(picked).toEqual(['higgsfield-soul-2-standard']);
+    // Soul 2 y Gemini declaran 3:2; Recraft y Seedream no entran. La selección
+    // automática cae en el modelo por defecto de la app (Google, Gemini 3 Pro).
+    expect(picked).toEqual(['gemini-3-pro-image-preview']);
     expect(internals.filtered().map((m) => m.name)).toEqual([
       'higgsfield-soul-2-standard',
       'gemini-3-pro-image-preview',
@@ -276,10 +277,10 @@ describe('ModelSelectComponent en un formulario reactivo', () => {
     await fixture.whenStable();
 
     // Dos modalidades en la misma pantalla: un solo select por tipo, cada uno
-    // con el primer modelo de su catálogo.
+    // con el modelo por defecto de su modalidad (imagen: Gemini 3 Pro Image).
     expect(fixture.componentInstance.form.value).toEqual({
       text: 'claude-text',
-      image: 'higgsfield-soul-2-standard',
+      image: 'gemini-3-pro-image-preview',
     });
   });
 });

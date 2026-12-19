@@ -50,7 +50,7 @@
 }
 
 .ex-format.active {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   box-shadow: 0 0 0 1px var(--color-accent) inset;
 }
 
@@ -63,7 +63,7 @@
 }
 
 .ex-format.active .ex-format__dot {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   background: var(--color-accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
@@ -123,7 +123,7 @@
 
 .ex-ready .md {
   font-size: 22px;
-  color: var(--color-success);
+  color: var(--color-success-ink);
 }
 
 .ex-ready__title {
@@ -173,7 +173,7 @@
 }
 
 .ex-btn--primary {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   background: var(--color-accent);
   color: var(--color-on-accent);
 }

@@ -6,7 +6,7 @@
   [style]="{ width: 'min(96vw, 68rem)' }"
   styleClass="element-dialog"
   [draggable]="false"
-  [resizable]="false"
+  [resizable]="true" [maximizable]="true"
   [closeOnEscape]="true"
 >
   <ng-template #header>
@@ -383,7 +383,7 @@
   [modal]="true"
   [style]="{ width: 'min(92vw, 28rem)' }"
   [draggable]="false"
-  [resizable]="false"
+  [resizable]="true" [maximizable]="true"
 >
   <div class="flex flex-col gap-2">
     <p-select
