@@ -126,6 +126,18 @@
           (valueChange)="lighting.set($event)"
           (intensityChange)="lookIntensity.set($event)"
         />
+        @if (lighting()) {
+          <div class="neutral-option">
+            <p-checkbox
+              inputId="locationNeutral"
+              [binary]="true"
+              [ngModel]="neutralToo()"
+              (ngModelChange)="neutralToo.set(!!$event)"
+            />
+            <label for="locationNeutral">{{ 'TOOLS.LOCATION_NEUTRAL_TOO' | translate }}</label>
+          </div>
+          <p class="muted small">{{ 'TOOLS.LOCATION_NEUTRAL_HINT' | translate }}</p>
+        }
       </div>
     </div>
     <div class="panel">
