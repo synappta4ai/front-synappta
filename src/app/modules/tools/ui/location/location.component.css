@@ -286,6 +286,20 @@
   flex-shrink: 0;
 }
 
+/* Fila de la versión neutral: aparece solo cuando hay un look elegido. */
+.neutral-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.neutral-option label {
+  cursor: pointer;
+}
+
 /* Responsive: apilar en pantallas angostas (igual que el Studio). */
 @media (max-width: 1100px) {
   .studio-shell {

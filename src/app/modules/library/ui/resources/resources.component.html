@@ -66,7 +66,7 @@
         type="button"
         class="type-tab"
         [class.active]="filter() === opt.value"
-        (click)="filter.set(opt.value)"
+        (click)="setFilter(opt.value)"
       >
         <i [class]="opt.icon"></i>
         {{ opt.labelKey | translate }}
@@ -92,69 +92,136 @@
       <p>{{ 'LIBRARY.EMPTY_HINT' | translate }}</p>
     </div>
   } @else {
-    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-      @for (group of filteredGroups(); track group.key; let i = $index) {
+    <app-coverflow
+      [items]="filteredGroups()"
+      [itemId]="groupKey"
+      [(active)]="cfIndex"
+      [label]="'SHARED.COVERFLOW.LIBRARY_ARIA' | translate"
+      [positionLabel]="positionLabel"
+    >
+      <ng-template #card let-group let-isActive="active">
         @let file = group.primary;
-        <div
-          class="resource-card"
-          role="button"
-          tabindex="0"
-          animate.enter="anim-item"
-          [style.animation-delay.ms]="i < 8 ? i * 35 : 280"
-          [attr.aria-label]="'LIBRARY.VIEW_ARIA' | translate: { name: file.filename }"
-          (click)="openViewer(file)"
-          (keydown.enter)="openViewer(file)"
-          (keydown.space)="$event.preventDefault(); openViewer(file)"
-        >
-          <div class="resource-card__thumb">
+        <article class="cf-card">
+          <div
+            class="cf-card__media cf-card__media--click"
+            role="button"
+            tabindex="0"
+            [style.--cf-bg]="'url(' + (thumbUrl(file) | serverUrl) + ')'"
+            [attr.aria-label]="file.filename"
+            (click)="openCard(group, isActive)"
+            (keydown.enter)="openCard(group, isActive)"
+          >
             @if (file.mime_type?.startsWith('image/') && !brokenThumbs().has(file.id)) {
               <img
                 appImgFade
-                [src]="file.thumbnail_url || file.url | serverUrl"
+                [src]="(isActive ? fullUrl(file) : thumbUrl(file)) | serverUrl"
                 [alt]="file.filename"
-                width="480"
-                height="360"
+                width="720"
+                height="900"
                 loading="lazy"
                 decoding="async"
                 (error)="markThumbBroken(file.id)"
               />
             } @else if (file.mime_type?.startsWith('image/')) {
-              <div class="resource-card__fallback">
+              <div class="cf-card__fallback">
                 <i class="md md-image"></i>
+                <span>{{ 'LIBRARY.THUMB_BROKEN' | translate }}</span>
               </div>
             } @else if (file.mime_type?.startsWith('video/')) {
-              <video [src]="file.url | serverUrl" preload="metadata"></video>
+              <video appVideoFrame [src]="file.url | serverUrl" [poster]="(thumbUrl(file) | serverUrl)"></video>
             } @else if (file.mime_type?.startsWith('audio/')) {
-              <div class="resource-card__fallback">
+              <div class="cf-card__fallback">
                 <i class="md md-play_arrow"></i>
+                <span>{{ 'LIBRARY.FILTER_AUDIO' | translate }}</span>
               </div>
             } @else {
-              <div class="resource-card__fallback">
+              <div class="cf-card__fallback">
                 <i class="md md-description"></i>
+                <span>{{ 'LIBRARY.FILTER_OTHER' | translate }}</span>
               </div>
             }
-            <button
-              type="button"
-              class="card-quick"
-              [title]="'LIBRARY.DOWNLOAD' | translate"
-              [attr.aria-label]="'LIBRARY.DOWNLOAD_ARIA' | translate"
-              (click)="$event.stopPropagation(); download(absoluteUrl(file.url), file.filename)"
-            >
-              <i class="md md-download"></i>
-            </button>
-            @if (
-              file.url &&
-              (file.mime_type?.startsWith('video/') ||
-                file.mime_type?.startsWith('image/') ||
-                file.mime_type?.startsWith('audio/'))
-            ) {
+          </div>
+
+          <span class="cf-card__badge">
+            <i [class]="kindIcon(file)"></i>{{ kindLabel(file) }}
+          </span>
+
+          <div class="cf-card__panel">
+            <p class="cf-card__title" [title]="file.filename">{{ file.filename }}</p>
+
+            <div class="cf-card__grid cf-card__grid--4">
+              <div class="cf-card__cell">
+                <span class="lbl"><i class="md md-work" aria-hidden="true"></i>{{ 'LIBRARY.CARD_PROJECT' | translate }}</span>
+                <span class="val" [title]="projectLabel(group)">
+                  {{ projectLabel(group) || ('LIBRARY.CARD_NO_PROJECT' | translate) }}
+                </span>
+              </div>
+              <div class="cf-card__cell">
+                <span class="lbl"><i class="md md-label" aria-hidden="true"></i>{{ 'LIBRARY.CARD_CATEGORY' | translate }}</span>
+                <span class="val">{{ kindLabel(file) }}</span>
+              </div>
+              @for (ing of uniqueIngredients(group); track ing.id) {
+                <div class="cf-card__cell">
+                  <span class="lbl"><i class="md md-person" aria-hidden="true"></i>{{ ingTypeLabel(ing.type) }}</span>
+                  <span class="val" [title]="ing.name">{{ ing.name }}</span>
+                </div>
+              }
+              <div class="cf-card__cell">
+                <span class="lbl"><i class="md md-image" aria-hidden="true"></i>{{ 'LIBRARY.CARD_MODEL' | translate }}</span>
+                <span class="val" [title]="cardModel(file)">{{ cardModel(file) || '—' }}</span>
+              </div>
+              <div class="cf-card__cell">
+                <span class="lbl"><i class="md md-inventory_2" aria-hidden="true"></i>{{ 'LIBRARY.CARD_COST' | translate }}</span>
+                <span class="val">
+                  @if (cardCost(file) !== null) {
+                    {{ cardCost(file) | currency: 'USD' : 'symbol' : '1.2-4' }}
+                  } @else {
+                    —
+                  }
+                </span>
+              </div>
+              <div class="cf-card__cell">
+                <span class="lbl"><i class="md md-person" aria-hidden="true"></i>{{ 'LIBRARY.CARD_USER' | translate }}</span>
+                <span class="val" [title]="cardUser(file)">{{ cardUser(file) || '—' }}</span>
+              </div>
+              <div class="cf-card__cell">
+                <span class="lbl"><i class="md md-inventory_2" aria-hidden="true"></i>{{ 'LIBRARY.CARD_SIZE' | translate }}</span>
+                <span class="val">{{ formatSize(file.size) }}</span>
+              </div>
+              <div class="cf-card__cell">
+                <span class="lbl"><i class="md md-label" aria-hidden="true"></i>{{ 'LIBRARY.CARD_DATE' | translate }}</span>
+                <span class="val">{{ file.created_at | date: 'shortDate' }}</span>
+              </div>
+            </div>
+
+            @if (ingredientDescription(group); as desc) {
+              <p class="cf-card__desc" [title]="desc">
+                <span class="k">{{ 'LIBRARY.CARD_DESCRIPTION' | translate }}:</span> {{ desc }}
+              </p>
+            } @else {
+              <button type="button" class="cf-card__desc cf-card__desc--cta" (click)="openViewer(group.primary)">
+                <i class="md md-add" aria-hidden="true"></i>
+                {{ 'LIBRARY.CARD_NO_DESCRIPTION' | translate }}
+              </button>
+            }
+
+            <div class="cf-card__actions">
+              <button
+                type="button"
+                class="card-quick"
+                [title]="'LIBRARY.DOWNLOAD' | translate"
+                [attr.aria-label]="'LIBRARY.DOWNLOAD_ARIA' | translate"
+                (click)="$event.stopPropagation(); download(absoluteUrl(file.url), file.filename)"
+              >
+                <i class="md md-download" aria-hidden="true"></i>
+              </button>
               <app-send-to-editor-button
                 [quick]="true"
                 [showLabel]="false"
                 [clip]="{
-                  kind: file.mime_type.startsWith('video/')
+                  kind: file.mime_type?.startsWith('video/')
                     ? 'video'
-                    : file.mime_type.startsWith('image/')
+                    : file.mime_type?.startsWith('image/')
                       ? 'image'
                       : 'audio',
                   url: file.url,
@@ -162,76 +229,11 @@
                   fileId: file.id,
                 }"
               />
-            }
-            @if ((file.project_ids?.length ?? 0) > 0) {
-              <span class="overlay-badge overlay-badge--bottom">
-                <i class="md md-work"></i>{{ file.project_ids!.length }}
-              </span>
-            }
-            @if (group.files.length > 1) {
-              <span
-                class="overlay-badge overlay-badge--top"
-                [title]="'LIBRARY.GROUP_TITLE' | translate: { count: group.files.length }"
-              >
-                <i class="md md-collections"></i>{{ group.files.length }}
-              </span>
-            }
-          </div>
-          <div class="resource-card__body">
-            <p class="resource-card__name" [title]="file.filename">{{ file.filename }}</p>
-            @if (group.files.length > 1) {
-              <div class="group-strip">
-                @for (item of group.files.slice(0, groupThumbsVisible); track item.id) {
-                  <button
-                    type="button"
-                    class="group-strip__item"
-                    [title]="item.filename"
-                    [attr.aria-label]="'LIBRARY.VIEW_ARIA' | translate: { name: item.filename }"
-                    (click)="$event.stopPropagation(); openViewer(item)"
-                  >
-                    @if (item.mime_type?.startsWith('image/') && !brokenThumbs().has(item.id)) {
-                      <img
-                        appImgFade
-                        [src]="item.thumbnail_url || item.url | serverUrl"
-                        [alt]="item.filename"
-                        width="48"
-                        height="48"
-                        loading="lazy"
-                        decoding="async"
-                        (error)="markThumbBroken(item.id)"
-                      />
-                    } @else {
-                      <i class="md md-image"></i>
-                    }
-                  </button>
-                }
-                @if (group.files.length > groupThumbsVisible) {
-                  <span class="group-strip__more">+{{ group.files.length - groupThumbsVisible }}</span>
-                }
-              </div>
-            }
-            @if (group.ingredients.length) {
-              <div class="ing-row">
-                @for (ing of group.ingredients.slice(0, ingredientsVisible); track ing.id) {
-                  <span class="ing-chip" [title]="ingTypeLabel(ing.type) + ': ' + ing.name">
-                    {{ ingTypeLabel(ing.type) }}: {{ ing.name }}
-                  </span>
-                }
-                @if (group.ingredients.length > ingredientsVisible) {
-                  <span class="ing-chip" [title]="hiddenIngredientsTitle(group)">
-                    +{{ group.ingredients.length - ingredientsVisible }}
-                  </span>
-                }
-              </div>
-            }
-            <div class="meta-row">
-              <span>{{ formatSize(file.size) }}</span>
-              <span>{{ file.created_at | date: 'shortDate' }}</span>
             </div>
           </div>
-        </div>
-      }
-    </div>
+        </article>
+      </ng-template>
+    </app-coverflow>
   }
 
   <!-- Paginación -->

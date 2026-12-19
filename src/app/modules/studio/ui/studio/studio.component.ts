@@ -28,6 +28,7 @@ import { Message } from 'primeng/message';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import type { GenerateRequest, Modality } from '@modules/agency/interfaces';
+import { DEFAULT_IMAGE_MODEL_PREFERENCE } from '@core/constants';
 import { AgencyService } from '@modules/agency/services';
 import { ModelSelectComponent } from '@modules/agency/ui/model-select/model-select.component';
 import { LibraryService } from '@modules/library/services';
@@ -1529,8 +1530,18 @@ export class StudioComponent {
   protected setMode(mode: 'video' | 'image'): void {
     this.mode.set(mode);
     const current = this.selectedModel();
-    if (current && current.modality !== mode) {
-      this.selectedModel.set(this.modeModels()[0] ?? null);
+    if (!current || current.modality !== mode) {
+      const list = this.modeModels();
+      // Imagen → el modelo por defecto de la app (Google/Nano Banana), no el
+      // primero que devuelva el catálogo, que cambia según lo que haya cargado
+      // el worker del tenant.
+      const preferredImage =
+        mode === 'image'
+          ? DEFAULT_IMAGE_MODEL_PREFERENCE.map((name) => list.find((m) => m.name === name)).find(
+              (model): model is StudioModel => model !== undefined,
+            )
+          : undefined;
+      this.selectedModel.set(preferredImage ?? list[0] ?? null);
     }
   }
 

@@ -26,6 +26,7 @@ import { Tooltip } from 'primeng/tooltip';
 
 import { AiModel, CredentialProvider, Modality } from '../../interfaces';
 import { ModelCatalogService } from '../../services';
+import { DEFAULT_IMAGE_MODEL_PREFERENCE } from '@core/constants';
 import { UiStateComponent } from '@shared/components/ui-state/ui-state.component';
 
 /** Estado de carga del catálogo que alimenta el desplegable. */
@@ -40,7 +41,7 @@ const LOADING: CatalogState = { status: 'loading', models: [] };
 const FILTER_AUTO_THRESHOLD = 5;
 
 /** Modelo por defecto cuando el consumidor no elige uno (solo modalidad imagen). */
-const DEFAULT_IMAGE_MODEL = 'openrouter/openai/gpt-image-2';
+const DEFAULT_IMAGE_MODELS = DEFAULT_IMAGE_MODEL_PREFERENCE;
 
 /**
  * Selector de modelos del catálogo, reusable y por modalidad.
@@ -261,7 +262,13 @@ export class ModelSelectComponent implements ControlValueAccessor {
       }
       const isImageOnly =
         this.modalities().includes('image') && !this.modalities().includes('video');
-      const preferNames = this.prefer() ?? (isImageOnly ? [DEFAULT_IMAGE_MODEL] : []);
+      // El modelo por defecto de la app solo aplica cuando el consumidor no
+      // impone una lista (`prefer`) y cuando el selector NO tiene opción
+      // «Automático»: en Agency, '' significa "que decida el back" y pisarlo
+      // con un modelo concreto cambiaría el comportamiento de esa pantalla.
+      const preferNames =
+        this.prefer() ??
+        (isImageOnly && !this.autoLabel() ? DEFAULT_IMAGE_MODELS : []);
       const preferred = preferNames.find((name) => options.some((model) => model.name === name));
       this.control.setValue(preferred ?? options[0]!.name);
     });

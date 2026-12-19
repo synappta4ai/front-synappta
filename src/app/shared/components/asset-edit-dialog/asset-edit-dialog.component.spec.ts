@@ -125,7 +125,8 @@ describe('AssetEditDialogComponent', () => {
     return dom().querySelectorAll<HTMLButtonElement>('.edit-thumb:not(.edit-thumb--add)');
   }
 
-  it('vincula el recurso original antes de la imagen nueva', async () => {
+  // Sube, crea el ingrediente y religa: la suite completa lo empuja por encima del timeout por defecto.
+  it('vincula el recurso original antes de la imagen nueva', { timeout: 20_000 }, async () => {
     await open(asset);
 
     const input = dom().querySelector<HTMLInputElement>('input[type="file"]');

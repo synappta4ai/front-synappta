@@ -1,5 +1,5 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -12,13 +12,14 @@ import { InputIcon } from 'primeng/inputicon';
 import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 import { Select } from 'primeng/select';
-import { Tag } from 'primeng/tag';
 
 import { ServerUrlPipe } from '@pipes/server-url.pipe';
 import { formatDurationValue } from '@pipes/format-duration.pipe';
 import { DispatchOrigin, GenerateRequest, GenerationLog } from '@modules/agency/interfaces';
 import { AgencyService, TaskDispatchService } from '@modules/agency/services';
+import { CoverflowComponent } from '@shared/components/coverflow/coverflow.component';
 import { ImgFadeDirective } from '@shared/components/img-fade/img-fade.directive';
+import { VideoFrameDirective } from '@shared/components/video-frame/video-frame.directive';
 import { PageContainerComponent } from '@shared/components/page-container/page-container.component';
 import { UiIcon } from '@shared/components/ui-icon/ui-icon.component';
 import { downloadRemoteFile } from '@utils/download-url';
@@ -54,11 +55,12 @@ interface DateGroup {
     InputText,
     Message,
     Select,
-    Tag,
     CurrencyPipe,
     DatePipe,
     DecimalPipe,
     ImgFadeDirective,
+    VideoFrameDirective,
+    CoverflowComponent,
     TranslatePipe,
     UiIcon,
   ],
@@ -99,6 +101,17 @@ export class MyGenerationsComponent {
   protected readonly selected = signal<GenerationLog | null>(null);
 
   constructor() {
+    // Cada vez que cambia el conjunto filtrado (tipo, día, búsqueda, proyecto)
+    // el carrusel vuelve a la primera tarjeta: quedarse en el índice 30 de una
+    // lista de 4 deja el carrusel en el vacío.
+    effect(() => {
+      const list = this.filtered();
+      if (list === this.lastList) {
+        return;
+      }
+      this.lastList = list;
+      this.cfIndex.set(0);
+    });
     this.load(true);
   }
 
@@ -174,6 +187,21 @@ export class MyGenerationsComponent {
 
   protected onSearch(value: string): void {
     this.search.set(value);
+  }
+
+  // ── Carrusel coverflow ───────────────────────────────────────────────────
+  protected readonly cfIndex = signal(0);
+  private lastList: readonly GenerationLog[] | null = null;
+
+  protected readonly logKey = (log: GenerationLog): string => log.task_id;
+
+  protected readonly positionLabel = (index: number, total: number): string =>
+    this.translate.instant('SHARED.COVERFLOW.POSITION', { index, total });
+
+  protected statusTone(status: string): string {
+    if (status === 'completed' || status === 'succeeded') return 'cf-card__badge--ok';
+    if (status === 'failed') return 'cf-card__badge--fail';
+    return '';
   }
 
   /** Proyecto que identifica la generación: el asignado al recurso o el original. */
@@ -287,6 +315,13 @@ export class MyGenerationsComponent {
   );
 
   // ── Acciones ─────────────────────────────────────────────────────────────
+
+  /** Clic en la foto/video: abre el detalle si la tarjeta ya está al frente. */
+  protected openCard(log: GenerationLog, isActive: boolean): void {
+    if (isActive) {
+      this.open(log);
+    }
+  }
 
   protected open(log: GenerationLog): void {
     this.selected.set(log);
