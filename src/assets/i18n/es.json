@@ -454,7 +454,7 @@
     "MODEL_LABEL": "Modelo de imagen",
     "VARIANT_LABEL": "Tipo de hoja",
     "VARIANT_BODY": "Cuerpo completo",
-    "VARIANT_BODY_DESC": "Frente, perfil y cuerpo entero",
+    "VARIANT_BODY_DESC": "Rostro + cuerpo de frente y de espalda",
     "VARIANT_EXPRESSIONS": "Expresiones",
     "VARIANT_EXPRESSIONS_DESC": "Mosaico de expresiones faciales",
     "PROMPT_LABEL": "Instrucciones",
@@ -506,6 +506,9 @@
     "LOCATION_DESC_PLACEHOLDER": "Describe materiales, luz, estilo…",
     "LOCATION_REFS_HINT": "PNG o JPEG, máx. 10 MB por imagen. Opcional: sin referencias se genera solo desde texto.",
     "LOCATION_REFS_EMPTY": "Sin referencias: se genera desde texto.",
+    "LOCATION_NEUTRAL_TOO": "Generar también la versión neutral",
+    "LOCATION_NEUTRAL_HINT": "El look es una propuesta de arte; la versión neutral es el plató de referencia que entra al video.",
+    "LOCATION_NEUTRAL_TAG": "neutral",
     "SAVE_LOCATION": "Guardar en Recursos como locación",
     "SAVED_LOCATION": "Guardado en Recursos como locación.",
     "VIEWS_PARTIAL": "{{ok}} de {{total}} vistas generadas.",
@@ -791,7 +794,8 @@
       "POST_PRODUCTION": "Post-producción",
       "LIBRARY": "Biblioteca",
       "AVATAR_ALT": "Foto de perfil",
-      "LOGO_ALT": "Logo Synapta"
+      "LOGO_ALT": "Logo Synapta",
+      "MENU": "Menú"
     },
     "IMAGE_VIEWER": {
       "ARIA": "Vista ampliada de la imagen",

@@ -453,7 +453,7 @@
     "MODEL_LABEL": "Image model",
     "VARIANT_LABEL": "Sheet type",
     "VARIANT_BODY": "Full body",
-    "VARIANT_BODY_DESC": "Front, profile and full body",
+    "VARIANT_BODY_DESC": "Face + body front and back",
     "VARIANT_EXPRESSIONS": "Expressions",
     "VARIANT_EXPRESSIONS_DESC": "Facial expression grid",
     "PROMPT_LABEL": "Instructions",
@@ -505,6 +505,9 @@
     "LOCATION_DESC_PLACEHOLDER": "Describe materials, light, style…",
     "LOCATION_REFS_HINT": "PNG or JPEG, 10 MB max per image. Optional: with no references it generates from text alone.",
     "LOCATION_REFS_EMPTY": "No references: generates from text.",
+    "LOCATION_NEUTRAL_TOO": "Also generate the neutral version",
+    "LOCATION_NEUTRAL_HINT": "The look is an art direction; the neutral version is the reference plate used in video.",
+    "LOCATION_NEUTRAL_TAG": "neutral",
     "SAVE_LOCATION": "Save to Library as location",
     "SAVED_LOCATION": "Saved to Library as location.",
     "VIEWS_PARTIAL": "{{ok}} of {{total}} views generated.",
@@ -790,7 +793,8 @@
       "POST_PRODUCTION": "Post-production",
       "LIBRARY": "Library",
       "AVATAR_ALT": "Profile photo",
-      "LOGO_ALT": "Synapta logo"
+      "LOGO_ALT": "Synapta logo",
+      "MENU": "Menu"
     },
     "IMAGE_VIEWER": {
       "ARIA": "Enlarged image view",
