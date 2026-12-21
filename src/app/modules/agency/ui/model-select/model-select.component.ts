@@ -26,6 +26,7 @@ import { Tooltip } from 'primeng/tooltip';
 
 import { AiModel, CredentialProvider, Modality } from '../../interfaces';
 import { ModelCatalogService } from '../../services';
+import { GpuCapabilityService } from '@modules/gpu/services/gpu-capability.service';
 import { DEFAULT_IMAGE_MODEL_PREFERENCE } from '@core/constants';
 import { UiStateComponent } from '@shared/components/ui-state/ui-state.component';
 
@@ -42,6 +43,17 @@ const FILTER_AUTO_THRESHOLD = 5;
 
 /** Modelo por defecto cuando el consumidor no elige uno (solo modalidad imagen). */
 const DEFAULT_IMAGE_MODELS = DEFAULT_IMAGE_MODEL_PREFERENCE;
+
+/**
+ * Margen sobre la VRAM del catálogo para decir "corre cómodo" (mismo criterio
+ * que el panel de GPU): `vram_gb` es el pico del pipeline y falta el resto
+ * (activaciones, CUDA, escritorio), así que con el spec justo entra pero deja
+ * la GPU al límite.
+ */
+const FIT_HEADROOM = 1.25;
+
+/** Cuánto le cuesta a un modelo correr en la GPU del tenant. */
+type ModelFit = 'good' | 'tight' | 'insufficient';
 
 /**
  * Selector de modelos del catálogo, reusable y por modalidad.
@@ -85,6 +97,7 @@ const DEFAULT_IMAGE_MODELS = DEFAULT_IMAGE_MODEL_PREFERENCE;
 })
 export class ModelSelectComponent implements ControlValueAccessor {
   private readonly catalog = inject(ModelCatalogService);
+  private readonly gpuCaps = inject(GpuCapabilityService);
   private readonly destroyRef = inject(DestroyRef);
 
   /** Modalidad(es) a listar: 'text' | 'audio' | 'image' | 'video'. */
@@ -148,6 +161,37 @@ export class ModelSelectComponent implements ControlValueAccessor {
     this.retryTick.update((v) => v + 1);
   }
 
+  /** VRAM total (MB) de la GPU del tenant; `null` = sin GPU o back caído. */
+  private readonly workerVramMb = toSignal(this.gpuCaps.vramMb(), { initialValue: null });
+
+  /**
+   * Veredicto de encaje para un modelo ya descargado contra la VRAM real del
+   * tenant (mismo criterio que el panel de GPU). Sin GPU conocida, sin spec o
+   * para modelos no descargados no se inventa nada: `null`.
+   */
+  protected fitFor(model: AiModel): ModelFit | null {
+    const totalMb = this.workerVramMb();
+    if (totalMb === null || !this.isDownloaded(model)) return null;
+    const needGb = this.vramGb(model) ?? 0;
+    if (needGb <= 0) return null;
+    const totalGb = totalMb / 1024;
+    if (totalGb >= needGb * FIT_HEADROOM) return 'good';
+    if (totalGb >= needGb) return 'tight';
+    return 'insufficient';
+  }
+
+  /** Orden de recomendación: lo que corre cómodo primero, lo que no entra al final. */
+  private fitRank(model: AiModel): number {
+    switch (this.fitFor(model)) {
+      case 'good':
+        return 0;
+      case 'insufficient':
+        return 2;
+      default:
+        return 1;
+    }
+  }
+
   /** Control interno: el desplegable habla formularios, el exterior también. */
   protected readonly control = new FormControl<string>('', { nonNullable: true });
   protected readonly value = signal('');
@@ -158,13 +202,18 @@ export class ModelSelectComponent implements ControlValueAccessor {
     const ratio = this.ratio();
     const provider = this.provider();
     const requiresReferences = this.requiresReferences();
-    const catalog = [...this.state().models].filter(
-      (model) =>
-        (!names || names.includes(model.name)) &&
-        (!ratio || (model.defaults?.ratios ?? []).includes(ratio)) &&
-        (!provider || model.credential_provider === provider) &&
-        (!requiresReferences || (model.max_references ?? 0) > 0 || !!model.reference_endpoint),
-    );
+    const catalog = [...this.state().models]
+      .filter(
+        (model) =>
+          (!names || names.includes(model.name)) &&
+          (!ratio || (model.defaults?.ratios ?? []).includes(ratio)) &&
+          (!provider || model.credential_provider === provider) &&
+          (!requiresReferences || (model.max_references ?? 0) > 0 || !!model.reference_endpoint),
+      )
+      // Recomendación por hardware: los modelos que corren cómodos en la GPU
+      // del tenant primero y los que no entran al final. Sin VRAM conocida el
+      // orden queda intacto (todos con el mismo rank).
+      .sort((a, b) => this.fitRank(a) - this.fitRank(b));
     const autoLabel = this.autoLabel();
     const auto: AiModel[] = autoLabel !== null ? [this.autoOption(autoLabel)] : [];
     // Los extras son de la modalidad del selector: un LLM de la credencial

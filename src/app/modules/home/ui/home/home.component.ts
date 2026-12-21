@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, signal, viewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, computed, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { CONTACT_EMAIL } from '@constants/contact.constants';
@@ -11,21 +11,25 @@ interface HomeStep {
   readonly text: string;
 }
 
-/** Caso de uso mostrado como prueba. */
+/** Clip del hero: video de 6 s all-intra (scrub exacto por scroll) + su poster. */
+interface HeroClip {
+  readonly video: string;
+  readonly poster: string;
+}
+
+/** Se elige uno al azar por visita: cada quien recorre una pieza distinta. */
+const HERO_CLIPS: readonly HeroClip[] = Array.from({length: 10}, (_, i) => {
+  const n = String(i + 1).padStart(2, '0');
+  return {video: `/Media/hero/hero-${n}.mp4`, poster: `/Media/hero/hero-${n}.jpg`};
+});
+
+/** Pieza real publicada (caso de uso): video + ficha corta. */
 interface HomeCase {
   readonly vertical: string;
   readonly headline: string;
   readonly detail: string;
-}
-
-/** Plan de la tabla de precios. */
-interface HomePlan {
-  readonly name: string;
-  readonly price: string;
-  readonly period: string;
-  readonly note: string;
-  readonly features: readonly string[];
-  readonly featured: boolean;
+  readonly video: string;
+  readonly poster: string;
 }
 
 @Component({
@@ -36,7 +40,7 @@ interface HomePlan {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:scroll)': 'onScroll()', '(window:resize)': 'onScroll()' },
 })
-export class HomeComponent {
+export class HomeComponent implements AfterViewInit {
   /**
    * Entrada real de la app. NO existe ruta de registro: apunta al login.
    * PARA CAMBIARLA cuando se cree el registro, editar solo esta línea.
@@ -46,6 +50,12 @@ export class HomeComponent {
 
   private readonly hero = viewChild<ElementRef<HTMLElement>>('heroSection');
   private readonly video = viewChild<ElementRef<HTMLVideoElement>>('heroVideo');
+
+  /** Clip activo del hero (aleatorio por visita, ver ngAfterViewInit). */
+  protected readonly heroClip = signal<HeroClip>(HERO_CLIPS[0]);
+  /** Hasta que hidrata no se pinta el src: evita descargar el clip 1 en SSR y saltar a otro. */
+  private readonly mounted = signal(false);
+  protected readonly heroSrc = computed(() => (this.mounted() ? this.heroClip().video : null));
 
   /** Avance del tramo de scroll del hero: 0 (arriba) → 1 (final del tramo). */
   protected readonly progress = signal(0);
@@ -100,66 +110,95 @@ export class HomeComponent {
 
   protected readonly cases: readonly HomeCase[] = [
     {
-      vertical: 'Telco',
+      vertical: 'Telco · campaña de temporada',
       headline: 'Sálgase del trancón',
       detail: 'Cast, locación, storyboard y piezas para campaña de temporada.',
+      video: '/Media/piezas/salgase-del-trancon.mp4',
+      poster: '/Media/piezas/salgase-del-trancon.jpg',
     },
     {
-      vertical: 'Retail',
+      vertical: 'Telco · Mundial',
+      headline: 'Ya lo tienes',
+      detail: 'Segunda pieza del mismo universo: continúa el cast y el tono.',
+      video: '/Media/piezas/ya-lo-tienes.mp4',
+      poster: '/Media/piezas/ya-lo-tienes.jpg',
+    },
+    {
+      vertical: 'Telco · Navidad',
       headline: 'Temporada de deseos',
-      detail: '24 escenas dirigidas, del concepto a la pieza final de 20 segundos.',
+      detail: '24 escenas dirigidas, del concepto a la pieza final de 30 segundos.',
+      video: '/Media/piezas/temporada-de-deseos.mp4',
+      poster: '/Media/piezas/temporada-de-deseos.jpg',
     },
     {
-      vertical: 'Banca',
+      vertical: 'Banca · retail',
       headline: 'Black Friday',
       detail: 'Cápsulas de oferta, casting consistente y montaje en el editor de la plataforma.',
+      video: '/Media/piezas/black-friday.mp4',
+      poster: '/Media/piezas/black-friday.jpg',
+    },
+    {
+      vertical: 'Tecnología · producto',
+      headline: 'Epson · Full Club',
+      detail: 'Pieza de producto con beneficio claro y cierre de marca.',
+      video: '/Media/piezas/epson.mp4',
+      poster: '/Media/piezas/epson.jpg',
+    },
+    {
+      vertical: 'Construcción · testimonial',
+      headline: 'Argos · Luz verde',
+      detail: 'Testimonial con producto real y locación en obra.',
+      video: '/Media/piezas/argos.mp4',
+      poster: '/Media/piezas/argos.jpg',
+    },
+    {
+      vertical: 'Bebidas · producto',
+      headline: 'Smirnoff',
+      detail: 'Producto y momento de consumo en clave publicitaria.',
+      video: '/Media/piezas/smirnoff.mp4',
+      poster: '/Media/piezas/smirnoff.jpg',
     },
   ];
 
-  protected readonly plans: readonly HomePlan[] = [
-    {
-      name: 'Creador',
-      price: 'USD 29',
-      period: '/mes',
-      note: 'Para quien produce solo.',
-      features: [
-        '1 workspace',
-        'Biblioteca de recursos propia',
-        'Generación por créditos',
-        'Exportación sin marca',
-      ],
-      featured: false,
-    },
-    {
-      name: 'Agencia',
-      price: 'USD 149',
-      period: '/mes',
-      note: 'Para equipos con clientes.',
-      features: [
-        'Hasta 10 miembros',
-        'Proyectos y clientes ilimitados',
-        'Control de costos por pieza',
-        'Storyboard y preproducción',
-      ],
-      featured: true,
-    },
-    {
-      name: 'Empresa',
-      price: 'A medida',
-      period: '',
-      note: 'Instancia dedicada y white label.',
-      features: [
-        'Tenant propio',
-        'Modelos y proveedores a elección',
-        'Auditoría y trazabilidad total',
-        'Soporte de dirección',
-      ],
-      featured: false,
-    },
-  ];
+
+
+  /** Reproduce la pieza del caso (hover/focus) sin bloquear la UI si el navegador lo niega. */
+  protected playPiece(video: HTMLVideoElement): void {
+    void video.play().catch(() => undefined);
+  }
+
+  /** Pausa y devuelve el póster al salir. */
+  protected pausePiece(video: HTMLVideoElement): void {
+    video.pause();
+  }
+
+  /** Tap en móvil: alterna reproducción. */
+  protected togglePiece(video: HTMLVideoElement): void {
+    if (video.paused) {
+      this.playPiece(video);
+    } else {
+      this.pausePiece(video);
+    }
+  }
 
   private lastSync = 0;
   private duration = 0;
+
+  /**
+   * Con SSR + hidratación el `loadedmetadata` puede dispararse antes de que
+   * Angular escuche el evento: si el video ya tiene duración al montar la vista,
+   * se siembra aquí para que el scrub por scroll no se quede en el frame 0.
+   */
+  ngAfterViewInit(): void {
+    const pick = HERO_CLIPS[Math.floor(Math.random() * HERO_CLIPS.length)];
+    this.heroClip.set(pick);
+    this.mounted.set(true);
+    const video = this.video()?.nativeElement;
+    if (video && Number.isFinite(video.duration) && video.duration > 0) {
+      this.duration = video.duration;
+      this.syncFrame();
+    }
+  }
 
   protected onMetadata(event: Event): void {
     const video = event.target as HTMLVideoElement;
@@ -197,7 +236,13 @@ export class HomeComponent {
   /** El scroll manda: el video nunca avanza solo, se busca el frame exacto. */
   private seekVideo(value: number): void {
     const video = this.video()?.nativeElement;
-    if (!video || this.duration <= 0) {
+    if (!video) {
+      return;
+    }
+    if (this.duration <= 0 && Number.isFinite(video.duration) && video.duration > 0) {
+      this.duration = video.duration;
+    }
+    if (this.duration <= 0) {
       return;
     }
     const target = value * (this.duration - 0.08);

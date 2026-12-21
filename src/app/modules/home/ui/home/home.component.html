@@ -17,7 +17,6 @@
     >
       <a href="#producto" class="transition-colors hover:text-[#e7fe64]">Producto</a>
       <a href="#casos" class="transition-colors hover:text-[#e7fe64]">Casos</a>
-      <a href="#precios" class="transition-colors hover:text-[#e7fe64]">Precios</a>
     </nav>
 
     <div class="flex items-center gap-4">
@@ -46,20 +45,19 @@
   aria-labelledby="hero-title"
 >
   <div class="hero__stage">
+    <!-- Clip distinto por visita: el src se asigna al hidratar (heroSrc). -->
     <video
       #heroVideo
       class="hero__video"
-      poster="/Media/hero-scrub-poster.jpg"
+      [attr.src]="heroSrc()"
+      [attr.poster]="heroClip().poster"
       muted
       playsinline
       preload="auto"
       tabindex="-1"
       aria-hidden="true"
       (loadedmetadata)="onMetadata($event)"
-    >
-      <source src="/Media/hero-scrub.webm" type="video/webm" />
-      <source src="/Media/hero-scrub.mp4" type="video/mp4" />
-    </video>
+    ></video>
     <div class="hero__scrim" aria-hidden="true"></div>
 
     <div class="hero__inner">
@@ -151,9 +149,9 @@
         imagen, quién la pidió, cuánto costó y con qué prompt. Sirve para decidir y para facturar.
       </p>
       <a
-        href="#precios"
-        class="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[#e7fe64] hover:hover:text-[#e7fe64]"
-        >Ver planes
+        [routerLink]="registerUrl"
+        class="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[#e7fe64] hover:text-[#d4eb50]"
+        >Probar el estudio
         <i class="md md-chevron_right text-lg" aria-hidden="true"></i>
       </a>
     </div>
@@ -198,76 +196,39 @@
       >
     </div>
 
-    <ul class="mt-12 grid gap-6 md:grid-cols-3">
-      @for (item of cases; track item.headline) {
-        <li class="group rounded-2xl border border-white/12 bg-white/[0.02] p-6 transition-colors hover:border-[#e7fe64]/60">
-          <p class="text-[0.65rem] font-bold tracking-[0.18em] text-[#e7fe64] uppercase">{{ item.vertical }}</p>
-          <h3 class="mt-3 text-xl font-black tracking-tight text-white">{{ item.headline }}</h3>
-          <p class="mt-2 text-sm leading-relaxed text-white/60">{{ item.detail }}</p>
-        </li>
-      }
-    </ul>
-  </div>
-</section>
-
-<!-- Precios -->
-<section id="precios" class="scroll-mt-16 border-t border-white/10  py-20 text-white sm:py-24">
-  <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
-    <p class="text-[0.7rem] font-bold tracking-[0.22em] text-[#e7fe64] uppercase">Planes</p>
-    <h2
-      class="mt-4 font-black uppercase leading-[0.94] tracking-tight"
-      style="font-size: clamp(1.9rem, 3.6vw, 3.1rem)"
-    >
-      Empezá por una pieza
-    </h2>
-
-    <ul class="mt-12 grid gap-6 lg:grid-cols-3">
-      @for (plan of plans; track plan.name) {
+    <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      @for (item of cases; track item.video) {
         <li
-          class="plan flex flex-col rounded-2xl border border-white/12 p-6"
-          [class.plan--featured]="plan.featured"
+          class="group overflow-hidden rounded-2xl border border-white/12 bg-white/[0.02] transition-colors hover:border-[#e7fe64]/60"
         >
-          <div class="flex items-baseline justify-between gap-3">
-            <h3 class="text-lg font-bold tracking-tight text-white">{{ plan.name }}</h3>
-            @if (plan.featured) {
-              <span class="rounded-full bg-[#e7fe64] px-2.5 py-1 text-[0.6rem] font-bold text-[#0a0a0a] uppercase"
-                >Recomendado</span
-              >
-            }
+          <div class="relative aspect-video overflow-hidden bg-black">
+            <video
+              #piece
+              class="h-full w-full object-cover"
+              [src]="item.video"
+              [poster]="item.poster"
+              muted
+              playsinline
+              loop
+              preload="metadata"
+              aria-label="{{ item.headline }}"
+              (mouseenter)="playPiece(piece)"
+              (mouseleave)="pausePiece(piece)"
+              (focus)="playPiece(piece)"
+              (blur)="pausePiece(piece)"
+              (click)="togglePiece(piece)"
+            ></video>
           </div>
-          <p class="mt-4 flex items-baseline gap-1">
-            <span class="text-3xl font-black text-white">{{ plan.price }}</span>
-            <span class="text-sm text-white/60">{{ plan.period }}</span>
-          </p>
-          <p class="mt-2 text-sm text-white/60">{{ plan.note }}</p>
-          <ul class="mt-6 flex-1 space-y-2 text-sm text-white/60">
-            @for (feature of plan.features; track feature) {
-              <li class="flex gap-2">
-                <i class="md md-check mt-0.5 text-base text-[#e7fe64]" aria-hidden="true"></i>
-                <span>{{ feature }}</span>
-              </li>
-            }
-          </ul>
-          @if (plan.featured) {
-            <a
-              [href]="'mailto:' + contactEmail + '?subject=Plan%20' + plan.name"
-              class="mt-7 inline-flex items-center justify-center rounded-full bg-[#e7fe64] px-6 py-3 text-sm font-bold text-[#0a0a0a] transition-colors hover:bg-[#d4eb50]"
-              >Hablar con el equipo</a
-            >
-          } @else {
-            <a
-              [href]="'mailto:' + contactEmail + '?subject=Plan%20' + plan.name"
-              class="mt-7 inline-flex items-center justify-center rounded-full border border-white/25 px-6 py-3 text-sm font-bold text-white transition-colors hover:border-[#e7fe64] hover:text-[#e7fe64]"
-              >Hablar con el equipo</a
-            >
-          }
+          <div class="p-6">
+            <p class="text-[0.65rem] font-bold tracking-[0.18em] text-[#e7fe64] uppercase">
+              {{ item.vertical }}
+            </p>
+            <h3 class="mt-3 text-xl font-black tracking-tight text-white">{{ item.headline }}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-white/60">{{ item.detail }}</p>
+          </div>
         </li>
       }
     </ul>
-
-    <p class="mt-8 text-xs text-white/60">
-      Los modelos de imagen y video se cobran por generación al costo del proveedor. Sin mínimos anuales.
-    </p>
   </div>
 </section>
 
