@@ -200,9 +200,3 @@
     transition: none;
   }
 }
-
-/* Plan recomendado: borde y fondo en lima. */
-.plan.plan--featured {
-  border-color: var(--home-accent);
-  background: color-mix(in srgb, var(--home-accent) 10%, transparent);
-}

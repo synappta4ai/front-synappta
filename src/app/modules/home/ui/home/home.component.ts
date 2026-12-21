@@ -11,21 +11,13 @@ interface HomeStep {
   readonly text: string;
 }
 
-/** Caso de uso mostrado como prueba. */
+/** Pieza real publicada (caso de uso): video + ficha corta. */
 interface HomeCase {
   readonly vertical: string;
   readonly headline: string;
   readonly detail: string;
-}
-
-/** Plan de la tabla de precios. */
-interface HomePlan {
-  readonly name: string;
-  readonly price: string;
-  readonly period: string;
-  readonly note: string;
-  readonly features: readonly string[];
-  readonly featured: boolean;
+  readonly video: string;
+  readonly poster: string;
 }
 
 @Component({
@@ -100,63 +92,76 @@ export class HomeComponent {
 
   protected readonly cases: readonly HomeCase[] = [
     {
-      vertical: 'Telco',
+      vertical: 'Telco · campaña de temporada',
       headline: 'Sálgase del trancón',
       detail: 'Cast, locación, storyboard y piezas para campaña de temporada.',
+      video: '/Media/piezas/salgase-del-trancon.mp4',
+      poster: '/Media/piezas/salgase-del-trancon.jpg',
     },
     {
-      vertical: 'Retail',
+      vertical: 'Telco · Mundial',
+      headline: 'Ya lo tienes',
+      detail: 'Segunda pieza del mismo universo: continúa el cast y el tono.',
+      video: '/Media/piezas/ya-lo-tienes.mp4',
+      poster: '/Media/piezas/ya-lo-tienes.jpg',
+    },
+    {
+      vertical: 'Telco · Navidad',
       headline: 'Temporada de deseos',
-      detail: '24 escenas dirigidas, del concepto a la pieza final de 20 segundos.',
+      detail: '24 escenas dirigidas, del concepto a la pieza final de 30 segundos.',
+      video: '/Media/piezas/temporada-de-deseos.mp4',
+      poster: '/Media/piezas/temporada-de-deseos.jpg',
     },
     {
-      vertical: 'Banca',
+      vertical: 'Banca · retail',
       headline: 'Black Friday',
       detail: 'Cápsulas de oferta, casting consistente y montaje en el editor de la plataforma.',
+      video: '/Media/piezas/black-friday.mp4',
+      poster: '/Media/piezas/black-friday.jpg',
+    },
+    {
+      vertical: 'Tecnología · producto',
+      headline: 'Epson · Full Club',
+      detail: 'Pieza de producto con beneficio claro y cierre de marca.',
+      video: '/Media/piezas/epson.mp4',
+      poster: '/Media/piezas/epson.jpg',
+    },
+    {
+      vertical: 'Construcción · testimonial',
+      headline: 'Argos · Luz verde',
+      detail: 'Testimonial con producto real y locación en obra.',
+      video: '/Media/piezas/argos.mp4',
+      poster: '/Media/piezas/argos.jpg',
+    },
+    {
+      vertical: 'Bebidas · producto',
+      headline: 'Smirnoff',
+      detail: 'Producto y momento de consumo en clave publicitaria.',
+      video: '/Media/piezas/smirnoff.mp4',
+      poster: '/Media/piezas/smirnoff.jpg',
     },
   ];
 
-  protected readonly plans: readonly HomePlan[] = [
-    {
-      name: 'Creador',
-      price: 'USD 29',
-      period: '/mes',
-      note: 'Para quien produce solo.',
-      features: [
-        '1 workspace',
-        'Biblioteca de recursos propia',
-        'Generación por créditos',
-        'Exportación sin marca',
-      ],
-      featured: false,
-    },
-    {
-      name: 'Agencia',
-      price: 'USD 149',
-      period: '/mes',
-      note: 'Para equipos con clientes.',
-      features: [
-        'Hasta 10 miembros',
-        'Proyectos y clientes ilimitados',
-        'Control de costos por pieza',
-        'Storyboard y preproducción',
-      ],
-      featured: true,
-    },
-    {
-      name: 'Empresa',
-      price: 'A medida',
-      period: '',
-      note: 'Instancia dedicada y white label.',
-      features: [
-        'Tenant propio',
-        'Modelos y proveedores a elección',
-        'Auditoría y trazabilidad total',
-        'Soporte de dirección',
-      ],
-      featured: false,
-    },
-  ];
+
+
+  /** Reproduce la pieza del caso (hover/focus) sin bloquear la UI si el navegador lo niega. */
+  protected playPiece(video: HTMLVideoElement): void {
+    void video.play().catch(() => undefined);
+  }
+
+  /** Pausa y devuelve el póster al salir. */
+  protected pausePiece(video: HTMLVideoElement): void {
+    video.pause();
+  }
+
+  /** Tap en móvil: alterna reproducción. */
+  protected togglePiece(video: HTMLVideoElement): void {
+    if (video.paused) {
+      this.playPiece(video);
+    } else {
+      this.pausePiece(video);
+    }
+  }
 
   private lastSync = 0;
   private duration = 0;
