@@ -45,19 +45,19 @@
   aria-labelledby="hero-title"
 >
   <div class="hero__stage">
+    <!-- Clip distinto por visita: el src se asigna al hidratar (heroSrc). -->
     <video
       #heroVideo
       class="hero__video"
-      poster="/Media/hero-scrub-poster.jpg"
+      [attr.src]="heroSrc()"
+      [attr.poster]="heroClip().poster"
       muted
       playsinline
       preload="auto"
       tabindex="-1"
       aria-hidden="true"
       (loadedmetadata)="onMetadata($event)"
-    >
-      <source src="/Media/hero-scrub.mp4" type="video/mp4" />
-    </video>
+    ></video>
     <div class="hero__scrim" aria-hidden="true"></div>
 
     <div class="hero__inner">

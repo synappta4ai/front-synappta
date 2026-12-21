@@ -11,6 +11,18 @@ interface HomeStep {
   readonly text: string;
 }
 
+/** Clip del hero: video de 6 s all-intra (scrub exacto por scroll) + su poster. */
+interface HeroClip {
+  readonly video: string;
+  readonly poster: string;
+}
+
+/** Se elige uno al azar por visita: cada quien recorre una pieza distinta. */
+const HERO_CLIPS: readonly HeroClip[] = Array.from({length: 10}, (_, i) => {
+  const n = String(i + 1).padStart(2, '0');
+  return {video: `/Media/hero/hero-${n}.mp4`, poster: `/Media/hero/hero-${n}.jpg`};
+});
+
 /** Pieza real publicada (caso de uso): video + ficha corta. */
 interface HomeCase {
   readonly vertical: string;
@@ -38,6 +50,12 @@ export class HomeComponent implements AfterViewInit {
 
   private readonly hero = viewChild<ElementRef<HTMLElement>>('heroSection');
   private readonly video = viewChild<ElementRef<HTMLVideoElement>>('heroVideo');
+
+  /** Clip activo del hero (aleatorio por visita, ver ngAfterViewInit). */
+  protected readonly heroClip = signal<HeroClip>(HERO_CLIPS[0]);
+  /** Hasta que hidrata no se pinta el src: evita descargar el clip 1 en SSR y saltar a otro. */
+  private readonly mounted = signal(false);
+  protected readonly heroSrc = computed(() => (this.mounted() ? this.heroClip().video : null));
 
   /** Avance del tramo de scroll del hero: 0 (arriba) → 1 (final del tramo). */
   protected readonly progress = signal(0);
@@ -172,6 +190,9 @@ export class HomeComponent implements AfterViewInit {
    * se siembra aquí para que el scrub por scroll no se quede en el frame 0.
    */
   ngAfterViewInit(): void {
+    const pick = HERO_CLIPS[Math.floor(Math.random() * HERO_CLIPS.length)];
+    this.heroClip.set(pick);
+    this.mounted.set(true);
     const video = this.video()?.nativeElement;
     if (video && Number.isFinite(video.duration) && video.duration > 0) {
       this.duration = video.duration;
