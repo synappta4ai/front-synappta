@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, signal, viewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, computed, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { CONTACT_EMAIL } from '@constants/contact.constants';
@@ -28,7 +28,7 @@ interface HomeCase {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:scroll)': 'onScroll()', '(window:resize)': 'onScroll()' },
 })
-export class HomeComponent {
+export class HomeComponent implements AfterViewInit {
   /**
    * Entrada real de la app. NO existe ruta de registro: apunta al login.
    * PARA CAMBIARLA cuando se cree el registro, editar solo esta línea.
@@ -166,6 +166,19 @@ export class HomeComponent {
   private lastSync = 0;
   private duration = 0;
 
+  /**
+   * Con SSR + hidratación el `loadedmetadata` puede dispararse antes de que
+   * Angular escuche el evento: si el video ya tiene duración al montar la vista,
+   * se siembra aquí para que el scrub por scroll no se quede en el frame 0.
+   */
+  ngAfterViewInit(): void {
+    const video = this.video()?.nativeElement;
+    if (video && Number.isFinite(video.duration) && video.duration > 0) {
+      this.duration = video.duration;
+      this.syncFrame();
+    }
+  }
+
   protected onMetadata(event: Event): void {
     const video = event.target as HTMLVideoElement;
     this.duration = Number.isFinite(video.duration) ? video.duration : 0;
@@ -202,7 +215,13 @@ export class HomeComponent {
   /** El scroll manda: el video nunca avanza solo, se busca el frame exacto. */
   private seekVideo(value: number): void {
     const video = this.video()?.nativeElement;
-    if (!video || this.duration <= 0) {
+    if (!video) {
+      return;
+    }
+    if (this.duration <= 0 && Number.isFinite(video.duration) && video.duration > 0) {
+      this.duration = video.duration;
+    }
+    if (this.duration <= 0) {
       return;
     }
     const target = value * (this.duration - 0.08);
