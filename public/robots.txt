@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /auth/
+Disallow: /agency/
+Disallow: /agentes/
+Disallow: /recursos/
+Disallow: /studio/
+Disallow: /admin/
+
+Sitemap: https://ledzer.synappta.cloud/sitemap.xml
