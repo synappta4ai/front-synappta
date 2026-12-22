@@ -62,14 +62,14 @@
 
     <div class="hero__inner">
       <div class="hero__intro" [style.opacity]="introOpacity()">
-        <p class="hero__eyebrow">Estudio de producción con IA</p>
         <h1 id="hero-title" class="hero__title">
           <span class="block">De la idea</span>
           <span class="block">al video</span>
           <span class="block text-[#e7fe64]">terminado.</span>
         </h1>
         <p class="hero__lede">
-          Synappta dirige la pieza por vos: escribe el guion y las tomas, define look, luz y cámara, y
+          <span class="hero__kicker">Estudio de producción con IA.</span>
+          Synappta dirige la pieza por ti: escribe el guion y las tomas, define look, luz y cámara, y
           la genera con los modelos más potentes de imagen y video — con tus personajes consistentes y
           cada costo a la vista.
         </p>
@@ -100,7 +100,7 @@
     </div>
     <p class="hero__hint" [style.opacity]="1 - progress() * 2.5">
       <i class="md md-expand_more" aria-hidden="true"></i>
-      Deslizá para recorrer la pieza
+      Desliza para recorrer la pieza
     </p>
   </div>
 </section>
@@ -108,7 +108,6 @@
 <!-- Mecanismo -->
 <section id="producto" class="scroll-mt-16 border-t border-white/10  py-20 text-white sm:py-24">
   <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
-    <p class="text-[0.7rem] font-bold tracking-[0.22em] text-[#e7fe64] uppercase">El mecanismo</p>
     <h2
       class="mt-4 max-w-3xl font-black uppercase leading-[0.92] tracking-tight"
       style="font-size: clamp(2rem, 4.4vw, 3.75rem)"
@@ -137,8 +136,7 @@
 <section class="border-t border-white/10  py-20 text-white sm:py-24">
   <div class="mx-auto grid max-w-[1400px] items-start gap-12 px-5 sm:px-8 lg:grid-cols-[1fr_1fr]">
     <div>
-      <p class="text-[0.7rem] font-bold tracking-[0.22em] text-[#e7fe64] uppercase">Control</p>
-      <h2
+        <h2
         class="mt-4 font-black uppercase leading-[0.94] tracking-tight"
         style="font-size: clamp(1.9rem, 3.6vw, 3.1rem)"
       >
@@ -158,17 +156,17 @@
 
     <dl class="grid gap-6 sm:grid-cols-3">
       <div class="rounded-2xl border border-white/12 p-5">
-        <dt class="text-[0.65rem] font-bold tracking-[0.18em] text-white/60 uppercase">Imagen</dt>
+        <dt class="text-[0.7rem] font-bold tracking-[0.18em] text-white/60 uppercase">Imagen</dt>
         <dd class="mt-2 text-2xl font-black text-white">USD 0.0179</dd>
         <p class="mt-1 text-xs text-white/60">costo real por pieza</p>
       </div>
       <div class="rounded-2xl border border-white/12 p-5">
-        <dt class="text-[0.65rem] font-bold tracking-[0.18em] text-white/60 uppercase">Escenas</dt>
+        <dt class="text-[0.7rem] font-bold tracking-[0.18em] text-white/60 uppercase">Escenas</dt>
         <dd class="mt-2 text-2xl font-black text-white">24</dd>
         <p class="mt-1 text-xs text-white/60">storyboard completo</p>
       </div>
       <div class="rounded-2xl border border-white/12 p-5">
-        <dt class="text-[0.65rem] font-bold tracking-[0.18em] text-white/60 uppercase">Trazabilidad</dt>
+        <dt class="text-[0.7rem] font-bold tracking-[0.18em] text-white/60 uppercase">Trazabilidad</dt>
         <dd class="mt-2 text-2xl font-black text-white">100%</dd>
         <p class="mt-1 text-xs text-white/60">modelo, autor y costo</p>
       </div>
@@ -181,8 +179,7 @@
   <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
     <div class="flex flex-wrap items-end justify-between gap-6">
       <div>
-        <p class="text-[0.7rem] font-bold tracking-[0.22em] text-[#e7fe64] uppercase">Hecho en Synappta</p>
-        <h2
+            <h2
           class="mt-4 font-black uppercase leading-[0.94] tracking-tight"
           style="font-size: clamp(1.9rem, 3.6vw, 3.1rem)"
         >
@@ -220,7 +217,7 @@
             ></video>
           </div>
           <div class="p-6">
-            <p class="text-[0.65rem] font-bold tracking-[0.18em] text-[#e7fe64] uppercase">
+            <p class="text-[0.7rem] font-bold tracking-[0.18em] text-[#e7fe64] uppercase">
               {{ item.vertical }}
             </p>
             <h3 class="mt-3 text-xl font-black tracking-tight text-white">{{ item.headline }}</h3>

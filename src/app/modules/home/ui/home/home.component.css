@@ -46,15 +46,15 @@
   background:
     linear-gradient(
       94deg,
-      rgb(5 5 5 / 97%) 0%,
-      rgb(5 5 5 / 94%) 34%,
-      rgb(5 5 5 / 82%) 52%,
-      rgb(5 5 5 / 44%) 68%,
-      rgb(5 5 5 / 14%) 86%,
-      rgb(5 5 5 / 3%) 100%
+      rgb(5 5 5 / 90%) 0%,
+      rgb(5 5 5 / 82%) 30%,
+      rgb(5 5 5 / 60%) 46%,
+      rgb(5 5 5 / 28%) 62%,
+      rgb(5 5 5 / 8%) 80%,
+      rgb(5 5 5 / 0%) 100%
     ),
-    linear-gradient(0deg, rgb(5 5 5 / 92%) 0%, rgb(5 5 5 / 0%) 56%),
-    linear-gradient(180deg, rgb(5 5 5 / 55%) 0%, rgb(5 5 5 / 0%) 24%);
+    linear-gradient(0deg, rgb(5 5 5 / 74%) 0%, rgb(5 5 5 / 0%) 44%),
+    linear-gradient(180deg, rgb(5 5 5 / 38%) 0%, rgb(5 5 5 / 0%) 20%);
 }
 
 .hero__inner {
@@ -73,11 +73,9 @@
   will-change: opacity;
 }
 
-.hero__eyebrow {
-  font-size: 0.7rem;
+.hero__kicker {
+  margin-right: 0.45rem;
   font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
   color: var(--home-accent);
 }
 
@@ -94,7 +92,7 @@
 
 .hero__lede {
   margin-top: 1.6rem;
-  max-width: 40rem;
+  max-width: 62ch;
   font-size: clamp(0.95rem, 0.45vw + 0.62rem, 1.15rem);
   line-height: 1.6;
   color: rgb(255 255 255 / 76%);
@@ -154,11 +152,11 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.68rem;
+  font-size: max(0.7rem, 11.5px);
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 55%);
+  color: rgb(255 255 255 / 62%);
   transition: opacity 180ms linear;
 }
 
