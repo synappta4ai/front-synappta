@@ -305,25 +305,29 @@ import { GuideRect, GuideStep } from './guide.types';
         pointer-events: none;
       }
 
+      :host {
+        --guide-warm: #ffb100;
+      }
+
       .guide-fab {
         pointer-events: auto;
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        height: 44px;
-        padding: 0 22px 0 18px;
+        height: 52px;
+        padding: 0 30px 0 24px;
         border: none;
         border-radius: var(--radius-full);
-        background: var(--color-accent);
+        background: var(--guide-warm, #ffb100);
         color: #14161a;
-        font: inherit;
-        font-size: 12.5px;
-        font-weight: 700;
+        font-family: inherit;
+        font-size: 16.5px;
+        font-weight: 800;
         letter-spacing: 0.01em;
         cursor: pointer;
         box-shadow:
-          0 0 0 1px rgb(231 254 100 / 45%),
-          0 10px 26px -8px rgb(231 254 100 / 65%);
+          0 0 0 1px rgb(255 177 0 / 55%),
+          0 14px 34px -10px rgb(255 177 0 / 85%);
         transition:
           transform 0.15s ease,
           background 0.15s ease,
@@ -337,7 +341,7 @@ import { GuideRect, GuideStep } from './guide.types';
         height: 18px;
         border: 1.5px solid currentColor;
         border-radius: var(--radius-full);
-        font-size: 11px;
+        font-size: 13px;
         font-weight: 800;
         line-height: 1;
       }
@@ -346,8 +350,8 @@ import { GuideRect, GuideStep } from './guide.types';
         transform: translateY(-1px);
         filter: brightness(1.06);
         box-shadow:
-          0 0 0 1px rgb(231 254 100 / 60%),
-          0 14px 32px -8px rgb(231 254 100 / 75%);
+          0 0 0 1px rgb(255 177 0 / 70%),
+          0 18px 40px -10px rgb(255 177 0 / 95%);
       }
 
       /* El botón se puede mover: queda donde el usuario lo deje. */

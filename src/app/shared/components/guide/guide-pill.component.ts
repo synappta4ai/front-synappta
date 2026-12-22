@@ -60,23 +60,23 @@ interface PillPos {
         display: inline-flex;
         align-items: center;
         gap: 11px;
-        height: 44px;
-        margin-top: 6px;
-        padding: 0 22px;
+        height: 52px;
+        margin-top: 10px;
+        padding: 0 30px;
         border: none;
         border-radius: var(--radius-full, 999px);
-        background: var(--color-accent, #e7fe64);
+        background: var(--guide-warm, #ffb100);
         color: #14161a;
         font: inherit;
-        font-size: 15px;
-        font-weight: 700;
+        font-size: 16.5px;
+        font-weight: 800;
         letter-spacing: 0.01em;
         cursor: pointer;
         touch-action: none;
         user-select: none;
         box-shadow:
-          0 0 0 1px rgb(231 254 100 / 45%),
-          0 10px 26px -8px rgb(231 254 100 / 65%);
+          0 0 0 1px rgb(255 177 0 / 55%),
+          0 14px 34px -10px rgb(255 177 0 / 85%);
         transition:
           filter 0.15s ease,
           transform 0.15s ease,
@@ -86,11 +86,11 @@ interface PillPos {
       .guide-pill__q {
         display: grid;
         place-items: center;
-        width: 20px;
-        height: 20px;
-        border: 1.6px solid currentColor;
+        width: 23px;
+        height: 23px;
+        border: 1.8px solid currentColor;
         border-radius: 999px;
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 800;
         line-height: 1;
       }
@@ -99,8 +99,8 @@ interface PillPos {
         filter: brightness(1.06);
         transform: translateY(-1px);
         box-shadow:
-          0 0 0 1px rgb(231 254 100 / 60%),
-          0 14px 32px -8px rgb(231 254 100 / 75%);
+          0 0 0 1px rgb(255 177 0 / 70%),
+          0 18px 40px -10px rgb(255 177 0 / 95%);
       }
 
       .guide-pill:active {
