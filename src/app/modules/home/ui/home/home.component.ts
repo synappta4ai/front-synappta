@@ -18,7 +18,7 @@ interface HeroClip {
 }
 
 /** Se elige uno al azar por visita: cada quien recorre una pieza distinta. */
-const HERO_CLIPS: readonly HeroClip[] = Array.from({length: 10}, (_, i) => {
+const HERO_CLIPS: readonly HeroClip[] = Array.from({length: 8}, (_, i) => {
   const n = String(i + 1).padStart(2, '0');
   return {video: `/Media/hero/hero-${n}.mp4`, poster: `/Media/hero/hero-${n}.webp`};
 });

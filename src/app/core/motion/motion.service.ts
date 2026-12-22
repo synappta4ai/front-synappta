@@ -99,17 +99,23 @@ export class MotionService {
 
       if (isHero && lines.length) {
         // El hero arranca al entrar: el scroll todavía no se ha movido.
-        // Con "reducir movimiento" no se anula la entrada: se acorta el recorrido
-        // a 40% y la duración. Suprimirlas del todo deja la portada sin vida y
-        // además es invisible para quien tiene la preferencia activa en Windows.
-        gsap.set(lines, { yPercent: this.reduceMotion ? 22 : 105 });
+        // Cada línea entra desde fuera del viewport por la izquierda, recortada
+        // por el `overflow: hidden` del titular: el efecto es que la tipografía
+        // aparece barrida desde el borde, no un simple fundido.
+        // Con "reducir movimiento" se acorta el recorrido en lugar de anularlo:
+        // suprimido del todo es invisible para quien tiene la preferencia activa.
+        gsap.set(lines, {
+          xPercent: this.reduceMotion ? -18 : -118,
+          skewX: this.reduceMotion ? 0 : 7,
+        });
         gsap.to(lines, {
-          yPercent: 0,
+          xPercent: 0,
+          skewX: 0,
           opacity: 1,
-          duration: this.reduceMotion ? 0.55 : 1.05,
+          duration: this.reduceMotion ? 0.6 : 1.25,
           ease: 'expo.out',
-          stagger: this.reduceMotion ? 0.05 : 0.09,
-          delay: 0.12,
+          stagger: this.reduceMotion ? 0.06 : 0.17,
+          delay: this.reduceMotion ? 0.3 : 0.55,
           clearProps: 'transform,opacity',
         });
         this.animateHeroSupport();
