@@ -1,8 +1,8 @@
 export const environment = {
   PRODUCTION: false,
-  APP_VERSION: '1.30.0',
+  APP_VERSION: '1.1.1',
   API_URL: 'http://localhost:8099/api/v1',
-  SOCKET_URL: 'ws://localhost:3000',
+  SOCKET_URL: 'wss://socket-dev.synappta.cloud',
   ATMOSPHERE: 'development',
   DEFAULT_LANGUAGE: 'es',
   DEFAULT_THEME: 'dark',
