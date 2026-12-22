@@ -1,4 +1,4 @@
-<div class="studio-shell h-full" appSplitResizable animate.enter="anim-page">
+<div class="studio-shell h-full" appSplitResizable animate.enter="anim-page" data-guide="pose-root">
   <!-- ══════════ Columna: parámetros ══════════ -->
   <aside class="studio-left">
     <p class="project-caption" [title]="'TOOLS.POSE_SHEET_DESC' | translate">
@@ -45,7 +45,7 @@
         (intensityChange)="lookIntensity.set($event)"
       />
     </div>
-    <div class="panel">
+    <div class="panel" data-guide="pose-variant">
       <div class="panel-head">
         <span><i class="md md-grid_view"></i> {{ 'TOOLS.VARIANT_LABEL' | translate }}</span>
       </div>
@@ -67,7 +67,7 @@
         }
       </div>
     </div>
-    <div class="panel">
+    <div class="panel" data-guide="pose-prompt">
       <div class="panel-head">
         <label for="pose-prompt">{{ 'TOOLS.PROMPT_LABEL' | translate }}</label>
         <p-button
@@ -120,7 +120,7 @@
         class="pose-textarea"
       ></textarea>
     </div>
-    <div class="panel">
+    <div class="panel" data-guide="pose-refs">
       <div class="panel-head">
         <span><i class="md md-photo_library"></i> {{ 'TOOLS.REFS_LABEL' | translate }}</span>
       </div>
@@ -172,7 +172,7 @@
       }
     </div>
 
-    <div class="pose-generate-bar">
+    <div data-guide="pose-generate" class="pose-generate-bar">
       <p-button
         [label]="generating() ? ('TOOLS.GENERATING' | translate) : ('TOOLS.GENERATE' | translate)"
         icon="md md-auto_fix_high"
@@ -252,3 +252,5 @@
     </div>
   </div>
 </div>
+
+<app-guide-overlay [scope]="guideScope" [steps]="guideSteps" />

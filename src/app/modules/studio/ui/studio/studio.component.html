@@ -15,7 +15,7 @@
         <i class="md md-work"></i> {{ project.name }}
       </p>
     }
-    <div class="studio-mode seg-slide" appSlidePill=".mode-btn">
+    <div class="studio-mode seg-slide" appSlidePill=".mode-btn" data-guide="mode">
       <button
         type="button"
         class="mode-btn seg-btn"
@@ -59,7 +59,7 @@
     </div>
 
     <!-- References (collapsible, typed slots) -->
-    <div class="panel refs-panel">
+    <div class="panel refs-panel" data-guide="refs">
       <button
         type="button"
         class="panel-head as-btn"
@@ -251,6 +251,7 @@
           wrap="soft"
           [placeholder]="'STUDIO.PROMPT_PLACEHOLDER' | translate"
           class="prompt-input big"
+          data-guide="prompt"
         ></textarea>
 
         <!-- Menú de candidatos @: recursos + ingredientes de la biblioteca -->
@@ -392,7 +393,7 @@
           (ngModelChange)="negativePrompt.set($event)"
         />
       }
-      <div class="prompt-foot">
+      <div class="prompt-foot" data-guide="format">
         <span
           class="foot-chip static"
           [title]="'STUDIO.REFS_SELECTED_TOOLTIP' | translate: { count: selectedAssetIds().size }"
@@ -575,6 +576,7 @@
         <p class="muted small">{{ 'STUDIO.LOADING_CATALOG' | translate }}</p>
       } @else {
         <app-model-select
+          data-guide="model"
           inputId="studio-model"
           [modality]="mode() === 'video' ? 'video' : 'image'"
           [autoSelect]="false"
@@ -634,7 +636,7 @@
     <span
       [pTooltip]="'STUDIO.GENERATE_HINT' | translate"
       showDelay="400"
-      class="grid generate-wrap"
+      class="grid generate-wrap" data-guide="generate"
     >
       <button
         type="button"
@@ -868,13 +870,12 @@
           <div class="viewer-placeholder">
             <i class="md md-videocam text-4xl" aria-hidden="true"></i>
             <p class="viewer-placeholder__title">{{ 'STUDIO.EMPTY_VIEWER_TITLE' | translate }}</p>
-            <p class="muted small">{{ 'STUDIO.EMPTY_VIEWER_HINT' | translate }}</p>
-            <p-button
-              [label]="'STUDIO.EMPTY_VIEWER_CTA' | translate"
-              [rounded]="true"
-              size="small"
-              (onClick)="focusPrompt()"
-            />
+            @if (!guideActive()) {
+              <button class="guide-inline" type="button" (click)="openGuide()">
+                <span class="guide-inline__q">?</span>
+                <span>{{ 'GUIDE.LABEL' | translate }}</span>
+              </button>
+            }
           </div>
         </div>
       </div>
@@ -883,7 +884,9 @@
         <li><span class="first-steps__n" aria-hidden="true">2</span>{{ 'STUDIO.FIRST_STEP_2' | translate }}</li>
         <li><span class="first-steps__n" aria-hidden="true">3</span>{{ 'STUDIO.FIRST_STEP_3' | translate }}</li>
       </ol>
-      <div class="viewer-meta muted">{{ 'STUDIO.NO_TAKE_SELECTED' | translate }}</div>
+      <div class="viewer-meta viewer-meta--center muted">
+        {{ 'STUDIO.NO_TAKE_SELECTED' | translate }}
+      </div>
     }
   </section>
 
@@ -1619,4 +1622,9 @@
     (changed)="onEditorChanged()"
     (assetSaved)="onEditorSaved($event)"
   />
+
+  <!-- Guía contextual: coach marks anclados (capa 2). No bloquea la UI. -->
+  <app-guide-overlay
+  [welcomeTitle]="'STUDIO.GUIDE.WELCOME_TITLE' | translate"
+  [welcomeBody]="'STUDIO.GUIDE.WELCOME_BODY' | translate" [scope]="guideScope" [steps]="guideSteps" [showFab]="false" />
 </div>

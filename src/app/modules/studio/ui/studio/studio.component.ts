@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -57,6 +58,9 @@ import { TiltDirective } from '@shared/components/tilt/tilt.directive';
 import { ImgFadeDirective } from '@shared/components/img-fade/img-fade.directive';
 import { ScrollMirrorDirective } from '@shared/components/scroll-mirror/scroll-mirror.directive';
 import { UiIcon } from '@shared/components/ui-icon/ui-icon.component';
+import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
+import { GuideService } from '@shared/components/guide/guide.service';
+import { GuideStep } from '@shared/components/guide/guide.types';
 import { CameraMovementSelectComponent } from '@shared/components/camera/camera-movement-select.component';
 import { cameraMovementPrompt } from '@shared/components/camera/camera-movements';
 import { LightingSelectComponent } from '@shared/components/lighting/lighting-select.component';
@@ -118,6 +122,7 @@ interface MentionRow {
     UiIcon,
     LightingSelectComponent,
     CameraMovementSelectComponent,
+    GuideOverlay,
   ],
   templateUrl: './studio.component.html',
   styleUrl: './studio.component.css',
@@ -137,6 +142,7 @@ export class StudioComponent {
   private readonly sessionStore = inject(UserSessionStore);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly translate = inject(TranslateService);
+  private readonly guide = inject(GuideService);
 
   // ─── Workspace layout (solo UI): anchos de columnas redimensionables ──
   private static readonly COLS_KEY = 'studio:colW';
@@ -1086,7 +1092,78 @@ export class StudioComponent {
     this.durationPopover()?.toggle(event);
   }
 
+  // ─── Guía contextual (onboarding) ──────────────────────────────
+  /** El scope incluye la versión: si cambia el flujo, subir a studio.v2
+      para que la guía se vuelva a mostrar a todos. */
+  protected readonly guideScope = 'studio.v1';
+  /** Para mostrar/ocultar la entrada a la guía dentro del estado vacío. */
+  protected readonly guideActive = this.guide.active;
+
+  /**
+   * Los seis pasos del camino real: elegir modo → referencias → modelo →
+   * prompt → formato → generar. Cada `done()` lee una señal del componente,
+   * así la guía avanza cuando el usuario hace la acción, no cuando hace clic
+   * en "Siguiente". Los pasos sin `done()` (modo, formato, generar) se dan por
+   * vistos al mostrarse.
+   */
+  protected readonly guideSteps: GuideStep[] = [
+    {
+      id: 'mode',
+      target: '[data-guide="mode"]',
+      titleKey: 'STUDIO.GUIDE.MODE_TITLE',
+      bodyKey: 'STUDIO.GUIDE.MODE_BODY',
+      placement: 'right',
+    },
+    {
+      id: 'refs',
+      target: '[data-guide="refs"]',
+      titleKey: 'STUDIO.GUIDE.REFS_TITLE',
+      bodyKey: 'STUDIO.GUIDE.REFS_BODY',
+      placement: 'right',
+      onEnter: () => this.showAssetGallery.set(true),
+      done: () =>
+        Object.values(this.refSlots()).some(Boolean) || this.selectedAssetIds().size > 0,
+    },
+    {
+      id: 'model',
+      target: '[data-guide="model"]',
+      titleKey: 'STUDIO.GUIDE.MODEL_TITLE',
+      bodyKey: 'STUDIO.GUIDE.MODEL_BODY',
+      placement: 'right',
+      done: () => !!this.selectedModel(),
+    },
+    {
+      id: 'prompt',
+      target: '[data-guide="prompt"]',
+      titleKey: 'STUDIO.GUIDE.PROMPT_TITLE',
+      bodyKey: 'STUDIO.GUIDE.PROMPT_BODY',
+      placement: 'bottom',
+      done: () => this.prompt().trim().length >= 12,
+    },
+    {
+      id: 'format',
+      target: '[data-guide="format"]',
+      titleKey: 'STUDIO.GUIDE.FORMAT_TITLE',
+      bodyKey: 'STUDIO.GUIDE.FORMAT_BODY',
+      placement: 'top',
+    },
+    {
+      id: 'generate',
+      target: '[data-guide="generate"]',
+      titleKey: 'STUDIO.GUIDE.GENERATE_TITLE',
+      bodyKey: 'STUDIO.GUIDE.GENERATE_BODY',
+      placement: 'right',
+    },
+  ];
+
+  /** Reabre la guía desde el principio (botón del checklist). */
+  protected openGuide(): void {
+    this.guide.start(this.guideScope, this.guideSteps);
+  }
+
   constructor() {
+    // La entrada a la guía es el cartel de bienvenida del overlay (capa flotante):
+    // acá no se auto-abre, para no tapar el módulo apenas entra.
     // Proyecto activo global: el Studio arranca en el proyecto elegido en
     // Proyectos/Herramientas y todo lo que se genere queda asignado ahí.
     const activeProject = this.activeProject.project();

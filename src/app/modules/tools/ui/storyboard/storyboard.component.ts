@@ -30,6 +30,8 @@ import { FileAsset } from '@modules/library/interfaces';
 import { LibraryService } from '@modules/library/services';
 import { ServerUrlPipe } from '@pipes/server-url.pipe';
 import { UiIcon } from '@shared/components/ui-icon/ui-icon.component';
+import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
+import { tourSteps } from '@shared/components/guide/guide-tours';
 import { LightingSelectComponent } from '@shared/components/lighting/lighting-select.component';
 import { LookIntensity } from '@shared/components/lighting/lighting-templates';
 import { SplitResizableDirective } from '@shared/components/split-resizable/split-resizable.directive';
@@ -69,6 +71,7 @@ type RefPreviewStage = 'original' | 'failed';
 @Component({
   selector: 'app-storyboard',
   imports: [
+    GuideOverlay,
     FormsModule,
     TranslatePipe,
     Button,
@@ -87,6 +90,31 @@ type RefPreviewStage = 'original' | 'failed';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StoryboardComponent implements OnInit {
+  // ─── Guía contextual ──────────────────────────────────────────
+  protected readonly guideScope = 'storyboard.v1';
+  protected readonly guideSteps = tourSteps(this.guideScope, [
+    {
+      id: 'panels',
+      target: '[data-guide="sb-panels"]',
+      placement: 'right' as const,
+    },
+    {
+      id: 'prompt',
+      target: '[data-guide="sb-prompt"]',
+      placement: 'right' as const,
+    },
+    {
+      id: 'refs',
+      target: '[data-guide="sb-refs"]',
+      placement: 'right' as const,
+    },
+    {
+      id: 'generate',
+      target: '[data-guide="sb-generate"]',
+      placement: 'right' as const,
+    },
+  ]);
+
   private readonly toolsService = inject(ToolsService);
   private readonly libraryService = inject(LibraryService);
   private readonly translate = inject(TranslateService);

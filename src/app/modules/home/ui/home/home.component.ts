@@ -20,7 +20,7 @@ interface HeroClip {
 /** Se elige uno al azar por visita: cada quien recorre una pieza distinta. */
 const HERO_CLIPS: readonly HeroClip[] = Array.from({length: 10}, (_, i) => {
   const n = String(i + 1).padStart(2, '0');
-  return {video: `/Media/hero/hero-${n}.mp4`, poster: `/Media/hero/hero-${n}.jpg`};
+  return {video: `/Media/hero/hero-${n}.mp4`, poster: `/Media/hero/hero-${n}.webp`};
 });
 
 /** Pieza real publicada (caso de uso): video + ficha corta. */
@@ -114,49 +114,49 @@ export class HomeComponent implements AfterViewInit {
       headline: 'Sálgase del trancón',
       detail: 'Cast, locación, storyboard y piezas para campaña de temporada.',
       video: '/Media/piezas/salgase-del-trancon.mp4',
-      poster: '/Media/piezas/salgase-del-trancon.jpg',
+      poster: '/Media/piezas/salgase-del-trancon.webp',
     },
     {
       vertical: 'Telco · Mundial',
       headline: 'Ya lo tienes',
       detail: 'Segunda pieza del mismo universo: continúa el cast y el tono.',
       video: '/Media/piezas/ya-lo-tienes.mp4',
-      poster: '/Media/piezas/ya-lo-tienes.jpg',
+      poster: '/Media/piezas/ya-lo-tienes.webp',
     },
     {
       vertical: 'Telco · Navidad',
       headline: 'Temporada de deseos',
       detail: '24 escenas dirigidas, del concepto a la pieza final de 30 segundos.',
       video: '/Media/piezas/temporada-de-deseos.mp4',
-      poster: '/Media/piezas/temporada-de-deseos.jpg',
+      poster: '/Media/piezas/temporada-de-deseos.webp',
     },
     {
       vertical: 'Banca · retail',
       headline: 'Black Friday',
       detail: 'Cápsulas de oferta, casting consistente y montaje en el editor de la plataforma.',
       video: '/Media/piezas/black-friday.mp4',
-      poster: '/Media/piezas/black-friday.jpg',
+      poster: '/Media/piezas/black-friday.webp',
     },
     {
       vertical: 'Tecnología · producto',
       headline: 'Epson · Full Club',
       detail: 'Pieza de producto con beneficio claro y cierre de marca.',
       video: '/Media/piezas/epson.mp4',
-      poster: '/Media/piezas/epson.jpg',
+      poster: '/Media/piezas/epson.webp',
     },
     {
       vertical: 'Construcción · testimonial',
       headline: 'Argos · Luz verde',
       detail: 'Testimonial con producto real y locación en obra.',
       video: '/Media/piezas/argos.mp4',
-      poster: '/Media/piezas/argos.jpg',
+      poster: '/Media/piezas/argos.webp',
     },
     {
       vertical: 'Bebidas · producto',
       headline: 'Smirnoff',
       detail: 'Producto y momento de consumo en clave publicitaria.',
       video: '/Media/piezas/smirnoff.mp4',
-      poster: '/Media/piezas/smirnoff.jpg',
+      poster: '/Media/piezas/smirnoff.webp',
     },
   ];
 

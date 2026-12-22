@@ -26,6 +26,7 @@
   </app-page-container>
 } @else {
 <app-page-container
+  data-guide="ag-root"
   [title]="'AGENCY.STUDIO.TITLE' | translate: { agent: agentLabel() }"
   animate.enter="anim-page"
 >
@@ -36,7 +37,7 @@
   }
 
   <!-- Phase Indicator -->
-  <div class="mb-8">
+  <div class="mb-8" data-guide="ag-steps">
     <p-steps
       [model]="stepItems()"
       [activeIndex]="phaseIndex()"
@@ -47,7 +48,7 @@
 
   <!-- Phase 1: Input / Documentation -->
   @if (currentPhase() === 'input') {
-    <p-card styleClass="phase-card">
+    <p-card styleClass="phase-card" data-guide="ag-phase">
       <ng-template #header>
         <div class="flex flex-wrap items-center gap-3 border-b border-surface-border px-6 py-4">
           <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-2">
@@ -140,7 +141,7 @@
               [submitTick]="submitted()"
             />
           </div>
-          <div class="flex min-w-0 flex-col gap-2 lg:col-start-1 lg:row-start-2">
+          <div class="flex min-w-0 flex-col gap-2 lg:col-start-1 lg:row-start-2" data-guide="ag-expert">
             <label for="agencyAgent" class="text-xs font-bold text-ink-on-dark">
               {{ 'AGENCY.STUDIO.P1_AGENT_LABEL' | translate }}
             </label>
@@ -626,7 +627,7 @@
 
   <!-- Phase 2: Angles -->
   @if (currentPhase() === 'angles') {
-    <p-card styleClass="phase-card">
+    <p-card styleClass="phase-card" data-guide="ag-phase">
       <ng-template #header>
         <div class="flex flex-wrap items-center gap-3 border-b border-surface-border px-6 py-4">
           <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-2">
@@ -850,7 +851,7 @@
 
   <!-- Phase 3: Storyboard -->
   @if (currentPhase() === 'storyboard') {
-    <p-card styleClass="phase-card">
+    <p-card styleClass="phase-card" data-guide="ag-phase">
       <ng-template #header>
         <div class="flex flex-wrap items-center gap-3 border-b border-surface-border px-6 py-4">
           <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-2">
@@ -1253,7 +1254,7 @@
 
   <!-- Phase 4: Scenes / Final -->
   @if (currentPhase() === 'scenes') {
-    <p-card styleClass="phase-card">
+    <p-card styleClass="phase-card" data-guide="ag-phase">
       <ng-template #header>
         <div class="flex flex-wrap items-center gap-3 border-b border-surface-border px-6 py-4">
           <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-2">
@@ -2954,4 +2955,6 @@
     </form>
   </aside>
 </app-page-container>
+
+<app-guide-overlay [scope]="guideScope" [steps]="guideSteps" />
 }

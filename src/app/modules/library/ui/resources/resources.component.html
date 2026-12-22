@@ -1,4 +1,8 @@
-<app-page-container [title]="'LIBRARY.TITLE' | translate" animate.enter="anim-page">
+<app-page-container
+  data-guide="resources-root"
+  [title]="'LIBRARY.TITLE' | translate"
+  animate.enter="anim-page"
+>
   @if (error(); as message) {
     <div class="mb-6">
       <p-message severity="error" [text]="message" styleClass="w-full" />
@@ -6,7 +10,7 @@
   }
 
   <!-- Barra superior: buscador + total + subida -->
-  <div class="res-toolbar mb-4">
+  <div class="res-toolbar mb-4" data-guide="res-toolbar">
     <div class="res-toolbar__group">
       <p-iconfield iconPosition="left" styleClass="res-search">
         <p-inputicon styleClass="md md-search" />
@@ -60,7 +64,7 @@
   </div>
 
   <!-- Clasificación por tipo -->
-  <div class="type-tabs res-tabs mb-4">
+  <div class="type-tabs res-tabs mb-4" data-guide="res-tabs">
     @for (opt of filterOptions; track opt.value) {
       <button
         type="button"
@@ -93,6 +97,7 @@
     </div>
   } @else {
     <app-coverflow
+      data-guide="res-coverflow"
       [items]="filteredGroups()"
       [itemId]="groupKey"
       [(active)]="cfIndex"
@@ -271,3 +276,5 @@
     (assetSaved)="mergeAsset($event)"
   />
 </app-page-container>
+
+<app-guide-overlay [scope]="guideScope" [steps]="guideSteps" />

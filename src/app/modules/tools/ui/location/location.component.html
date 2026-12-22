@@ -1,4 +1,4 @@
-<div class="studio-shell h-full" appSplitResizable animate.enter="anim-page">
+<div class="studio-shell h-full" appSplitResizable animate.enter="anim-page" data-guide="loc-root">
   <!-- ══════════ Columna: parámetros ══════════ -->
   <aside class="studio-left">
     <p class="project-caption" [title]="'TOOLS.LOCATION_DESC' | translate">
@@ -35,7 +35,7 @@
     @if (error()) {
         <p-message severity="error" [text]="error()!" />
       }
-    <div class="panel">
+    <div class="panel" data-guide="loc-view">
       <div class="panel-head">
         <span><i class="md md-videocam"></i> {{ 'TOOLS.VIEW_LABEL' | translate }}</span>
       </div>
@@ -55,7 +55,7 @@
       </div>
     </div>
     <div class="param-row-2 param-row-2--form">
-      <div class="panel">
+      <div class="panel" data-guide="loc-format">
         <div class="panel-head">
           <span><i class="md md-grid_view"></i> {{ 'TOOLS.FORMAT_LABEL' | translate }}</span>
         </div>
@@ -140,7 +140,7 @@
         }
       </div>
     </div>
-    <div class="panel">
+    <div class="panel" data-guide="loc-prompt">
       <div class="panel-head">
         <label for="location-prompt">{{ 'TOOLS.PROMPT_LABEL' | translate }}</label>
         <p-button
@@ -245,7 +245,7 @@
     </div>
 
     <div class="pose-generate-bar">
-      <p-button
+      <p-button data-guide="loc-generate"
         [label]="
           generating() ? ('TOOLS.GENERATING' | translate) : ('TOOLS.GENERATE_LOCATION' | translate)
         "
@@ -337,3 +337,5 @@
     </div>
   </div>
 </div>
+
+<app-guide-overlay [scope]="guideScope" [steps]="guideSteps" />

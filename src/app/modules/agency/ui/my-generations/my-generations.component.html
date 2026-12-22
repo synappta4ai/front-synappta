@@ -1,4 +1,8 @@
-<app-page-container [title]="'AGENCY.HISTORY.TITLE' | translate" animate.enter="anim-page">
+<app-page-container
+  data-guide="mygen-root"
+  [title]="'AGENCY.HISTORY.TITLE' | translate"
+  animate.enter="anim-page"
+>
   @if (error(); as message) {
     <div class="mb-6">
       <p-message severity="error" [text]="message" styleClass="w-full" />
@@ -6,7 +10,7 @@
   }
 
   <!-- Barra superior: tipos + búsqueda + proyecto + costo -->
-  <div class="gen-toolbar mb-4">
+  <div class="gen-toolbar mb-4" data-guide="mygen-toolbar">
     <div class="type-tabs">
       @for (opt of typeOptions; track opt.value) {
         <button
@@ -67,6 +71,7 @@
   @if (!loading() && dateGroups().length > 0) {
     <div
       class="day-filter"
+      data-guide="mygen-days"
       role="group"
       [attr.aria-label]="'AGENCY.HISTORY.DAY_FILTER_ARIA' | translate"
     >
@@ -115,6 +120,7 @@
     </div>
   } @else {
     <app-coverflow
+      data-guide="mygen-coverflow"
       [items]="filtered()"
       [itemId]="logKey"
       [(active)]="cfIndex"
@@ -467,3 +473,5 @@
     }
   </p-dialog>
 </app-page-container>
+
+<app-guide-overlay [scope]="guideScope" [steps]="guideSteps" />

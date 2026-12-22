@@ -29,6 +29,8 @@ import { FileAsset } from '@modules/library/interfaces';
 import { LibraryService } from '@modules/library/services';
 import { ServerUrlPipe } from '@pipes/server-url.pipe';
 import { UiIcon } from '@shared/components/ui-icon/ui-icon.component';
+import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
+import { tourSteps } from '@shared/components/guide/guide-tours';
 import { LightingSelectComponent } from '@shared/components/lighting/lighting-select.component';
 import { LookIntensity } from '@shared/components/lighting/lighting-templates';
 import { SplitResizableDirective } from '@shared/components/split-resizable/split-resizable.directive';
@@ -56,6 +58,7 @@ const PROGRESS_EXPECTED_MS = 75_000;
 @Component({
   selector: 'app-pose-sheet',
   imports: [
+    GuideOverlay,
     FormsModule,
     TranslatePipe,
     Button,
@@ -74,6 +77,31 @@ const PROGRESS_EXPECTED_MS = 75_000;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PoseSheetComponent implements OnInit {
+  // ─── Guía contextual ──────────────────────────────────────────
+  protected readonly guideScope = 'pose-sheet.v1';
+  protected readonly guideSteps = tourSteps(this.guideScope, [
+    {
+      id: 'variant',
+      target: '[data-guide="pose-variant"]',
+      placement: 'right' as const,
+    },
+    {
+      id: 'prompt',
+      target: '[data-guide="pose-prompt"]',
+      placement: 'right' as const,
+    },
+    {
+      id: 'refs',
+      target: '[data-guide="pose-refs"]',
+      placement: 'right' as const,
+    },
+    {
+      id: 'generate',
+      target: '[data-guide="pose-generate"]',
+      placement: 'right' as const,
+    },
+  ]);
+
   private readonly toolsService = inject(ToolsService);
   private readonly libraryService = inject(LibraryService);
   private readonly translate = inject(TranslateService);
