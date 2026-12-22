@@ -32,6 +32,8 @@ import { LibraryService } from '@modules/library/services';
 import { ServerUrlPipe } from '@pipes/server-url.pipe';
 import { UiIcon } from '@shared/components/ui-icon/ui-icon.component';
 import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
+import { GuidePillComponent } from '@shared/components/guide/guide-pill.component';
+import { GuideService } from '@shared/components/guide/guide.service';
 import { tourSteps } from '@shared/components/guide/guide-tours';
 import { LightingSelectComponent } from '@shared/components/lighting/lighting-select.component';
 import { LIGHTING_TEMPLATES, LookIntensity } from '@shared/components/lighting/lighting-templates';
@@ -75,6 +77,7 @@ interface LocationViewResult {
   selector: 'app-location',
   imports: [
     GuideOverlay,
+    GuidePillComponent,
     FormsModule,
     TranslatePipe,
     Button,
@@ -95,6 +98,11 @@ interface LocationViewResult {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LocationComponent implements OnInit {
+  private readonly guide = inject(GuideService);
+
+  protected openGuide(): void {
+    this.guide.start(this.guideScope, this.guideSteps);
+  }
   // ─── Guía contextual ──────────────────────────────────────────
   protected readonly guideScope = 'location.v1';
   protected readonly guideSteps = tourSteps(this.guideScope, [

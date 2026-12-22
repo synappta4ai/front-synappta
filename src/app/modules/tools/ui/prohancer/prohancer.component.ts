@@ -29,6 +29,8 @@ import { LibraryService } from '@modules/library/services';
 import { ServerUrlPipe } from '@pipes/server-url.pipe';
 import { CameraMovementSelectComponent } from '@shared/components/camera/camera-movement-select.component';
 import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
+import { GuidePillComponent } from '@shared/components/guide/guide-pill.component';
+import { GuideService } from '@shared/components/guide/guide.service';
 import { tourSteps } from '@shared/components/guide/guide-tours';
 import { cameraMovementPrompt } from '@shared/components/camera/camera-movements';
 import { LightingSelectComponent } from '@shared/components/lighting/lighting-select.component';
@@ -160,6 +162,7 @@ function categoryFor(kind: ProhancerAssetKind): string {
   selector: 'app-prohancer',
   imports: [
     GuideOverlay,
+    GuidePillComponent,
     FormsModule,
     TranslatePipe,
     Button,
@@ -180,6 +183,11 @@ function categoryFor(kind: ProhancerAssetKind): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProhancerComponent {
+  private readonly guide = inject(GuideService);
+
+  protected openGuide(): void {
+    this.guide.start(this.guideScope, this.guideSteps);
+  }
   // ─── Guía contextual ──────────────────────────────────────────
   protected readonly guideScope = 'prohancer.v1';
   protected readonly guideSteps = tourSteps(this.guideScope, [

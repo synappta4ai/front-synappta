@@ -59,6 +59,7 @@ import { ImgFadeDirective } from '@shared/components/img-fade/img-fade.directive
 import { ScrollMirrorDirective } from '@shared/components/scroll-mirror/scroll-mirror.directive';
 import { UiIcon } from '@shared/components/ui-icon/ui-icon.component';
 import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
+import { GuidePillComponent } from '@shared/components/guide/guide-pill.component';
 import { GuideService } from '@shared/components/guide/guide.service';
 import { GuideStep } from '@shared/components/guide/guide.types';
 import { CameraMovementSelectComponent } from '@shared/components/camera/camera-movement-select.component';
@@ -123,6 +124,7 @@ interface MentionRow {
     LightingSelectComponent,
     CameraMovementSelectComponent,
     GuideOverlay,
+    GuidePillComponent,
   ],
   templateUrl: './studio.component.html',
   styleUrl: './studio.component.css',
