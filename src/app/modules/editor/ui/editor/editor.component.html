@@ -5,6 +5,7 @@
       <i class="md md-movie ed-top__icon" aria-hidden="true"></i>
       <input
         class="ed-input ed-name"
+        data-guide="editor-proyecto"
         type="text"
         maxlength="80"
         [value]="store.project().name"
@@ -56,6 +57,7 @@
       <button
         type="button"
         class="ed-btn ed-btn--primary"
+        data-guide="editor-exportar"
         [disabled]="!canExport()"
         [title]="
           store.duration() > maxSeconds
@@ -110,7 +112,7 @@
       </button>
     </nav>
 
-    <section class="ed-left" [attr.aria-label]="'EDITOR.ASSETS' | translate">
+    <section class="ed-left" data-guide="editor-assets" [attr.aria-label]="'EDITOR.ASSETS' | translate">
       @if (leftTab() === 'assets') {
         <div class="ed-left__head">
           <h2 class="ed-left__title">{{ 'EDITOR.ASSETS' | translate }}</h2>
@@ -551,6 +553,7 @@
   <!-- Línea de tiempo multipista -->
   <section
     class="ed-timeline"
+    data-guide="editor-linea-tiempo"
     [style.height.px]="timelineHeight()"
     [attr.aria-label]="'EDITOR.TIMELINE' | translate"
   >
@@ -811,3 +814,5 @@
     [project]="store.project()"
   />
 </div>
+
+<app-guide-overlay [scope]="guideScope" [steps]="guideSteps" />

@@ -32,6 +32,8 @@ import type { AssetSectionKey, FileAsset } from '@modules/library/interfaces';
 type ResourceFilter = 'all' | AssetSectionKey | 'other';
 import { ServerUrlPipe } from '@core/pipes/server-url.pipe';
 import { AssetPickerDialogComponent, PageContainerComponent } from '@shared/components/index';
+import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
+import { tourSteps } from '@shared/components/guide/guide-tours';
 import { UiIcon } from '@shared/components/ui-icon/ui-icon.component';
 
 const SECTION_LABEL_KEYS: Record<AssetSectionKey, string> = {
@@ -44,6 +46,7 @@ const SECTION_LABEL_KEYS: Record<AssetSectionKey, string> = {
   selector: 'app-projects',
   imports: [
     FormsModule,
+    GuideOverlay,
     CurrencyPipe,
     DatePipe,
     TranslatePipe,
@@ -72,6 +75,27 @@ const SECTION_LABEL_KEYS: Record<AssetSectionKey, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectsComponent {
+  // ─── Guía contextual ──────────────────────────────────────────
+  protected readonly guideScope = 'projects.v1';
+  protected readonly guideSteps = tourSteps(this.guideScope, [
+    {
+      id: 'new',
+      target: '[data-guide="proj-new"]',
+      placement: 'bottom' as const,
+    },
+    {
+      id: 'list',
+      target: '[data-guide="proj-list"]',
+      placement: 'right' as const,
+      done: () => !!this.selectedProject(),
+    },
+    {
+      id: 'detail',
+      target: '[data-guide="proj-detail"]',
+      placement: 'top' as const,
+    },
+  ]);
+
   private readonly eventsService = inject(EventsService);
   protected readonly activeProject = inject(ActiveProjectStore);
   private readonly agencyService = inject(AgencyService);

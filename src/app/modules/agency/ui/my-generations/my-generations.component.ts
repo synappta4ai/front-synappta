@@ -20,6 +20,8 @@ import { AgencyService, TaskDispatchService } from '@modules/agency/services';
 import { CoverflowComponent } from '@shared/components/coverflow/coverflow.component';
 import { ImgFadeDirective } from '@shared/components/img-fade/img-fade.directive';
 import { VideoFrameDirective } from '@shared/components/video-frame/video-frame.directive';
+import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
+import { tourSteps } from '@shared/components/guide/guide-tours';
 import { PageContainerComponent } from '@shared/components/page-container/page-container.component';
 import { UiIcon } from '@shared/components/ui-icon/ui-icon.component';
 import { downloadRemoteFile } from '@utils/download-url';
@@ -47,6 +49,7 @@ interface DateGroup {
   selector: 'app-my-generations',
   imports: [
     FormsModule,
+    GuideOverlay,
     PageContainerComponent,
     Button,
     Dialog,
@@ -70,6 +73,26 @@ interface DateGroup {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MyGenerationsComponent {
+  // ─── Guía contextual ──────────────────────────────────────────
+  protected readonly guideScope = 'my-generations.v1';
+  protected readonly guideSteps = tourSteps(this.guideScope, [
+    {
+      id: 'toolbar',
+      target: '[data-guide="mygen-toolbar"]',
+      placement: 'bottom' as const,
+      done: () => this.filtered().length > 0,
+    },
+    {
+      id: 'days',
+      target: '[data-guide="mygen-days"]',
+      placement: 'bottom' as const,
+    },
+    {
+      id: 'coverflow',
+      target: '[data-guide="mygen-coverflow"]',
+      placement: 'top' as const,
+    },
+  ]);
   private readonly agencyService = inject(AgencyService);
   private readonly dispatchRegistry = inject(TaskDispatchService);
   private readonly router = inject(Router);

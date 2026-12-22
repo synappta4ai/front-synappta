@@ -1,4 +1,4 @@
-<div class="studio-shell h-full" appSplitResizable animate.enter="anim-page">
+<div class="studio-shell h-full" appSplitResizable animate.enter="anim-page" data-guide="lab-root">
   <!-- ══════════ Columna: parámetros ══════════ -->
   <aside class="studio-left">
     <p class="project-caption" [title]="'TOOLS.IMAGE_LAB_DESC' | translate">
@@ -37,7 +37,7 @@
         <p-message severity="error" [text]="error()!" />
       }
     <div class="param-row-2 param-row-2--form">
-      <div class="panel">
+      <div class="panel" data-guide="lab-format">
         <div class="panel-head">
           <span><i class="md md-grid_view"></i> {{ 'TOOLS.FORMAT_LABEL' | translate }}</span>
         </div>
@@ -111,7 +111,7 @@
       </div>
     </div>
 
-    <div class="panel">
+    <div class="panel" data-guide="lab-prompt">
       <div class="panel-head">
         <label for="image-lab-prompt">{{ 'TOOLS.IMAGE_LAB_PROMPT_LABEL' | translate }}</label>
       </div>
@@ -125,7 +125,7 @@
       ></textarea>
       <p class="muted small mt-2">{{ 'TOOLS.IMAGE_LAB_PROMPT_HINT' | translate }}</p>
     </div>
-    <div class="panel">
+    <div class="panel" data-guide="lab-refs">
       <div class="panel-head">
         <span><i class="md md-photo_library"></i> {{ 'TOOLS.REFS_LABEL' | translate }}</span>
         <p-button
@@ -178,7 +178,7 @@
     </div>
 
     <div class="pose-generate-bar">
-      <p-button
+      <p-button data-guide="lab-generate"
         [label]="
           generating() ? ('TOOLS.GENERATING' | translate) : ('TOOLS.IMAGE_LAB_GENERATE' | translate)
         "
@@ -303,3 +303,5 @@
     </div>
   </div>
 </div>
+
+<app-guide-overlay [scope]="guideScope" [steps]="guideSteps" />

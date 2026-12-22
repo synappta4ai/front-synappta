@@ -76,6 +76,50 @@
   opacity: 1;
 }
 
+/* Entrada a la guía dentro del estado vacío del visor (visible, contextual). */
+/* Entrada a la guía: mismo lenguaje que el CTA de acento (verde + texto negro). */
+.viewer-placeholder .guide-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  height: 47px;
+  margin-top: 8px;
+  padding: 0 24px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: #14161a;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 22px -10px rgb(231 254 100 / 60%);
+  transition:
+    filter 0.15s ease,
+    transform 0.15s ease;
+}
+
+.viewer-placeholder .guide-inline:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.viewer-placeholder .guide-inline:active {
+  transform: translateY(0);
+}
+
+.viewer-placeholder .guide-inline__q {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border: 1.8px solid currentColor;
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+}
+
 /* Responsive: apilar en pantallas angostas.
    Acá el shell crece con el contenido y scrollea la página, no las
    columnas: con grid-template-rows en 1fr y overflow-y propio, la
@@ -215,11 +259,13 @@
 }
 
 .first-steps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
+  /* Los 3 pasos se reparten a todo el ancho del visor, uno por tercio. */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-6);
+  width: 100%;
   margin: 0;
-  padding: var(--space-1) 0;
+  padding: var(--space-1) 2px;
   list-style: none;
   font-size: 12px;
   line-height: 1.45;
@@ -228,10 +274,9 @@
 
 .first-steps li {
   display: flex;
-  flex: 1 1 30ch;
   gap: 6px;
   align-items: flex-start;
-  max-width: 40ch;
+  max-width: none;
 }
 
 .first-steps__n {
@@ -249,8 +294,20 @@
   font-weight: 700;
 }
 
+.viewer-meta {
+  width: 100%;
+  margin-inline: auto;
+}
+
+/* Pie del estado vacío: se centra contra el lienzo del visor. */
+.viewer-meta--center {
+  justify-content: center;
+  text-align: center;
+}
+
 @media (max-width: 1100px) {
   .first-steps {
-    flex-direction: column;
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
   }
 }

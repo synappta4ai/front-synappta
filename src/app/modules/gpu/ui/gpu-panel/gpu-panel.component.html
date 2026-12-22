@@ -1,4 +1,4 @@
-<div class="gpu-panel">
+<div class="gpu-panel" data-guide="gpu-root">
   <!-- ─── Encabezado ──────────────────────────────────────── -->
   <header class="flex flex-wrap items-center justify-between gap-4">
     <div>
@@ -176,7 +176,7 @@
 
   <!-- ─── Onboarding: solo se muestra sin GPUs emparejadas ─── -->
   @if (!loading() && workers().length === 0) {
-    <section class="onboarding mt-6 grid gap-4 md:grid-cols-3">
+    <section data-guide="gpu-connect" class="onboarding mt-6 grid gap-4 md:grid-cols-3">
       <p-card styleClass="h-full">
         <div class="flex h-full flex-col gap-2">
           <span class="step-number">1</span>
@@ -339,6 +339,7 @@
       <p-message severity="info" [text]="'GPU.MODELS.EMPTY' | translate" class="mt-4 block" />
     } @else if (weightModels().length > 0) {
       <p-table
+        data-guide="gpu-models"
         [value]="$any(weightModels())"
         [tableStyle]="{ 'min-width': '52rem' }"
         [rowHover]="true"
@@ -812,3 +813,5 @@
 </p-dialog>
 
 <p-confirmDialog />
+
+<app-guide-overlay [scope]="guideScope" [steps]="guideSteps" />

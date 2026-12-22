@@ -20,6 +20,8 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom, switchMap, takeWhile, timer } from 'rxjs';
 
 import { LibraryService } from '@modules/library/services';
+import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
+import { tourSteps } from '@shared/components/guide/guide-tours';
 import { ServerUrlPipe } from '@pipes/server-url.pipe';
 
 import {
@@ -102,6 +104,7 @@ const VIDEO_ROW_HEIGHT = 56;
 @Component({
   selector: 'app-editor',
   imports: [
+    GuideOverlay,
     TranslatePipe,
     ServerUrlPipe,
     RouterLink,
@@ -115,6 +118,32 @@ const VIDEO_ROW_HEIGHT = 56;
   host: { '(window:keydown)': 'onKey($event)' },
 })
 export class EditorComponent implements OnInit {
+  // ─── Guía contextual ──────────────────────────────────────────
+  protected readonly guideScope = 'editor.v1';
+  protected readonly guideSteps = tourSteps(this.guideScope, [
+    {
+      id: 'proyecto',
+      target: '[data-guide="editor-proyecto"]',
+      placement: 'bottom' as const,
+    },
+    {
+      id: 'assets',
+      target: '[data-guide="editor-assets"]',
+      placement: 'right' as const,
+    },
+    {
+      id: 'timeline',
+      target: '[data-guide="editor-linea-tiempo"]',
+      placement: 'top' as const,
+    },
+    {
+      id: 'exportar',
+      target: '[data-guide="editor-exportar"]',
+      placement: 'bottom' as const,
+    },
+  ]);
+
+
   protected readonly store = inject(EditorStore);
   private readonly editorService = inject(EditorService);
   private readonly transfer = inject(EditorTransferService);

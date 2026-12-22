@@ -9,6 +9,8 @@ import {
   signal,
 } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
+import { tourSteps } from '@shared/components/guide/guide-tours';
 import { catchError, EMPTY, finalize } from 'rxjs';
 
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -70,6 +72,7 @@ const LOW_DISK_BLOCK_MB = 1024;
 @Component({
   selector: 'app-gpu-panel',
   imports: [
+    GuideOverlay,
     DatePipe,
     DecimalPipe,
     Button,
@@ -90,6 +93,22 @@ const LOW_DISK_BLOCK_MB = 1024;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GpuPanelComponent implements OnInit, OnDestroy {
+  // ─── Guía contextual ──────────────────────────────────────────
+  protected readonly guideScope = 'gpu.v1';
+  protected readonly guideSteps = tourSteps(this.guideScope, [
+    {
+      id: 'connect',
+      target: '[data-guide="gpu-connect"]',
+      placement: 'bottom' as const,
+    },
+    {
+      id: 'models',
+      target: '[data-guide="gpu-models"]',
+      placement: 'top' as const,
+    },
+  ]);
+
+
   private readonly gpuService = inject(GpuService);
   private readonly translate = inject(TranslateService);
   private readonly confirmationService = inject(ConfirmationService);

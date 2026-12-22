@@ -1,4 +1,4 @@
-<div class="studio-shell prohancer-shell h-full" appSplitResizable animate.enter="anim-page">
+<div class="studio-shell prohancer-shell h-full" appSplitResizable animate.enter="anim-page" data-guide="pro-root">
   <!-- ══════════ Columna: configuración ══════════ -->
   <aside class="studio-left">
     <p class="project-caption" [title]="'TOOLS.PROHANCER_DESC' | translate">
@@ -83,7 +83,7 @@
       />
     </div>
 
-    <div class="panel">
+    <div class="panel" data-guide="pro-prompt">
       <div class="panel-head">
         <label for="prohancer-prompt">{{ 'TOOLS.PROHANCER_PROMPT_LABEL' | translate }}</label>
       </div>
@@ -98,7 +98,7 @@
       <p class="muted small mt-2">{{ 'TOOLS.PROHANCER_PROMPT_HINT' | translate }}</p>
     </div>
 
-    <div class="panel">
+    <div class="panel" data-guide="pro-assets">
       <div class="panel-head">
         <span><i class="md md-upload"></i> {{ 'TOOLS.PROHANCER_ASSETS_LABEL' | translate }}</span>
         <p-button
@@ -168,7 +168,7 @@
     </div>
 
     <div class="pose-generate-bar">
-      <p-button
+      <p-button data-guide="pro-generate"
         [label]="
           generating()
             ? ('TOOLS.PROHANCER_REFINING' | translate)
@@ -375,3 +375,5 @@
     </div>
   </div>
 </div>
+
+<app-guide-overlay [scope]="guideScope" [steps]="guideSteps" />
