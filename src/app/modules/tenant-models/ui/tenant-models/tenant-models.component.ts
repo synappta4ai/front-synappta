@@ -15,6 +15,8 @@ import { ToggleSwitch } from 'primeng/toggleswitch';
 import { AiModel, Modality, TenantModelPref } from '@modules/agency/interfaces';
 import { AgencyService } from '@modules/agency/services';
 import { PageContainerComponent } from '@shared/components/index';
+import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
+import { tourSteps } from '@shared/components/guide/guide-tours';
 
 interface TenantRow {
   name: string;
@@ -37,6 +39,7 @@ interface TenantRow {
 @Component({
   selector: 'app-tenant-models',
   imports: [
+    GuideOverlay,
     FormsModule,
     TranslatePipe,
     Button,
@@ -53,6 +56,22 @@ interface TenantRow {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TenantModelsComponent {
+  // ─── Guía contextual ──────────────────────────────────────────
+  protected readonly guideScope = 'mis-modelos.v1';
+  protected readonly guideSteps = tourSteps(this.guideScope, [
+    {
+      id: 'table',
+      target: '[data-guide="models-table"]',
+      placement: 'top' as const,
+    },
+    {
+      id: 'save',
+      target: '[data-guide="models-save"]',
+      placement: 'bottom' as const,
+    },
+  ]);
+
+
   private readonly agencyService = inject(AgencyService);
   private readonly translate = inject(TranslateService);
 

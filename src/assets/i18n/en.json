@@ -1,4 +1,18 @@
 {
+  "GUIDE": {
+    "LABEL": "Quick guide",
+    "SKIP": "Skip",
+    "NEXT": "Next",
+    "DONE": "Done",
+    "CHECKLIST_TITLE": "First piece, step by step",
+    "REPLAY": "Watch again",
+    "RESET": "Reset",
+    "DRAG_HINT": "Drag the window to move it · double-click to snap back",
+    "WELCOME_TITLE": "Welcome",
+    "WELCOME_BODY": "Follow the steps and you are done in a few clicks. The window floats: move it anywhere and close it when you are done.",
+    "WELCOME_START": "Start the guide",
+    "WELCOME_LATER": "Not now"
+  },
   "ALERTS": {
     "REQUIRED": "The field {{control}} is required",
     "MAJOR": "The field {{control}} cannot exceed {{value}} characters",
@@ -908,9 +922,9 @@
     }
   },
   "PROJECTS": {
-        "ACTIVE_PROJECT": "Working on",
+    "ACTIVE_PROJECT": "Working on",
     "ACTIVE_PROJECT_NONE": "No project",
-"TITLE": "Projects",
+    "TITLE": "Projects",
     "SAVED": "Changes saved successfully.",
     "NEW": "New",
     "CREATE_PROJECT": "Create project",
@@ -1339,18 +1353,10 @@
       "CONFIRM_DELETE_REJECT": "Cancel",
       "IMPORTED_MESSAGE": "Imported {{count}} credential(s).",
       "ERRORS": {
-        "LOAD_TENANTS": "Could not load tenants.",
-        "LOAD_MODELS": "Could not load the tenant models.",
-        "LOAD_CREDENTIALS": "Could not load the tenant credentials.",
-        "HIGGSFIELD_KEYS": "Higgsfield needs a Key ID and Key Secret.",
-        "API_KEY_REQUIRED": "The API Key is required for this provider.",
-        "BASE_URL_REQUIRED": "Set the local server Base URL (e.g. http://localhost:11434/v1).",
-        "ENDPOINT_ID_REQUIRED": "RunPod needs the Serverless Endpoint ID.",
-        "SAVE_CREDENTIAL": "Could not save the credential.",
-        "DELETE_CREDENTIAL": "Could not delete the credential.",
-        "EXPORT_EMPTY": "The export came back empty.",
-        "EXPORT": "Could not export the credentials.",
-        "IMPORT": "Could not import the credentials file."
+        "LOAD_WORKER_MODELS": "Could not load worker models.",
+        "DOWNLOAD_WORKER_MODEL": "Could not start download.",
+        "CANCEL_DOWNLOAD": "Could not cancel download.",
+        "DELETE_WORKER_MODEL": "Could not delete weights."
       },
       "WORKER_MODELS_TITLE": "Worker models",
       "WORKER_MODELS_SUBTITLE": "{{count}} model(s) with weights managed by the worker",
@@ -1369,13 +1375,7 @@
       "CANCEL_DOWNLOAD": "Cancel",
       "DELETE_WEIGHTS": "Delete weights",
       "SHOW_PATH": "Disk path",
-      "CONFIRM_DELETE_WORKER_MODEL": "Delete weights of \"{{model}}\"? They will not be usable for generation until downloaded again.",
-      "ERRORS": {
-        "LOAD_WORKER_MODELS": "Could not load worker models.",
-        "DOWNLOAD_WORKER_MODEL": "Could not start download.",
-        "CANCEL_DOWNLOAD": "Could not cancel download.",
-        "DELETE_WORKER_MODEL": "Could not delete weights."
-      }
+      "CONFIRM_DELETE_WORKER_MODEL": "Delete weights of \"{{model}}\"? They will not be usable for generation until downloaded again."
     },
     "VIDEOS": {
       "TITLE": "Generated videos",
@@ -2194,6 +2194,22 @@
     }
   },
   "STUDIO": {
+    "GUIDE": {
+      "MODE_TITLE": "Video or image",
+      "MODE_BODY": "Start here: pick what you want to generate. For social, vertical video.",
+      "REFS_TITLE": "Your characters and locations",
+      "REFS_BODY": "Upload reference photos. The same character in shot 1 and shot 48 comes from here.",
+      "MODEL_TITLE": "Pick a model",
+      "MODEL_BODY": "Each model has its strength and its cost. The most powerful one is not always what your piece needs.",
+      "PROMPT_TITLE": "Paste the script or the idea",
+      "PROMPT_BODY": "Two or three lines are enough, or the whole script. Type @ to cite a library resource.",
+      "FORMAT_TITLE": "Format, duration and resolution",
+      "FORMAT_BODY": "9:16 for social, 16:9 for screen. Available duration depends on the chosen model.",
+      "GENERATE_TITLE": "Generate and check the cost",
+      "GENERATE_BODY": "All set. The button shows the cost before spending credits.",
+      "WELCOME_TITLE": "Welcome to the Studio",
+      "WELCOME_BODY": "Follow the guide step by step and you will have your first piece in a few clicks."
+    },
     "PROJECT_CAPTION": "Assigned project: {{name}}",
     "PROJECT_ASSIGNED_TITLE": "Assigned project (optional) — click to change or remove",
     "PROJECT_ASSIGN_TITLE": "Assign project (optional)",
@@ -2260,7 +2276,7 @@
     "VIEWER_QUEUED": "Queued…",
     "VIEWER_GENERATING": "Generating…",
     "EMPTY_VIEWER_TITLE": "Your takes appear here",
-    "EMPTY_VIEWER_HINT": "Write a prompt and generate your first take",
+    "EMPTY_VIEWER_HINT": "Write a prompt in the left panel and the take will appear here",
     "EMPTY_VIEWER_CTA": "Generate my first take",
     "FIRST_STEPS_TITLE": "How to start",
     "FIRST_STEP_1": "Connect your provider in Admin → Credentials, or use a local model.",
@@ -2755,5 +2771,131 @@
     "ANALYTICS_DESC": "We do not use analytics today. If we add it, we will let you know.",
     "MARKETING": "Marketing",
     "MARKETING_DESC": "We do not use marketing today. If we add it, we will ask permission."
+  },
+  "GUIDE_TOUR": {
+    "PROJECTS_V1": {
+      "ROOT_TITLE": "Your projects",
+      "ROOT_BODY": "Each project groups the generations and resources of one client or campaign.",
+      "NEW_TITLE": "Create the first one",
+      "NEW_BODY": "A name and a description are enough; you add material inside later.",
+      "LIST_TITLE": "Your list",
+      "LIST_BODY": "Click a project and its full history opens on the right.",
+      "DETAIL_TITLE": "Generations and resources",
+      "DETAIL_BODY": "Every piece you generate and every file you upload is stored here."
+    },
+    "RESOURCES_V1": {
+      "ROOT_TITLE": "Your resources",
+      "ROOT_BODY": "Everything you upload or generate lives in the library, ready to cite with @.",
+      "TOOLBAR_TITLE": "Search or upload",
+      "TOOLBAR_BODY": "Upload photos, videos or audio; the search filters by name instantly.",
+      "TABS_TITLE": "Filter by type",
+      "TABS_BODY": "Image, video, audio and documents, with the count of each group.",
+      "COVERFLOW_TITLE": "Browse the pieces",
+      "COVERFLOW_BODY": "Slide between the cards and open one to see its details and use it."
+    },
+    "AGENTES_V1": {
+      "ROOT_TITLE": "The video agent",
+      "ROOT_BODY": "Each agent builds pieces for one kind of business: commercial, real estate or film.",
+      "STEPS_TITLE": "The phases of the flow",
+      "STEPS_BODY": "Documentation, angles or prompts, storyboard and scenes. You can go back at any time.",
+      "PHASE_TITLE": "The current step",
+      "PHASE_BODY": "Fill this card and move on: the button on the right takes you to the next phase.",
+      "EXPERT_TITLE": "Cada experto enfoca el análisis distinto: comercial, inmobiliaria o cine.",
+      "EXPERT_BODY": "Each expert frames the analysis differently: commercial, real estate or film."
+    },
+    "MY_GENERATIONS_V1": {
+      "ROOT_TITLE": "Your history",
+      "ROOT_BODY": "Every video or image you generate lives here, with its cost and the model behind it.",
+      "TOOLBAR_TITLE": "Filter and search",
+      "TOOLBAR_BODY": "By type, project or name. The chip shows the total cost of what you filtered.",
+      "DAYS_TITLE": "Group by day",
+      "DAYS_BODY": "Tap a date to see only that day, or pick All to see everything.",
+      "COVERFLOW_TITLE": "Open a piece",
+      "COVERFLOW_BODY": "Slide between cards: inside you can reuse, download or rate it."
+    },
+    "POSE_SHEET_V1": {
+      "ROOT_TITLE": "Pose sheet",
+      "ROOT_BODY": "Build a character sheet so it looks the same in every one of your takes.",
+      "VARIANT_TITLE": "Sheet type",
+      "VARIANT_BODY": "Full body or expressions. Each variant loads its own default prompt.",
+      "PROMPT_TITLE": "Review the prompt",
+      "PROMPT_BODY": "What you write here defines the result. You can restore the original text anytime.",
+      "REFS_TITLE": "Reference photos",
+      "REFS_BODY": "Upload two or three photos of the character: they lock the face and the outfit.",
+      "GENERATE_TITLE": "Generate the sheet",
+      "GENERATE_BODY": "When it finishes it saves itself in Resources as a character, ready to cite with @."
+    },
+    "LOCATION_V1": {
+      "ROOT_TITLE": "Location",
+      "ROOT_BODY": "Generate the same place from several views so your scenes keep continuity.",
+      "VIEW_TITLE": "Camera views",
+      "VIEW_BODY": "Pick the ones you need: you can combine several and at least one stays active.",
+      "FORMAT_TITLE": "Ratio and resolution",
+      "FORMAT_BODY": "Set the framing and quality. If you change the model, the format fixes itself.",
+      "PROMPT_TITLE": "Describe the place",
+      "PROMPT_BODY": "What it is, the time of day and how it feels to be there. That drives the image.",
+      "GENERATE_TITLE": "Generate the location",
+      "GENERATE_BODY": "One image per selected view comes out and all of them save together in Resources."
+    },
+    "STORYBOARD_V1": {
+      "ROOT_TITLE": "Storyboard",
+      "ROOT_BODY": "Turn your idea into drawn panels to plan the shoot before spending.",
+      "PANELS_TITLE": "How many panels",
+      "PANELS_BODY": "Four, six or eight. The sheet comes out landscape and the grid adjusts itself.",
+      "PROMPT_TITLE": "Tell the story",
+      "PROMPT_BODY": "Write what happens at each beat: who enters, what they look at, what changes.",
+      "REFS_TITLE": "References",
+      "REFS_BODY": "Upload characters, locations or props and tag the type so the model uses them right.",
+      "GENERATE_TITLE": "Generate the storyboard",
+      "GENERATE_BODY": "It saves itself in Resources and you can download it from the viewer."
+    },
+    "IMAGE_LAB_V1": {
+      "ROOT_TITLE": "Image studio",
+      "ROOT_BODY": "Generate or edit an image with AI, without leaving the app.",
+      "FORMAT_TITLE": "Format and light",
+      "FORMAT_BODY": "Ratio, resolution and lighting. The options depend on the model you picked.",
+      "PROMPT_TITLE": "Write your idea",
+      "PROMPT_BODY": "In your own words, even if vague. If you start from a photo, upload it below.",
+      "REFS_TITLE": "References",
+      "REFS_BODY": "The first image goes in as input: use it to edit, change the style or the background.",
+      "GENERATE_TITLE": "Generate and compare",
+      "GENERATE_BODY": "When it finishes, drag the viewer divider to see before and after."
+    },
+    "PROHANCER_V1": {
+      "ROOT_TITLE": "Prohancer",
+      "ROOT_BODY": "Turns a rough idea into a structured prompt, by takes or for a single image.",
+      "PROMPT_TITLE": "Your starting prompt",
+      "PROMPT_BODY": "Write the idea as you have it, messy if you like: it gets structured here.",
+      "ASSETS_TITLE": "References with @",
+      "ASSETS_BODY": "Upload files and set their role. Each one gets an @ tag you cite in the prompt.",
+      "GENERATE_TITLE": "Refine and adjust",
+      "GENERATE_BODY": "Refine and edit each take in the viewer: look, camera, language or a targeted fix."
+    },
+    "GPU_V1": {
+      "ROOT_TITLE": "Your GPU",
+      "ROOT_BODY": "Here you see the connected machines and what each one has installed.",
+      "CONNECT_TITLE": "Connect your machine",
+      "CONNECT_BODY": "Download the worker, install it and pair it with the code shown on screen.",
+      "MODELS_TITLE": "The models",
+      "MODELS_BODY": "What is downloaded runs locally with no per-use cost; the rest downloads from here."
+    },
+    "EDITOR_V1": {
+      "PROYECTO_TITLE": "Name or open your project",
+      "PROYECTO_BODY": "Here you pick the canvas format and see whether there are unsaved changes.",
+      "ASSETS_TITLE": "Upload your media",
+      "ASSETS_BODY": "Import videos, images and audio, or bring in what you generated in the tools.",
+      "TIMELINE_TITLE": "Build on the timeline",
+      "TIMELINE_BODY": "Drag the clips, cut with the S key and tune each one in the inspector.",
+      "EXPORTAR_TITLE": "Review and export",
+      "EXPORTAR_BODY": "Play it back, fix it and export. The button enables when there is valid content."
+    },
+    "MIS_MODELOS_V1": {
+      "ROOT_TITLE": "Your models",
+      "ROOT_BODY": "Choose which models your team sees: the active ones show up when generating.",
+      "TABLE_TITLE": "Enable or feature",
+      "TABLE_BODY": "Active makes it available; Featured puts it first in the team lists.",
+      "SAVE_TITLE": "Save the changes",
+      "SAVE_BODY": "The button enables when something changed. It affects the whole tenant."
+    }
   }
 }

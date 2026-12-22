@@ -30,6 +30,8 @@ import { FileAsset } from '@modules/library/interfaces';
 import { LibraryService } from '@modules/library/services';
 import { ServerUrlPipe } from '@pipes/server-url.pipe';
 import { UiIcon } from '@shared/components/ui-icon/ui-icon.component';
+import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
+import { tourSteps } from '@shared/components/guide/guide-tours';
 import { LightingSelectComponent } from '@shared/components/lighting/lighting-select.component';
 import { LookIntensity } from '@shared/components/lighting/lighting-templates';
 import { SplitResizableDirective } from '@shared/components/split-resizable/split-resizable.directive';
@@ -64,6 +66,7 @@ const PROGRESS_EXPECTED_MS = 75_000;
 @Component({
   selector: 'app-image-lab',
   imports: [
+    GuideOverlay,
     FormsModule,
     TranslatePipe,
     Button,
@@ -83,6 +86,32 @@ const PROGRESS_EXPECTED_MS = 75_000;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ImageLabComponent {
+  // ─── Guía contextual ──────────────────────────────────────────
+  protected readonly guideScope = 'image-lab.v1';
+  protected readonly guideSteps = tourSteps(this.guideScope, [
+    {
+      id: 'format',
+      target: '[data-guide="lab-format"]',
+      placement: 'right' as const,
+    },
+    {
+      id: 'prompt',
+      target: '[data-guide="lab-prompt"]',
+      placement: 'right' as const,
+    },
+    {
+      id: 'refs',
+      target: '[data-guide="lab-refs"]',
+      placement: 'right' as const,
+    },
+    {
+      id: 'generate',
+      target: '[data-guide="lab-generate"]',
+      placement: 'right' as const,
+    },
+  ]);
+
+
   private readonly toolsService = inject(ToolsService);
   private readonly libraryService = inject(LibraryService);
   private readonly translate = inject(TranslateService);

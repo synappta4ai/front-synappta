@@ -31,6 +31,8 @@ import { FileAsset } from '@modules/library/interfaces';
 import { LibraryService } from '@modules/library/services';
 import { ServerUrlPipe } from '@pipes/server-url.pipe';
 import { UiIcon } from '@shared/components/ui-icon/ui-icon.component';
+import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
+import { tourSteps } from '@shared/components/guide/guide-tours';
 import { LightingSelectComponent } from '@shared/components/lighting/lighting-select.component';
 import { LIGHTING_TEMPLATES, LookIntensity } from '@shared/components/lighting/lighting-templates';
 import { SplitResizableDirective } from '@shared/components/split-resizable/split-resizable.directive';
@@ -72,6 +74,7 @@ interface LocationViewResult {
 @Component({
   selector: 'app-location',
   imports: [
+    GuideOverlay,
     FormsModule,
     TranslatePipe,
     Button,
@@ -92,6 +95,31 @@ interface LocationViewResult {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LocationComponent implements OnInit {
+  // ─── Guía contextual ──────────────────────────────────────────
+  protected readonly guideScope = 'location.v1';
+  protected readonly guideSteps = tourSteps(this.guideScope, [
+    {
+      id: 'view',
+      target: '[data-guide="loc-view"]',
+      placement: 'right' as const,
+    },
+    {
+      id: 'format',
+      target: '[data-guide="loc-format"]',
+      placement: 'right' as const,
+    },
+    {
+      id: 'prompt',
+      target: '[data-guide="loc-prompt"]',
+      placement: 'right' as const,
+    },
+    {
+      id: 'generate',
+      target: '[data-guide="loc-generate"]',
+      placement: 'right' as const,
+    },
+  ]);
+
   private readonly toolsService = inject(ToolsService);
   private readonly libraryService = inject(LibraryService);
   private readonly translate = inject(TranslateService);

@@ -59,6 +59,8 @@ import { GenerationQueueService } from '@services/generation-queue.service';
 import { Event as Project, Piece } from '@modules/events/interfaces';
 import { ActiveProjectStore } from '@modules/projects/services';
 import { PageContainerComponent, ValidatorErrors } from '@shared/components/index';
+import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
+import { tourSteps } from '@shared/components/guide/guide-tours';
 import { UiIcon } from '@shared/components/ui-icon/ui-icon.component';
 import { AssetEditDialogComponent } from '@shared/components/asset-edit-dialog/asset-edit-dialog';
 import { AutogrowDirective } from '@shared/components/autogrow/autogrow.directive';
@@ -415,6 +417,7 @@ function parseAgentEvent(rawEvent: string): { name: string; data: Record<string,
   imports: [
     FormsModule,
     ReactiveFormsModule,
+    GuideOverlay,
     PageContainerComponent,
     ValidatorErrors,
     UiIcon,
@@ -448,6 +451,32 @@ function parseAgentEvent(rawEvent: string): { name: string; data: Record<string,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AgencyComponent {
+  // ─── Guía contextual ──────────────────────────────────────────
+  protected readonly guideScope = 'agentes.v1';
+  protected readonly guideSteps = tourSteps(this.guideScope, [
+    {
+      id: 'root',
+      target: '[data-guide="ag-root"]',
+      placement: 'bottom' as const,
+    },
+    {
+      id: 'steps',
+      target: '[data-guide="ag-steps"]',
+      placement: 'bottom' as const,
+      done: () => this.phaseIndex() > 0,
+    },
+    {
+      id: 'expert',
+      target: '[data-guide="ag-expert"]',
+      placement: 'right' as const,
+    },
+    {
+      id: 'phase',
+      target: '[data-guide="ag-phase"]',
+      placement: 'right' as const,
+    },
+  ]);
+
   private readonly agencyService = inject(AgencyService);
   private readonly catalog = inject(ModelCatalogService);
   private readonly writingCopilot = inject(WritingCopilotService);

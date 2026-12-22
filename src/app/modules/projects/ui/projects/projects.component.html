@@ -1,4 +1,7 @@
-<app-page-container [title]="'PROJECTS.TITLE' | translate" animate.enter="anim-page">
+<app-page-container
+  [title]="'PROJECTS.TITLE' | translate"
+  animate.enter="anim-page"
+>
   @if (error(); as message) {
     <div class="mb-6">
       <p-message severity="error" [text]="message" [escape]="false" styleClass="w-full" />
@@ -12,10 +15,17 @@
 
   <div class="grid items-start gap-6 lg:grid-cols-3">
     <!-- ─── Projects list ─────────────────────────────────────── -->
-    <div [class.lg:col-span-1]="selectedProject()" [class.lg:col-span-3]="!selectedProject()">
+    <div
+      data-guide="projects-root"
+      [class.lg:col-span-1]="selectedProject()"
+      [class.lg:col-span-3]="!selectedProject()"
+    >
       <p-card>
         <ng-template #header>
-          <div class="flex items-center justify-between border-b border-surface-border px-6 py-4">
+          <div
+            data-guide="proj-new"
+            class="flex items-center justify-between border-b border-surface-border px-6 py-4"
+          >
             <div class="flex items-center gap-3">
               <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-2">
                 <i class="md md-work text-lg text-accent"></i>
@@ -68,7 +78,7 @@
             />
           </div>
         } @else {
-          <div class="flex flex-col gap-2">
+          <div class="flex flex-col gap-2" data-guide="proj-list">
             <div class="mb-2 flex items-center gap-2">
               <p-checkbox
                 [ngModel]="showInactive()"
@@ -238,7 +248,7 @@
               <div class="skel skel-text" aria-hidden="true"></div>
             </div>
           } @else {
-            <p-tabs value="gen" class="projects-tabs">
+            <p-tabs value="gen" class="projects-tabs" data-guide="proj-detail">
               <p-tablist>
                 <p-tab value="gen">{{ 'PROJECTS.TAB_GENERATIONS' | translate }}</p-tab>
                 <p-tab value="res">{{ 'PROJECTS.TAB_RESOURCES' | translate }}</p-tab>
@@ -615,3 +625,5 @@
 
   <p-confirmDialog styleClass="custom-confirm-dialog" />
 </app-page-container>
+
+<app-guide-overlay [scope]="guideScope" [steps]="guideSteps" />

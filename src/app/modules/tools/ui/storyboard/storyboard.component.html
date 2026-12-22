@@ -1,4 +1,4 @@
-<div class="studio-shell h-full" appSplitResizable animate.enter="anim-page">
+<div class="studio-shell h-full" appSplitResizable animate.enter="anim-page" data-guide="sb-root">
   <aside class="studio-left">
     <p class="project-caption" [title]="'TOOLS.STORYBOARD_DESC' | translate">
       <i class="md md-movie"></i> {{ 'TOOLS.STORYBOARD' | translate }}
@@ -35,7 +35,7 @@
     @if (error()) {
         <p-message severity="error" [text]="error()!" />
       }
-      <div class="panel">
+      <div class="panel" data-guide="sb-panels">
         <div class="panel-head">
           <span>
             <i class="md md-grid_view"></i>
@@ -83,7 +83,7 @@
           <span>{{ 'TOOLS.STORYBOARD_PANELS_COUNT' | translate: { count: panelCount() } }}</span>
         </p>
       </div>
-      <div class="panel">
+      <div class="panel" data-guide="sb-prompt">
         <div class="panel-head">
           <label for="storyboard-prompt">{{ 'TOOLS.STORYBOARD_PROMPT_LABEL' | translate }}</label>
         </div>
@@ -97,7 +97,7 @@
         ></textarea>
         <p class="muted small mt-2">{{ 'TOOLS.STORYBOARD_PROMPT_HINT' | translate }}</p>
       </div>
-      <div class="panel">
+      <div class="panel" data-guide="sb-refs">
         <div class="panel-head">
           <span><i class="md md-image"></i> {{ 'TOOLS.STORYBOARD_REFS_LABEL' | translate }}</span>
           <p-button
@@ -218,7 +218,7 @@
     </div>
 
     <div class="pose-generate-bar">
-      <p-button
+      <p-button data-guide="sb-generate"
         [label]="
           generating()
             ? ('TOOLS.GENERATING' | translate)
@@ -303,3 +303,5 @@
     </div>
   </div>
 </div>
+
+<app-guide-overlay [scope]="guideScope" [steps]="guideSteps" />

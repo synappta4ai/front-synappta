@@ -28,6 +28,8 @@ import {
 import { LibraryService } from '@modules/library/services';
 import { ServerUrlPipe } from '@pipes/server-url.pipe';
 import { CameraMovementSelectComponent } from '@shared/components/camera/camera-movement-select.component';
+import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
+import { tourSteps } from '@shared/components/guide/guide-tours';
 import { cameraMovementPrompt } from '@shared/components/camera/camera-movements';
 import { LightingSelectComponent } from '@shared/components/lighting/lighting-select.component';
 import { LookIntensity } from '@shared/components/lighting/lighting-templates';
@@ -157,6 +159,7 @@ function categoryFor(kind: ProhancerAssetKind): string {
 @Component({
   selector: 'app-prohancer',
   imports: [
+    GuideOverlay,
     FormsModule,
     TranslatePipe,
     Button,
@@ -177,6 +180,27 @@ function categoryFor(kind: ProhancerAssetKind): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProhancerComponent {
+  // ─── Guía contextual ──────────────────────────────────────────
+  protected readonly guideScope = 'prohancer.v1';
+  protected readonly guideSteps = tourSteps(this.guideScope, [
+    {
+      id: 'prompt',
+      target: '[data-guide="pro-prompt"]',
+      placement: 'right' as const,
+    },
+    {
+      id: 'assets',
+      target: '[data-guide="pro-assets"]',
+      placement: 'right' as const,
+    },
+    {
+      id: 'generate',
+      target: '[data-guide="pro-generate"]',
+      placement: 'right' as const,
+    },
+  ]);
+
+
   private readonly prohancer = inject(ProhancerService);
   private readonly library = inject(LibraryService);
   private readonly translate = inject(TranslateService);

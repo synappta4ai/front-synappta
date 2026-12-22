@@ -37,6 +37,8 @@ import { CoverflowComponent } from '@shared/components/coverflow/coverflow.compo
 import { ImgFadeDirective } from '@shared/components/img-fade/img-fade.directive';
 import { VideoFrameDirective } from '@shared/components/video-frame/video-frame.directive';
 import { PageContainerComponent } from '@shared/components/page-container/page-container.component';
+import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
+import { tourSteps } from '@shared/components/guide/guide-tours';
 import { downloadRemoteFile } from '@utils/download-url';
 
 /** Clasificación de la biblioteca: medios por MIME + secciones de assets. */
@@ -101,6 +103,7 @@ const INGREDIENTS_VISIBLE = 3;
     SendToEditorButtonComponent,
     CoverflowComponent,
     TranslatePipe,
+    GuideOverlay,
   ],
   providers: [ServerUrlPipe],
   templateUrl: './resources.component.html',
@@ -108,6 +111,27 @@ const INGREDIENTS_VISIBLE = 3;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ResourcesComponent {
+  // ─── Guía contextual ──────────────────────────────────────────
+  protected readonly guideScope = 'resources.v1';
+  protected readonly guideSteps = tourSteps(this.guideScope, [
+    {
+      id: 'toolbar',
+      target: '[data-guide="res-toolbar"]',
+      placement: 'bottom' as const,
+      done: () => this.total() > 0,
+    },
+    {
+      id: 'tabs',
+      target: '[data-guide="res-tabs"]',
+      placement: 'bottom' as const,
+    },
+    {
+      id: 'coverflow',
+      target: '[data-guide="res-coverflow"]',
+      placement: 'top' as const,
+    },
+  ]);
+
   private readonly libraryService = inject(LibraryService);
   /** Trazabilidad: qué modelo/usuario/costo hay detrás de un recurso. */
   private readonly agencyService = inject(AgencyService);

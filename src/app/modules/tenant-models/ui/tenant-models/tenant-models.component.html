@@ -1,10 +1,10 @@
-<app-page-container animate.enter="anim-page">
+<app-page-container data-guide="models-root" animate.enter="anim-page">
   <div class="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-surface-border pb-4">
     <div>
       <h1 class="text-[1.75rem] font-bold text-ink">{{ 'TENANT_MODELS.TITLE' | translate }}</h1>
       <p class="text-sm text-ink-muted-on-dark">{{ 'TENANT_MODELS.DESC' | translate }}</p>
     </div>
-    <p-button
+    <p-button data-guide="models-save"
       [label]="'TENANT_MODELS.SAVE' | translate"
       icon="md md-save"
       size="small"
@@ -60,7 +60,7 @@
       />
     </div>
 
-    <p-table
+    <p-table data-guide="models-table"
       [value]="visibleRows()"
       dataKey="name"
       styleClass="w-full"
@@ -161,3 +161,5 @@
     }
   }
 </app-page-container>
+
+<app-guide-overlay [scope]="guideScope" [steps]="guideSteps" />
