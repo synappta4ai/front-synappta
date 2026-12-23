@@ -305,24 +305,29 @@ import { GuideRect, GuideStep } from './guide.types';
         pointer-events: none;
       }
 
+      :host {
+        --guide-warm: #ffb100;
+      }
+
       .guide-fab {
         pointer-events: auto;
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        height: 38px;
-        padding: 0 15px 0 12px;
-        border: 1px solid rgb(231 254 100 / 70%);
+        height: 52px;
+        padding: 0 30px 0 24px;
+        border: none;
         border-radius: var(--radius-full);
-        background: rgb(231 254 100 / 14%);
-        color: var(--color-accent);
-        font: inherit;
-        font-size: 12.5px;
-        font-weight: 700;
+        background: var(--guide-warm, #ffb100);
+        color: #14161a;
+        font-family: inherit;
+        font-size: 16.5px;
+        font-weight: 800;
         letter-spacing: 0.01em;
         cursor: pointer;
-        backdrop-filter: blur(8px);
-        box-shadow: 0 8px 22px -10px rgb(0 0 0 / 70%);
+        box-shadow:
+          0 0 0 1px rgb(255 177 0 / 55%),
+          0 14px 34px -10px rgb(255 177 0 / 85%);
         transition:
           transform 0.15s ease,
           background 0.15s ease,
@@ -336,15 +341,23 @@ import { GuideRect, GuideStep } from './guide.types';
         height: 18px;
         border: 1.5px solid currentColor;
         border-radius: var(--radius-full);
-        font-size: 11px;
+        font-size: 13px;
         font-weight: 800;
         line-height: 1;
       }
 
       .guide-fab:hover {
         transform: translateY(-1px);
-        background: rgb(231 254 100 / 24%);
-        box-shadow: 0 12px 26px -10px rgb(0 0 0 / 80%);
+        filter: brightness(1.06);
+        box-shadow:
+          0 0 0 1px rgb(255 177 0 / 70%),
+          0 18px 40px -10px rgb(255 177 0 / 95%);
+      }
+
+      /* El botón se puede mover: queda donde el usuario lo deje. */
+      .guide-fab.is-free {
+        position: fixed;
+        margin: 0;
       }
 
       .guide-fab:focus-visible {
@@ -387,8 +400,16 @@ import { GuideRect, GuideStep } from './guide.types';
         <button
           class="guide-fab"
           type="button"
+          [class.is-free]="!!fabPos()"
+          [style.left.px]="fabPos()?.left"
+          [style.top.px]="fabPos()?.top"
           [attr.aria-label]="'GUIDE.LABEL' | translate"
-          (click)="reopen()"
+          (click)="onFabClick($event)"
+          (dblclick)="resetFabPos($event)"
+          (pointerdown)="onFabDown($event)"
+          (pointermove)="onFabMove($event)"
+          (pointerup)="onFabUp($event)"
+          (pointercancel)="onFabUp($event)"
         >
           <span class="q">?</span>
           <span>{{ 'GUIDE.LABEL' | translate }}</span>
@@ -487,6 +508,10 @@ export class GuideOverlay {
   protected readonly rect = signal<GuideRect | null>(null);
   /** Posición elegida por el usuario al arrastrar (null = automática). */
   private readonly manualPos = signal<{ top: number; left: number } | null>(null);
+  /** Posición del botón flotante cuando el usuario lo arrastra. */
+  protected readonly fabPos = signal<{ left: number; top: number } | null>(null);
+  private fabGrab: { x: number; y: number; left: number; top: number } | null = null;
+  private fabMoved = false;
   protected readonly dragging = signal(false);
   private readonly welcomeDismissed = signal(false);
   /** Cartel de bienvenida: solo si no arrancó, no terminó y no lo cerró. */
@@ -540,6 +565,7 @@ export class GuideOverlay {
 
     // Posición arrastrada por el usuario: se recuerda por módulo.
     effect(() => {
+      this.restoreFabPos();
       const key = this.posKey();
       if (!key || this.manualPos()) return;
       try {
@@ -607,8 +633,83 @@ export class GuideOverlay {
     }
   }
 
+  // ─── Botón flotante arrastrable ────────────────────────────────
+  protected onFabDown(ev: PointerEvent): void {
+    if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+    const el = ev.currentTarget as HTMLElement;
+    const rect = el.getBoundingClientRect();
+    this.fabGrab = { x: ev.clientX, y: ev.clientY, left: rect.left, top: rect.top };
+    this.fabMoved = false;
+    el.setPointerCapture?.(ev.pointerId);
+    ev.preventDefault();
+  }
+
+  protected onFabMove(ev: PointerEvent): void {
+    const g = this.fabGrab;
+    if (!g) return;
+    const dx = ev.clientX - g.x;
+    const dy = ev.clientY - g.y;
+    if (!this.fabMoved && Math.hypot(dx, dy) < 4) return;
+    this.fabMoved = true;
+    const el = ev.currentTarget as HTMLElement;
+    const w = el.offsetWidth || 150;
+    const h = el.offsetHeight || 44;
+    const vw = this.vw() || window.innerWidth;
+    const vh = this.vh() || window.innerHeight;
+    this.fabPos.set({
+      left: Math.round(this.clamp(g.left + dx, 8, Math.max(8, vw - w - 8))),
+      top: Math.round(this.clamp(g.top + dy, 8, Math.max(8, vh - h - 8))),
+    });
+  }
+
+  protected onFabUp(ev: PointerEvent): void {
+    (ev.currentTarget as HTMLElement).releasePointerCapture?.(ev.pointerId);
+    this.fabGrab = null;
+    const p = this.fabPos();
+    if (this.fabMoved && p) {
+      try {
+        localStorage.setItem(`synappta.guide.fabpos.${this.scope()}`, JSON.stringify(p));
+      } catch {
+        /* modo privado */
+      }
+    }
+  }
+
+  /** Un arrastre no abre la guía: solo el clic seco. */
+  protected onFabClick(ev: MouseEvent): void {
+    if (this.fabMoved) {
+      this.fabMoved = false;
+      ev.preventDefault();
+      return;
+    }
+    this.reopen();
+  }
+
+  protected resetFabPos(ev: MouseEvent): void {
+    ev.stopPropagation();
+    this.fabPos.set(null);
+    try {
+      localStorage.removeItem(`synappta.guide.fabpos.${this.scope()}`);
+    } catch {
+      /* modo privado */
+    }
+  }
+
   private clamp(v: number, min: number, max: number): number {
     return Math.min(Math.max(v, min), max);
+  }
+
+  private restoreFabPos(): void {
+    try {
+      const raw = localStorage.getItem(`synappta.guide.fabpos.${this.scope()}`);
+      if (!raw) return;
+      const p = JSON.parse(raw) as { left: number; top: number };
+      if (typeof p?.left === 'number' && typeof p?.top === 'number') {
+        this.fabPos.set({ left: p.left, top: p.top });
+      }
+    } catch {
+      /* posición corrupta: se ignora */
+    }
   }
 
   private posKey(): string {

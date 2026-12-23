@@ -2900,6 +2900,26 @@
       "TABLE_BODY": "Activo lo deja disponible; Destacado lo pone primero en las listas del equipo.",
       "SAVE_TITLE": "Guarda los cambios",
       "SAVE_BODY": "El botón se activa cuando hay algo distinto. Afecta a todo el equipo del tenant."
+    },
+    "AGENTE_WRITING_V1": {
+      "TYPE_TITLE": "Elige el tipo de video",
+      "TYPE_BODY": "Comercial corto o largo, historia corta o larga. Define la estructura del guion.",
+      "IDEA_TITLE": "Cuenta tu idea",
+      "IDEA_BODY": "Una línea basta, o sube el documento completo. De aquí sale el guion.",
+      "PARAMS_TITLE": "Ajusta los parámetros",
+      "PARAMS_BODY": "Duración, relación de aspecto, entregas, tomas, cortes, audio, fps e idioma.",
+      "ASSETS_TITLE": "Suma insumos",
+      "ASSETS_BODY": "Personaje, producto, locación o música. Cada uno recibe una etiqueta @ para citarlo.",
+      "GENERATE_TITLE": "Genera los prompts",
+      "GENERATE_BODY": "El agente arma un prompt por toma con lenguaje cinematográfico."
+    },
+    "AGENTE_INFOPRODUCTO_V1": {
+      "MODE_TITLE": "Modo de trabajo",
+      "MODE_BODY": "Copiar un video de referencia o armar el formato desde cero.",
+      "REF_TITLE": "Sube la referencia",
+      "REF_BODY": "Un video o un enlace. El cerebro analiza lo que se ve y lo que se dice.",
+      "BRAIN_TITLE": "Elige el cerebro",
+      "BRAIN_BODY": "Define cómo se analiza la referencia y qué estilo de guion propone."
     }
   }
 }

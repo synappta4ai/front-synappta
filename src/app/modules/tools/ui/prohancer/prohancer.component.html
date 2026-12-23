@@ -235,6 +235,7 @@
         <div class="pose-empty">
           <i class="md md-text_fields"></i>
           <span>{{ 'TOOLS.PROHANCER_DESC' | translate }}</span>
+          <app-guide-pill [scope]="guideScope" (open)="openGuide()" />
         </div>
       } @else {
         <div class="prohancer-toolbar">
@@ -376,4 +377,4 @@
   </div>
 </div>
 
-<app-guide-overlay [scope]="guideScope" [steps]="guideSteps" />
+<app-guide-overlay [scope]="guideScope" [steps]="guideSteps" [showFab]="false" />

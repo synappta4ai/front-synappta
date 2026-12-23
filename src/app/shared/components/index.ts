@@ -16,6 +16,7 @@ export * from './ui-icon/ui-icon.component';
 export * from './guide/guide.service';
 export * from './guide/guide.types';
 export * from './guide/guide-tours';
+export * from './guide/guide-pill.component';
 export * from './guide/guide-overlay.component';
 export * from './guide/guide-checklist.component';
 export * from './autogrow/autogrow.directive';

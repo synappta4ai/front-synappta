@@ -871,10 +871,7 @@
             <i class="md md-videocam text-4xl" aria-hidden="true"></i>
             <p class="viewer-placeholder__title">{{ 'STUDIO.EMPTY_VIEWER_TITLE' | translate }}</p>
             @if (!guideActive()) {
-              <button class="guide-inline" type="button" (click)="openGuide()">
-                <span class="guide-inline__q">?</span>
-                <span>{{ 'GUIDE.LABEL' | translate }}</span>
-              </button>
+              <app-guide-pill [scope]="guideScope" (open)="openGuide()" />
             }
           </div>
         </div>
@@ -1625,6 +1622,7 @@
 
   <!-- Guía contextual: coach marks anclados (capa 2). No bloquea la UI. -->
   <app-guide-overlay
+  [showFab]="false"
   [welcomeTitle]="'STUDIO.GUIDE.WELCOME_TITLE' | translate"
   [welcomeBody]="'STUDIO.GUIDE.WELCOME_BODY' | translate" [scope]="guideScope" [steps]="guideSteps" [showFab]="false" />
 </div>

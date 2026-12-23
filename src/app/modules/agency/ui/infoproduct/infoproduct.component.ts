@@ -40,6 +40,8 @@ import {
 import { InfoproductService, ModelCatalogService } from '@modules/agency/services';
 import { GenerationQueueService } from '@services/generation-queue.service';
 import { CameraMovementSelectComponent } from '@shared/components/camera/camera-movement-select.component';
+import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
+import { tourSteps } from '@shared/components/guide/guide-tours';
 import { cameraMovementPrompt } from '@shared/components/camera/camera-movements';
 import { LightingSelectComponent } from '@shared/components/lighting/lighting-select.component';
 import { LookIntensity } from '@shared/components/lighting/lighting-templates';
@@ -74,6 +76,7 @@ const FALLBACK_RESOLUTIONS = ['480p', '720p', '1080p'];
 @Component({
   selector: 'app-infoproduct',
   imports: [
+    GuideOverlay,
     FormsModule,
     TranslatePipe,
     Button,
@@ -95,6 +98,26 @@ const FALLBACK_RESOLUTIONS = ['480p', '720p', '1080p'];
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InfoproductComponent implements OnDestroy {
+  // ─── Guía contextual (agente Infoproducto) ────────────────────
+  protected readonly guideScope = 'agente-infoproducto.v1';
+  protected readonly guideSteps = tourSteps(this.guideScope, [
+    {
+      id: 'mode',
+      target: '[data-guide="ip-mode"]',
+      placement: 'bottom' as const,
+    },
+    {
+      id: 'ref',
+      target: '[data-guide="ip-ref"]',
+      placement: 'right' as const,
+    },
+    {
+      id: 'brain',
+      target: '[data-guide="ip-brain"]',
+      placement: 'right' as const,
+    },
+  ]);
+
   private readonly infoproduct = inject(InfoproductService);
   private readonly library = inject(LibraryService);
   private readonly catalog = inject(ModelCatalogService);

@@ -38,6 +38,8 @@ import {
 import { GenerationQueueService } from '@services/generation-queue.service';
 import { LibraryService } from '@modules/library/services';
 import { CameraMovementSelectComponent } from '@shared/components/camera/camera-movement-select.component';
+import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
+import { tourSteps } from '@shared/components/guide/guide-tours';
 import { CompactNumberComponent } from '@shared/components/compact-param/compact-number.component';
 import { CompactSelectComponent } from '@shared/components/compact-param/compact-select.component';
 import { cameraMovementPrompt } from '@shared/components/camera/camera-movements';
@@ -106,6 +108,7 @@ function excerptOf(text: string): string {
 @Component({
   selector: 'app-writing-copilot',
   imports: [
+    GuideOverlay,
     FormsModule,
     TranslatePipe,
     Button,
@@ -126,6 +129,36 @@ function excerptOf(text: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WritingCopilotComponent implements OnDestroy {
+  // ─── Guía contextual (agente Asistente de escritura) ──────────
+  protected readonly guideScope = 'agente-writing.v1';
+  protected readonly guideSteps = tourSteps(this.guideScope, [
+    {
+      id: 'type',
+      target: '[data-guide="wc-type"]',
+      placement: 'bottom' as const,
+    },
+    {
+      id: 'idea',
+      target: '[data-guide="wc-idea"]',
+      placement: 'right' as const,
+    },
+    {
+      id: 'params',
+      target: '[data-guide="wc-params"]',
+      placement: 'top' as const,
+    },
+    {
+      id: 'assets',
+      target: '[data-guide="wc-assets"]',
+      placement: 'top' as const,
+    },
+    {
+      id: 'generate',
+      target: '[data-guide="wc-generate"]',
+      placement: 'top' as const,
+    },
+  ]);
+
   private readonly copilot = inject(WritingCopilotService);
   private readonly catalog = inject(ModelCatalogService);
   private readonly library = inject(LibraryService);

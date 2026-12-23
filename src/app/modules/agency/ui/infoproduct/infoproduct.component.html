@@ -35,7 +35,7 @@
 
       <div class="flex flex-col gap-6">
       <!-- Switch: video de referencia ↔ formato -->
-      <div class="flex flex-wrap items-center gap-4 rounded-xl border border-surface-border bg-surface-2 px-4 py-3">
+      <div class="flex flex-wrap items-center gap-4 rounded-xl border border-surface-border bg-surface-2 px-4 py-3" data-guide="ip-mode">
         <span
           class="text-xs font-bold"
           [class.text-ink-on-dark]="!useFormat()"
@@ -108,7 +108,7 @@
             <span class="text-xs font-bold text-ink-on-dark">
               {{ 'VIDEOMACHINE.UPLOAD_LABEL' | translate }}
             </span>
-            <div class="flex flex-wrap items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3" data-guide="ip-ref">
               <label
                 for="vmVideoFile"
                 class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs font-bold text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.98]"
@@ -160,7 +160,7 @@
           </div>
         </div>
 
-        <div class="flex max-w-md flex-col gap-2">
+        <div class="flex max-w-md flex-col gap-2" data-guide="ip-brain">
           <label for="vmBrain" class="text-xs font-bold text-ink-on-dark">
             {{ 'VIDEOMACHINE.BRAIN_LABEL' | translate }}
           </label>
@@ -879,3 +879,5 @@
     }
   }
 </div>
+
+<app-guide-overlay [scope]="guideScope" [steps]="guideSteps" />

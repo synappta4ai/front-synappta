@@ -18,7 +18,7 @@ interface HeroClip {
 }
 
 /** Se elige uno al azar por visita: cada quien recorre una pieza distinta. */
-const HERO_CLIPS: readonly HeroClip[] = Array.from({length: 10}, (_, i) => {
+const HERO_CLIPS: readonly HeroClip[] = Array.from({length: 8}, (_, i) => {
   const n = String(i + 1).padStart(2, '0');
   return {video: `/Media/hero/hero-${n}.mp4`, poster: `/Media/hero/hero-${n}.webp`};
 });
@@ -89,12 +89,12 @@ export class HomeComponent implements AfterViewInit {
     {
       index: '01',
       title: 'Escribí la idea',
-      text: 'Un brief, un guion o dos líneas de lo que querés contar. Elegís formato, duración y cuántas tomas.',
+      text: 'Un brief, un guion o dos líneas de lo que quieres contar. Eliges formato, duración y cuántas tomas.',
     },
     {
       index: '02',
       title: 'El cerebro dirige',
-      text: 'El agente escribe las tomas y elige plano, lente, luz y look. Vos revisás y ajustás, toma por toma.',
+      text: 'El agente escribe las tomas y elige plano, lente, luz y look. Tú revisas y ajustas, toma por toma.',
     },
     {
       index: '03',
@@ -103,7 +103,7 @@ export class HomeComponent implements AfterViewInit {
     },
     {
       index: '04',
-      title: 'Generá y entregá',
+      title: 'Genera y entrega',
       text: 'Los modelos más potentes de imagen y video, cola de generación, timeline propio y exportación.',
     },
   ];
