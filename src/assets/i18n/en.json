@@ -2899,6 +2899,26 @@
       "TABLE_BODY": "Active makes it available; Featured puts it first in the team lists.",
       "SAVE_TITLE": "Save the changes",
       "SAVE_BODY": "The button enables when something changed. It affects the whole tenant."
+    },
+    "AGENTE_WRITING_V1": {
+      "TYPE_TITLE": "Pick the video type",
+      "TYPE_BODY": "Short or long commercial, short or long story. It shapes the script structure.",
+      "IDEA_TITLE": "Tell your idea",
+      "IDEA_BODY": "One line is enough, or upload the whole doc. The script comes from here.",
+      "PARAMS_TITLE": "Set the parameters",
+      "PARAMS_BODY": "Duration, aspect ratio, deliverables, takes, cuts, audio, fps and language.",
+      "ASSETS_TITLE": "Add assets",
+      "ASSETS_BODY": "Character, product, location or music. Each one gets an @ tag you cite in the prompt.",
+      "GENERATE_TITLE": "Generate the prompts",
+      "GENERATE_BODY": "The agent builds one prompt per take in cinematic language."
+    },
+    "AGENTE_INFOPRODUCTO_V1": {
+      "MODE_TITLE": "Working mode",
+      "MODE_BODY": "Copy a reference video or build the format from scratch.",
+      "REF_TITLE": "Upload the reference",
+      "REF_BODY": "A video or a link. The brain reads what is shown and what is said.",
+      "BRAIN_TITLE": "Pick the brain",
+      "BRAIN_BODY": "It defines how the reference is read and what script style it proposes."
     }
   }
 }

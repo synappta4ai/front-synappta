@@ -31,6 +31,8 @@ import { LibraryService } from '@modules/library/services';
 import { ServerUrlPipe } from '@pipes/server-url.pipe';
 import { UiIcon } from '@shared/components/ui-icon/ui-icon.component';
 import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
+import { GuidePillComponent } from '@shared/components/guide/guide-pill.component';
+import { GuideService } from '@shared/components/guide/guide.service';
 import { tourSteps } from '@shared/components/guide/guide-tours';
 import { LightingSelectComponent } from '@shared/components/lighting/lighting-select.component';
 import { LookIntensity } from '@shared/components/lighting/lighting-templates';
@@ -67,6 +69,7 @@ const PROGRESS_EXPECTED_MS = 75_000;
   selector: 'app-image-lab',
   imports: [
     GuideOverlay,
+    GuidePillComponent,
     FormsModule,
     TranslatePipe,
     Button,
@@ -86,6 +89,11 @@ const PROGRESS_EXPECTED_MS = 75_000;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ImageLabComponent {
+  private readonly guide = inject(GuideService);
+
+  protected openGuide(): void {
+    this.guide.start(this.guideScope, this.guideSteps);
+  }
   // ─── Guía contextual ──────────────────────────────────────────
   protected readonly guideScope = 'image-lab.v1';
   protected readonly guideSteps = tourSteps(this.guideScope, [

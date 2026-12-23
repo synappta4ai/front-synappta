@@ -36,7 +36,7 @@
               </p>
             </div>
           </div>
-          <div class="flex w-full flex-col gap-1 sm:w-72">
+          <div class="flex w-full flex-col gap-1 sm:w-72" data-guide="wc-type">
             <label
               for="wcVideoType"
               class="text-xs font-bold"
@@ -65,7 +65,7 @@
       </ng-template>
 
       <div class="flex flex-col gap-5">
-        <div class="flex flex-col gap-2">
+        <div class="flex flex-col gap-2" data-guide="wc-idea">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <label for="wcIdea" class="text-xs font-bold text-ink-on-dark">
               {{ 'VIDEOMACHINE.WRITE_IDEA_LABEL' | translate }}
@@ -102,6 +102,7 @@
         </div>
 
         <div
+          data-guide="wc-params"
           class="grid auto-rows-fr grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] items-stretch gap-2 [&>app-camera-movement-select>button]:w-full [&>app-camera-movement-select]:min-w-0 [&>app-compact-number]:min-w-0 [&>app-compact-number>button]:w-full [&>app-compact-select]:min-w-0 [&>app-compact-select>button]:w-full [&>app-lighting-select]:min-w-0 [&>app-lighting-select>button]:w-full"
         >
           <app-lighting-select
@@ -284,7 +285,10 @@
           </div>
         </details>
 
-        <div class="flex flex-col gap-3 border-t border-surface-border pt-5">
+        <div
+          data-guide="wc-assets"
+          class="flex flex-col gap-3 border-t border-surface-border pt-5"
+        >
           <div class="flex flex-wrap items-center justify-between gap-3">
             <span class="text-xs font-bold text-ink-on-dark">
               {{ 'VIDEOMACHINE.WRITE_ASSETS' | translate }}
@@ -371,7 +375,10 @@
           }
         </div>
 
-        <div class="flex flex-wrap items-center gap-3 border-t border-surface-border pt-5">
+        <div
+          data-guide="wc-generate"
+          class="flex flex-wrap items-center gap-3 border-t border-surface-border pt-5"
+        >
           <p-button
             [label]="
               (sending() ? 'VIDEOMACHINE.WRITE_SENDING' : 'VIDEOMACHINE.WRITE_GENERATE') | translate
@@ -847,3 +854,5 @@
     </p-card>
   }
 </div>
+
+<app-guide-overlay [scope]="guideScope" [steps]="guideSteps" />
