@@ -1,12 +1,13 @@
 {
   "name": "front-synapta",
-  "version": "1.30.0",
+  "version": "1.31.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "start:dev": "ng serve --configuration dev",
     "start:local": "ng serve --configuration local",
     "env": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning scripts/generate-env.ts",
+    "postinstall": "node scripts/patch-primeng-toast.mjs",
     "prebuild": "npm run env",
     "build": "ng build",
     "prebuild:dev": "npm run env",
