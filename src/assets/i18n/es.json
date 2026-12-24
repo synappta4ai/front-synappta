@@ -882,6 +882,13 @@
       "ERROR_SAVE_PHOTO": "No se pudo guardar la foto.",
       "ERROR_UPLOAD_PHOTO": "No se pudo subir la imagen.",
       "ERROR_REMOVE_PHOTO": "No se pudo quitar la foto."
+    },
+    "UI_STATE": {
+      "LOADING": "Cargando",
+      "EMPTY_TITLE": "Sin contenido",
+      "ERROR_TITLE": "No pudimos cargar esto",
+      "SHOW_DETAIL": "Ver detalle",
+      "HIDE_DETAIL": "Ocultar detalle"
     }
   },
   "AUTH": {
@@ -1376,7 +1383,9 @@
       "CANCEL_DOWNLOAD": "Cancelar",
       "DELETE_WEIGHTS": "Eliminar pesos",
       "SHOW_PATH": "Ruta en disco",
-      "CONFIRM_DELETE_WORKER_MODEL": "¿Eliminar los pesos de \"{{model}}\"? No se podrán usar para generar hasta que se descarguen de nuevo."
+      "CONFIRM_DELETE_WORKER_MODEL": "¿Eliminar los pesos de \"{{model}}\"? No se podrán usar para generar hasta que se descarguen de nuevo.",
+      "NO_TENANT_TITLE": "Elegí un cliente para empezar",
+      "NO_TENANT_MESSAGE": "Los modelos, credenciales y ajustes se administran por cliente. Elegí uno en el selector de arriba a la derecha."
     },
     "VIDEOS": {
       "TITLE": "Videos generados",
@@ -1751,7 +1760,18 @@
         "ASSIGN": "No se pudo asignar el recurso al proyecto.",
         "DELETE": "No se pudo eliminar el recurso."
       }
-    }
+    },
+    "UPLOAD_RENAME": {
+      "TITLE": "Nombrar antes de subir",
+      "DESC": "Puedes cambiar el nombre de cada archivo. Así lo vas a encontrar después en Recursos.",
+      "NAME_LABEL": "Nombre del recurso",
+      "ORIGINAL": "Archivo original",
+      "CONFIRM": "Subir {{count}} archivo(s)",
+      "CANCEL": "Cancelar"
+    },
+    "CARD_UNTITLED": "{{kind}} sin nombre",
+    "LOAD_ERROR_TITLE": "No pudimos cargar los recursos",
+    "RETRY": "Reintentar"
   },
   "AGENCY": {
     "HISTORY": {
@@ -1821,7 +1841,8 @@
         "NO_PAYLOAD": "Esta generación no tiene payload de origen para reutilizar.",
         "RATING": "No se pudo guardar la calificación.",
         "RATING_CLEAR": "No se pudo limpiar la calificación."
-      }
+      },
+      "LOAD_ERROR_TITLE": "No pudimos cargar tus generaciones"
     },
     "REAL_ESTATE": {
       "TITLE": "Agente · Flujo Inmobiliaria",
@@ -2268,7 +2289,7 @@
     "STATUS_QUEUED": "En cola",
     "STATUS_RUNNING": "Generando",
     "STATUS_SUCCEEDED": "Listo",
-    "STATUS_FAILED": "Error",
+    "STATUS_FAILED": "No se generó",
     "STATUS_CANCELLED": "Cancelado",
     "DISPATCH_BRIDGE": "Mi GPU",
     "DISPATCH_BRIDGE_TITLE": "Corrió en tu GPU emparejada (bridge): el job salió de tu máquina",

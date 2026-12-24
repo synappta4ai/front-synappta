@@ -2954,7 +2954,7 @@ main:has(> app-prohancer) {
   border-bottom: 0;
   background: transparent;
   color: var(--color-accent-ink);
-  font-size: 9px;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   cursor: pointer;
@@ -3605,7 +3605,7 @@ main:has(> app-prohancer) {
   background: transparent;
   color: var(--st-muted);
   cursor: pointer;
-  font-size: 9px;
+  font-size: 0.6875rem;
 }
 
 .studio-shell .mention-chip-x:hover {
@@ -4679,10 +4679,10 @@ main:has(> app-prohancer) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 28px;
+  min-height: 2.25rem;
   padding: 2px 10px;
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: 0.75rem;
   font-weight: 700;
   white-space: nowrap;
   color: var(--st-text-2);
@@ -4708,7 +4708,7 @@ main:has(> app-prohancer) {
 }
 
 .studio-shell .day-chip-count {
-  font-size: 10px;
+  font-size: 0.75rem;
   font-weight: 700;
   border-radius: var(--radius-full);
   padding: 1px 6px;
@@ -4723,7 +4723,7 @@ main:has(> app-prohancer) {
 
 .studio-shell .reel-day-hint {
   padding: 8px;
-  font-size: 11px;
+  font-size: 0.75rem;
   color: var(--st-text-2);
   text-align: center;
 }
@@ -4830,7 +4830,7 @@ main:has(> app-prohancer) {
   border-bottom: 0;
   background: transparent;
   color: var(--st-accent);
-  font-size: 9px;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   cursor: pointer;
@@ -4853,7 +4853,7 @@ main:has(> app-prohancer) {
   border-radius: var(--radius-lg);
   background: var(--st-panel-2);
   color: var(--st-muted);
-  font-size: 9px;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   padding: 2px 9px;
@@ -6556,7 +6556,7 @@ textarea[appAutogrow] {
   color: #f5f5f5;
   border: 1px solid rgb(255 255 255 / 14%);
   backdrop-filter: blur(8px);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -6605,7 +6605,7 @@ textarea[appAutogrow] {
 
 .cf-card__subtitle {
   margin: 0;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--color-ink-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -6622,7 +6622,7 @@ textarea[appAutogrow] {
   padding: 0.1rem 0.4rem;
   border-radius: var(--radius-full);
   background: rgb(255 255 255 / 9%);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   color: var(--color-ink-muted);
   white-space: nowrap;
 }
@@ -6662,7 +6662,7 @@ textarea[appAutogrow] {
   }
 
   .cf-card__meta {
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
   }
 }
 
@@ -6716,7 +6716,7 @@ textarea[appAutogrow] {
   align-items: baseline;
   gap: 0.35rem;
   min-width: 0;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   line-height: 1.35;
   color: var(--color-ink-muted);
 }
@@ -6746,7 +6746,7 @@ textarea[appAutogrow] {
   margin: 0.15rem 0 0;
   padding-top: 0.3rem;
   border-top: 1px solid var(--color-surface-border);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   line-height: 1.35;
   color: var(--color-ink);
   display: -webkit-box;
@@ -6785,7 +6785,7 @@ textarea[appAutogrow] {
   display: flex;
   align-items: center;
   gap: 0.2rem;
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   line-height: 1.2;
   color: var(--color-ink-muted);
   text-transform: uppercase;
@@ -6796,7 +6796,7 @@ textarea[appAutogrow] {
 }
 
 .cf-card__cell .lbl i {
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   opacity: 0.8;
 }
 
@@ -6823,7 +6823,7 @@ textarea[appAutogrow] {
   background: transparent;
   color: var(--color-ink-muted);
   font: inherit;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-style: italic;
   text-align: left;
   cursor: pointer;
@@ -6851,11 +6851,11 @@ textarea[appAutogrow] {
 }
 
 .cf-card__grid--4 .cf-card__cell .val {
-  font-size: 0.65rem;
+  font-size: 0.6875rem;
 }
 
 .cf-card__grid--4 .cf-card__cell .lbl {
-  font-size: 0.575rem;
+  font-size: 0.6875rem;
 }
 
 /* ── Indicador de ubicación del navbar ────────────────────────────────────
@@ -6882,7 +6882,7 @@ textarea[appAutogrow] {
 }
 
 .nav-location__group {
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-ink-muted);
@@ -6987,3 +6987,37 @@ html.lenis body {
     scroll-behavior: auto;
   }
 }
+
+/* ─── Área táctil mínima (DESIGN.md §5) ───────────────────────────────────
+   Controles que median menos de 32 px de alto medidos en el navegador
+   (auditoría 2026-12-24). Se agranda el área interactiva sin tocar el
+   aspecto: el padding es el que crece, no la tipografía. */
+.studio-shell .reel-day-head {
+  min-height: 2.25rem;
+}
+
+.provider-badge {
+  min-width: 2rem;
+  min-height: 2rem;
+}
+
+.panel-head.as-btn {
+  min-height: 2rem;
+}
+
+.rating-check,
+.rating-redo {
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+}
+
+
+/* La guía contextual no debe tapar los diálogos modales: el FAB flotaba por
+   encima del modal de nombrado y de cualquier p-dialog. */
+body:has(.p-dialog-mask) .guide-welcome-layer,
+body:has(.p-dialog-mask) .guide-fab-layer,
+body:has(.p-dialog-mask) .guide-pill {
+  visibility: hidden;
+  pointer-events: none;
+}
+

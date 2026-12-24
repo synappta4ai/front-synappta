@@ -417,7 +417,7 @@
 }
 
 .lighting-pill-label {
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -567,18 +567,19 @@
 }
 
 .look-intensity-step {
-  padding: 0.2rem 0.4rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
   border: 0;
   border-radius: var(--radius-full);
   background: transparent;
   color: var(--color-ink-muted-on-dark);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.02em;
   cursor: pointer;
   transition:
-    background-color 0.15s var(--ease-app),
-    color 0.15s var(--ease-app);
+    background-color var(--dur-1) var(--ease-app),
+    color var(--dur-1) var(--ease-app);
 }
 
 .look-intensity-step:hover,

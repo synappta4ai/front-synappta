@@ -189,6 +189,9 @@ export class NavBarComponent {
     },
     { path: '/admin/papelera', label: 'ADMIN.CONSOLE.MENU_TRASH', icon: 'md md-delete', group: 'admin' },
     { path: '/admin/tenants', label: 'ADMIN.CONSOLE.MENU_TENANTS', icon: 'md md-business', group: 'admin' },
+    // Pantallas del admin del tenant que hasta ahora solo existían por URL.
+    { path: '/mis-modelos', label: 'TENANT_MODELS.TITLE', icon: 'md md-tune', group: 'admin' },
+    { path: '/gpu', label: 'GPU.TITLE', icon: 'md md-computer', group: 'admin' },
   ];
 
   /** Destino actual (el prefijo más largo que matchee la URL). */
@@ -295,6 +298,8 @@ export class NavBarComponent {
     // Secciones de la consola Admin, agrupadas bajo el menú /admin.
     const adminItems: MenuItem[] = [
       { label: t('ADMIN.CONSOLE.MENU_MODELS'), icon: 'md md-memory', routerLink: '/admin/models' },
+      // Curaduría propia del tenant: hermana de /admin/models, no dentro de ella.
+      { label: t('TENANT_MODELS.TITLE'), icon: 'md md-tune', routerLink: '/mis-modelos' },
       { label: t('ADMIN.CONSOLE.MENU_MASTER'), icon: 'md md-star', routerLink: '/admin/maestro' },
       {
         label: t('ADMIN.CONSOLE.MENU_VIDEOS'),
@@ -308,6 +313,8 @@ export class NavBarComponent {
         icon: 'md md-desktop_windows',
         routerLink: '/admin/gpu',
       },
+      // Emparejar las máquinas con GPU del equipo (hermana de /admin/gpu).
+      { label: t('GPU.TITLE'), icon: 'md md-computer', routerLink: '/gpu' },
       { label: t('ADMIN.CONSOLE.MENU_USERS'), icon: 'md md-people', routerLink: '/admin/users' },
       { label: t('ADMIN.CONSOLE.MENU_BUCKET'), icon: 'md md-storage', routerLink: '/admin/bucket' },
       {
@@ -384,9 +391,11 @@ export class NavBarComponent {
       },
       {
         label: t('ADMIN.CONSOLE.MENU_TITLE'),
-        routerLink: '/admin',
+        // Sin `routerLink` a propósito, igual que Estudio: tocar la etiqueta
+        // debe SOLO desplegar las secciones de la consola y dejar que el
+        // usuario elija cuál mirar. Con `routerLink: '/admin'` abría además la
+        // consola de una vez, saltándose la elección.
         styleClass: groupClass('admin'),
-        routerLinkActiveOptions: { exact: false },
         items: adminItems,
       },
     ];

@@ -290,7 +290,7 @@
   border-radius: var(--radius-full);
   background: var(--color-surface-2);
   color: var(--color-ink);
-  font-size: 10px;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -311,3 +311,15 @@
     gap: var(--space-2);
   }
 }
+
+/* Causa de una toma fallida: antes solo había una etiqueta roja «Error». */
+.take-error-msg {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.75rem;
+  color: var(--color-danger-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+

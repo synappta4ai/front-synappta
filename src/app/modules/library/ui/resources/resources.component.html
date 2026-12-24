@@ -63,6 +63,13 @@
     </div>
   </div>
 
+  <app-upload-rename-dialog
+    [visible]="renameOpen()"
+    [files]="pendingUploads()"
+    (confirmed)="onRenameConfirmed($event)"
+    (cancelled)="onRenameCancelled()"
+  />
+
   <!-- Clasificación por tipo -->
   <div class="type-tabs res-tabs mb-4" data-guide="res-tabs">
     @for (opt of filterOptions; track opt.value) {
@@ -79,7 +86,7 @@
     }
   </div>
 
-  <!-- Estado: cargando / vacío / grilla -->
+  <!-- Estado: cargando / fallo / vacío / grilla -->
   @if (loading()) {
     <div class="empty-state" aria-busy="true">
       <span class="sr-only">{{ 'LIBRARY.LOADING' | translate }}</span>
@@ -87,6 +94,16 @@
       <div class="skel skel-text" aria-hidden="true"></div>
       <div class="skel skel-text" aria-hidden="true"></div>
     </div>
+  } @else if (error()) {
+    <!-- Antes un fallo de carga caía en el vacío «no hay recursos», que es
+         mentira: había recursos, no se pudieron traer. -->
+    <app-ui-state
+      kind="error"
+      [title]="'LIBRARY.LOAD_ERROR_TITLE' | translate"
+      [message]="error()!"
+      [actionLabel]="'LIBRARY.RETRY' | translate"
+      (action)="load()"
+    />
   } @else if (filteredGroups().length === 0) {
     <div class="empty-state">
       <div class="empty-icon">
@@ -152,7 +169,7 @@
           </span>
 
           <div class="cf-card__panel">
-            <p class="cf-card__title" [title]="file.filename">{{ file.filename }}</p>
+            <p class="cf-card__title" [title]="file.filename">{{ displayName(file) }}</p>
 
             <div class="cf-card__grid cf-card__grid--4">
               <div class="cf-card__cell">
@@ -186,16 +203,12 @@
                 </span>
               </div>
               <div class="cf-card__cell">
-                <span class="lbl"><i class="md md-person" aria-hidden="true"></i>{{ 'LIBRARY.CARD_USER' | translate }}</span>
-                <span class="val" [title]="cardUser(file)">{{ cardUser(file) || '—' }}</span>
-              </div>
-              <div class="cf-card__cell">
                 <span class="lbl"><i class="md md-inventory_2" aria-hidden="true"></i>{{ 'LIBRARY.CARD_SIZE' | translate }}</span>
                 <span class="val">{{ formatSize(file.size) }}</span>
               </div>
               <div class="cf-card__cell">
                 <span class="lbl"><i class="md md-label" aria-hidden="true"></i>{{ 'LIBRARY.CARD_DATE' | translate }}</span>
-                <span class="val">{{ file.created_at | date: 'shortDate' }}</span>
+                <span class="val">{{ file.created_at | appDate }}</span>
               </div>
             </div>
 

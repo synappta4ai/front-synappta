@@ -881,6 +881,13 @@
       "ERROR_SAVE_PHOTO": "Could not save the photo.",
       "ERROR_UPLOAD_PHOTO": "Could not upload the image.",
       "ERROR_REMOVE_PHOTO": "Could not remove the photo."
+    },
+    "UI_STATE": {
+      "LOADING": "Loading",
+      "EMPTY_TITLE": "Nothing here yet",
+      "ERROR_TITLE": "We could not load this",
+      "SHOW_DETAIL": "Show details",
+      "HIDE_DETAIL": "Hide details"
     }
   },
   "AUTH": {
@@ -1375,7 +1382,9 @@
       "CANCEL_DOWNLOAD": "Cancel",
       "DELETE_WEIGHTS": "Delete weights",
       "SHOW_PATH": "Disk path",
-      "CONFIRM_DELETE_WORKER_MODEL": "Delete weights of \"{{model}}\"? They will not be usable for generation until downloaded again."
+      "CONFIRM_DELETE_WORKER_MODEL": "Delete weights of \"{{model}}\"? They will not be usable for generation until downloaded again.",
+      "NO_TENANT_TITLE": "Pick a client to start",
+      "NO_TENANT_MESSAGE": "Models, credentials and settings are managed per client. Choose one in the selector at the top right."
     },
     "VIDEOS": {
       "TITLE": "Generated videos",
@@ -1750,7 +1759,18 @@
         "ASSIGN": "Could not assign the resource to the project.",
         "DELETE": "Could not delete the resource."
       }
-    }
+    },
+    "UPLOAD_RENAME": {
+      "TITLE": "Name before uploading",
+      "DESC": "You can rename each file. That is how you will find it later in Resources.",
+      "NAME_LABEL": "Resource name",
+      "ORIGINAL": "Original file",
+      "CONFIRM": "Upload {{count}} file(s)",
+      "CANCEL": "Cancel"
+    },
+    "CARD_UNTITLED": "{{kind}} without a name",
+    "LOAD_ERROR_TITLE": "We could not load your resources",
+    "RETRY": "Try again"
   },
   "AGENCY": {
     "HISTORY": {
@@ -1820,7 +1840,8 @@
         "NO_PAYLOAD": "This generation has no source payload to reuse.",
         "RATING": "Could not save the rating.",
         "RATING_CLEAR": "Could not clear the rating."
-      }
+      },
+      "LOAD_ERROR_TITLE": "We could not load your generations"
     },
     "REAL_ESTATE": {
       "TITLE": "Agent · Real Estate Flow",
@@ -2267,7 +2288,7 @@
     "STATUS_QUEUED": "Queued",
     "STATUS_RUNNING": "Generating",
     "STATUS_SUCCEEDED": "Ready",
-    "STATUS_FAILED": "Error",
+    "STATUS_FAILED": "Not generated",
     "STATUS_CANCELLED": "Cancelled",
     "DISPATCH_BRIDGE": "My GPU",
     "DISPATCH_BRIDGE_TITLE": "Ran on your paired GPU (bridge): the job ran on your machine",

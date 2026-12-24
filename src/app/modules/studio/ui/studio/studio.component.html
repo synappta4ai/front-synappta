@@ -1044,7 +1044,12 @@
                       [value]="takeStatusLabel(take.status)"
                       [severity]="takeStatusSeverity(take.status)"
                       styleClass="text-xs"
+                      [pTooltip]="take.error ?? ''"
                     />
+                    @if (take.status === 'failed' && take.error) {
+                      <!-- Antes solo decía «Error» en rojo, sin causa ni salida. -->
+                      <span class="take-error-msg" [title]="take.error">{{ take.error }}</span>
+                    }
                     @if (take.status === 'running' || take.status === 'queued') {
                       <span class="small muted">{{ take.progress }}%</span>
                       <p-button

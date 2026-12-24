@@ -300,13 +300,16 @@ import { GuideRect, GuideStep } from './guide.types';
         inset: 0;
         z-index: 8990;
         display: grid;
-        place-items: end center;
-        padding: 0 0 20px;
+        /* Abajo a la izquierda: el centro inferior es donde viven la paginación
+           (Recursos, Generaciones) y los CTA de los estados vacíos, y el FAB
+           los tapaba. */
+        place-items: end start;
+        padding: 0 0 20px 20px;
         pointer-events: none;
       }
 
       :host {
-        --guide-warm: #ffb100;
+        --guide-warm: var(--color-accent);
       }
 
       .guide-fab {
@@ -318,20 +321,19 @@ import { GuideRect, GuideStep } from './guide.types';
         padding: 0 30px 0 24px;
         border: none;
         border-radius: var(--radius-full);
-        background: var(--guide-warm, #ffb100);
-        color: #14161a;
+        background: var(--color-accent);
+        color: var(--color-on-accent);
         font-family: inherit;
         font-size: 16.5px;
         font-weight: 800;
         letter-spacing: 0.01em;
         cursor: pointer;
-        box-shadow:
-          0 0 0 1px rgb(255 177 0 / 55%),
-          0 14px 34px -10px rgb(255 177 0 / 85%);
+        /* Elevación neutra: sin halo de marca compitiendo con el CTA. */
+        box-shadow: 0 8px 24px -14px rgb(0 0 0 / 45%);
         transition:
-          transform 0.15s ease,
-          background 0.15s ease,
-          box-shadow 0.15s ease;
+          transform var(--dur-1) var(--ease-app),
+          background-color var(--dur-1) var(--ease-app),
+          box-shadow var(--dur-1) var(--ease-app);
       }
 
       .guide-fab .q {
@@ -349,9 +351,7 @@ import { GuideRect, GuideStep } from './guide.types';
       .guide-fab:hover {
         transform: translateY(-1px);
         filter: brightness(1.06);
-        box-shadow:
-          0 0 0 1px rgb(255 177 0 / 70%),
-          0 18px 40px -10px rgb(255 177 0 / 95%);
+        box-shadow: 0 12px 28px -14px rgb(0 0 0 / 55%);
       }
 
       /* El botón se puede mover: queda donde el usuario lo deje. */

@@ -533,6 +533,14 @@
         </div>
       </div>
     }
+  } @else {
+    <!-- Sin tenant elegido el área de trabajo quedaba en negro: 800 px vacíos
+         medidos. Aquí se dice qué falta y dónde está el control. -->
+    <app-ui-state
+      kind="empty"
+      [title]="'ADMIN.MODELS.NO_TENANT_TITLE' | translate"
+      [message]="'ADMIN.MODELS.NO_TENANT_MESSAGE' | translate"
+    />
   }
 
   <p-confirmDialog styleClass="custom-confirm-dialog" />
