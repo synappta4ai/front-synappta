@@ -248,6 +248,7 @@
           @if (tool.image) {
             <img
               class="tool-card__media"
+              [class.tool-card__media--whole]="tool.whole"
               [src]="tool.image"
               alt=""
               aria-hidden="true"
