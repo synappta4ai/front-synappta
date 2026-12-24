@@ -596,14 +596,25 @@
 }
 
 .flow-art__svg .fa-path {
-  stroke: #f0a94a;
+  stroke: #fff;
   stroke-width: 2.8;
 }
 
 .flow-art__svg .fa-return {
-  stroke: #7ab8ef;
+  stroke: rgb(255 255 255 / 45%);
   stroke-width: 2.2;
   stroke-dasharray: 9 9;
+}
+
+.flow-art__svg .fa-box {
+  fill: #0b0b0b;
+}
+
+.flow-art__svg .fa-dot {
+  fill: #0b0b0b;
+  stroke: #f2f1ec;
+  stroke-width: 2;
+  filter: url(#flowRough);
 }
 
 .flow-art__svg .fa-ink-solid {
@@ -618,13 +629,13 @@
   filter: url(#flowRough);
 }
 
-.flow-art__svg .fa-arrow--red {
-  stroke: #ff7a63;
+.flow-art__svg .fa-arrow--1 {
+  stroke: rgb(255 255 255 / 92%);
   stroke-width: 2.2;
 }
 
-.flow-art__svg .fa-arrow--blue {
-  stroke: #7ab8ef;
+.flow-art__svg .fa-arrow--2 {
+  stroke: rgb(255 255 255 / 62%);
   stroke-width: 2.2;
 }
 
@@ -643,16 +654,16 @@
   filter: url(#flowRough);
 }
 
-.flow-art__svg .fa-note--red {
-  fill: #ff7a63;
+.flow-art__svg .fa-note--1 {
+  fill: #fff;
 }
 
-.flow-art__svg .fa-note--blue {
-  fill: #7ab8ef;
+.flow-art__svg .fa-note--2 {
+  fill: rgb(255 255 255 / 72%);
 }
 
-.flow-art__svg .fa-note--orange {
-  fill: #f0a94a;
+.flow-art__svg .fa-note--3 {
+  fill: rgb(255 255 255 / 55%);
 }
 
 .flow-art__svg .fa-tiny {
@@ -687,9 +698,9 @@
   .flow-art__svg .fa-stop:nth-of-type(5) { animation-delay: 1.35s; }
   .flow-art__svg .fa-stop:nth-of-type(6) { animation-delay: 1.6s; }
 
-  .flow-art__svg .fa-note--red { animation-delay: 0.5s; }
-  .flow-art__svg .fa-note--blue { animation-delay: 1.2s; }
-  .flow-art__svg .fa-note--orange { animation-delay: 2.4s; }
+  .flow-art__svg .fa-note--1 { animation-delay: 0.5s; }
+  .flow-art__svg .fa-note--2 { animation-delay: 1.2s; }
+  .flow-art__svg .fa-note--3 { animation-delay: 2.4s; }
   .flow-art__svg .fa-tiny { animation-delay: 2.6s; }
 }
 
@@ -715,15 +726,15 @@
   height: 100%;
   object-fit: cover;
   pointer-events: none;
-  opacity: 0.12;
-  filter: grayscale(0.4) brightness(0.5) contrast(0.85);
+  opacity: 0.22;
+  filter: grayscale(0.35) brightness(0.68) contrast(0.9);
   mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 45%) 55%, transparent 94%);
   transition: opacity 0.5s ease, filter 0.5s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tool-card:hover .tool-card__media {
-  opacity: 0.26;
-  filter: grayscale(0) brightness(0.78) contrast(0.95);
+  opacity: 0.42;
+  filter: grayscale(0) brightness(0.95) contrast(1);
   transform: scale(1.05);
 }
 

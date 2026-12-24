@@ -146,91 +146,89 @@
 
     <!-- Lámina del recorrido: una sola imagen explica el flujo completo -->
     <figure class="flow-band" data-no-lightbox>
-      <svg class="flow-art__svg" viewBox="0 150 1200 480" role="img" aria-label="Recorrido de las herramientas: la idea entra por el estudio y sale como pieza montada, alimentando la siguiente">
+      <svg class="flow-art__svg" viewBox="0 0 1600 420" role="img" aria-label="Recorrido de las herramientas: la idea entra por el estudio y sale como pieza montada, que alimenta la siguiente">
         <defs>
           <filter id="flowRough">
             <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="11" result="n"/>
             <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
           </filter>
         </defs>
-      
-      
+
         <!-- suelo -->
-        <path class="fa-line" d="M60 470 C220 466, 380 474, 540 470 S900 466, 1140 470"/>
-      
-        <!-- sendero naranja: el recorrido -->
-        <path class="fa-path" d="M96 462 C220 440, 300 476, 420 448 S560 414, 700 444 S880 470, 1010 424 S1090 400, 1120 398"/>
-      
-        <!-- retorno azul punteado -->
-        <path class="fa-return" d="M1120 512 C1040 566, 860 578, 690 560 S400 536, 300 500"/>
-      
+        <path class="fa-line" d="M60 352 C300 348, 560 356, 820 352 S1300 348, 1540 352"/>
+
+        <!-- sendero: el recorrido, en blanco -->
+        <path class="fa-path" d="M96 344 C260 316, 400 360, 570 330 S830 296, 1010 330 S1260 356, 1380 320 S1470 300, 1500 298"/>
+
+        <!-- retorno punteado -->
+        <path class="fa-return" d="M1500 392 C1340 412, 1060 416, 820 404 S420 384, 300 360"/>
+
         <!-- 01 la idea -->
         <g class="fa-stop">
-          <path class="fa-ink" d="M132 300 l84 -2 l2 106 l-84 2 z"/>
-          <path class="fa-hair" d="M150 322 h44 M150 340 h50 M150 358 h38 M150 376 h46"/>
-          <text class="fa-cap" x="128" y="286">01 · la idea</text>
+          <path class="fa-ink fa-box" d="M78 232 l96 -3 l3 112 l-96 3 z"/>
+          <path class="fa-hair" d="M98 258 h50 M98 278 h58 M98 298 h44 M98 318 h52"/>
+          <text class="fa-cap" x="74" y="214">01 · la idea</text>
         </g>
-      
+
         <!-- 02 video -->
         <g class="fa-stop">
-          <path class="fa-ink" d="M300 314 l92 -2 l2 84 l-92 2 z"/>
-          <path class="fa-hair" d="M334 340 l22 -8 l0 30 l-22 -8 z"/>
-          <text class="fa-cap" x="298" y="300">02 · video</text>
+          <path class="fa-ink fa-box" d="M300 246 l104 -3 l3 96 l-104 3 z"/>
+          <path class="fa-hair" d="M348 264 v44 l34 -22 z"/>
+          <text class="fa-cap" x="296" y="228">02 · video</text>
         </g>
-      
+
         <!-- 03 storyboard -->
         <g class="fa-stop">
-          <path class="fa-ink" d="M470 306 l104 -2 l2 96 l-104 2 z"/>
-          <path class="fa-hair" d="M484 322 h40 v26 h-40 z M532 322 h28 v26 h-28 z M484 358 h40 v24 h-40 z M532 358 h28 v24 h-28 z"/>
-          <text class="fa-cap" x="466" y="292">03 · storyboard</text>
+          <path class="fa-ink fa-box" d="M540 236 l116 -3 l3 108 l-116 3 z"/>
+          <path class="fa-hair" d="M558 254 h44 v28 h-44 z M612 252 h30 v28 h-30 z M558 292 h44 v26 h-44 z M612 290 h30 v26 h-30 z"/>
+          <text class="fa-cap" x="536" y="218">03 · storyboard</text>
         </g>
-      
+
         <!-- 04 recursos -->
         <g class="fa-stop">
-          <path class="fa-ink" d="M646 320 l96 -2 l2 76 l-96 2 z"/>
-          <path class="fa-hair" d="M660 340 h22 v18 h-22 z M690 338 h20 v18 h-20 z M716 342 h16 v16 h-16 z M660 366 h48 M660 380 h30"/>
-          <text class="fa-cap" x="642" y="306">04 · recursos</text>
+          <path class="fa-ink fa-box" d="M800 252 l108 -3 l3 90 l-108 3 z"/>
+          <path class="fa-hair" d="M818 274 h24 v20 h-24 z M852 272 h22 v20 h-22 z M884 276 h18 v16 h-18 z M818 306 h54 M818 322 h34"/>
+          <text class="fa-cap" x="796" y="234">04 · recursos</text>
         </g>
-      
+
         <!-- 05 montaje -->
         <g class="fa-stop">
-          <path class="fa-ink" d="M812 300 l118 -2 l2 96 l-118 2 z"/>
-          <path class="fa-hair" d="M828 318 h84 M828 336 h64 M828 354 h92 M828 372 h48"/>
-          <path class="fa-hair" d="M900 316 v62"/>
-          <circle class="fa-ink" cx="900" cy="340" r="4" fill="#0b0b0b"/>
-          <text class="fa-cap" x="808" y="286">05 · montaje</text>
+          <path class="fa-ink fa-box" d="M1046 230 l134 -3 l3 114 l-134 3 z"/>
+          <path class="fa-hair" d="M1064 252 h96 M1064 272 h72 M1064 292 h104 M1064 312 h54"/>
+          <path class="fa-hair" d="M1148 250 v68"/>
+          <circle class="fa-dot" cx="1148" cy="278" r="5"/>
+          <text class="fa-cap" x="1042" y="212">05 · montaje</text>
         </g>
-      
+
         <!-- 06 pieza -->
         <g class="fa-stop">
-          <path class="fa-hair" d="M1080 300 v128"/>
-          <path class="fa-flag" d="M1080 300 l52 14 l-52 14 z"/>
-          <text class="fa-cap" x="1046" y="286">06 · pieza final</text>
+          <path class="fa-hair" d="M1400 236 v116"/>
+          <path class="fa-flag" d="M1400 238 l62 16 l-62 16 z"/>
+          <text class="fa-cap" x="1360" y="218">06 · pieza final</text>
         </g>
-      
-        <!-- Xiaohei caminando -->
-        <g transform="translate(224,396)">
-          <path class="fa-ink-solid" d="M22 62 C10 36, 26 12, 48 14 C70 16, 80 36, 74 60 C69 80, 48 86, 34 80 C27 77, 24 71, 22 62 Z"/>
-          <path class="fa-ink" d="M70 44 l22 -16"/>
-          <path class="fa-ink" d="M34 80 l-4 14"/>
-          <path class="fa-ink" d="M56 80 l6 14"/>
-          <circle cx="42" cy="38" r="7" fill="#0b0b0b"/>
-          <circle cx="62" cy="36" r="6.5" fill="#0b0b0b"/>
-          <circle cx="43" cy="40" r="3" fill="#f2f1ec"/>
-          <circle cx="63" cy="38" r="2.8" fill="#f2f1ec"/>
+
+        <!-- el personaje: camina entre video y storyboard -->
+        <g transform="translate(408,258)">
+          <path class="fa-ink-solid" d="M26 70 C12 42, 30 14, 54 16 C78 18, 90 42, 82 68 C76 90, 54 96, 38 90 C30 86, 28 80, 26 70 Z"/>
+          <path class="fa-ink" d="M78 50 l20 -14"/>
+          <path class="fa-ink" d="M38 90 l-4 16"/>
+          <path class="fa-ink" d="M62 90 l6 16"/>
+          <circle cx="48" cy="42" r="8" fill="#0b0b0b"/>
+          <circle cx="70" cy="40" r="7.5" fill="#0b0b0b"/>
+          <circle cx="49" cy="44" r="3.4" fill="#f2f1ec"/>
+          <circle cx="71" cy="42" r="3.2" fill="#f2f1ec"/>
         </g>
-      
-        <!-- anotaciones a mano -->
-        <text class="fa-note fa-note--red" x="150" y="196" transform="rotate(-3 150 196)">aquí empiezas</text>
-        <path class="fa-arrow fa-arrow--red" d="M212 210 C216 240, 214 268, 208 292"/>
-      
-        <text class="fa-note fa-note--blue" x="690" y="196" transform="rotate(2 690 196)">tu personaje no se reinventa</text>
-        <path class="fa-arrow fa-arrow--blue" d="M770 210 C744 240, 716 268, 700 288"/>
-      
-        <text class="fa-note fa-note--orange" x="952" y="530" transform="rotate(-2 952 530)">y sirve para la siguiente</text>
-      
-        <text class="fa-tiny" x="96" y="586">un proyecto · un lugar · sin volver a empezar</text>
-        <text class="fa-tiny" x="960" y="586">vuelve como material</text>
+
+        <!-- anotaciones: solo tinta, distinta opacidad -->
+        <text class="fa-note fa-note--1" x="150" y="140" transform="rotate(-3 150 140)">aquí empiezas</text>
+        <path class="fa-arrow fa-arrow--1" d="M224 154 C232 178, 234 196, 228 214"/>
+
+        <text class="fa-note fa-note--2" x="880" y="150" transform="rotate(2 880 150)">tu personaje no se reinventa</text>
+        <path class="fa-arrow fa-arrow--2" d="M1004 164 C986 186, 960 202, 930 214"/>
+
+        <text class="fa-note fa-note--3" x="1180" y="386" transform="rotate(-2 1180 386)">y sirve para la siguiente</text>
+
+        <text class="fa-tiny" x="74" y="404">un proyecto · un lugar · sin volver a empezar</text>
       </svg>
       <figcaption class="sr-only">
         Recorrido: la idea entra como video, se ordena en storyboard, reutiliza tus recursos, se
