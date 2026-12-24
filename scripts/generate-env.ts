@@ -123,3 +123,22 @@ for (const { file, production, overrides } of TARGETS) {
 }
 
 console.log(`Generated: ${TARGETS.map((t) => t.file).join(', ')} (${VARS.length} vars)`);
+
+// Back de este despliegue para el instalador del worker: lo baja de
+// `<front>/assets/worker/back.json` para precargar (editable) "URL de tu
+// Synapta" cuando el worker se descarga desde este front.
+const API_URL_FALLBACK = 'https://back-dev.synappta.cloud/api/v1';
+const apiUrl = readVar({ key: 'API_URL', fallback: API_URL_FALLBACK });
+const backUrl = apiUrl.replace(/\/+$/, '').replace(/\/api\/v1$/i, '');
+// Token de Hugging Face para repos con licencia (p. ej. LTX-2.5). Lo usa el
+// instalador al instalar/actualizar el worker. Nunca se registra su valor.
+const hfToken = (process.env.HF_TOKEN ?? process.env.SYNAPTA_HF_TOKEN ?? '').trim();
+const workerAssets = path.join(rootDir, 'src/assets/worker');
+fs.mkdirSync(workerAssets, { recursive: true });
+fs.writeFileSync(
+  path.join(workerAssets, 'back.json'),
+  `${JSON.stringify({ back_url: backUrl, hf_token: hfToken || undefined })}\n`,
+  'utf-8',
+);
+console.log(`Generated: assets/worker/back.json (${backUrl})`
+  + (hfToken ? ' + token de Hugging Face' : ' (sin token de Hugging Face)'));

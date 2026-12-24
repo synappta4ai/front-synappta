@@ -68,3 +68,6 @@ Thumbs.db
 .playwright-cli/
 DESIGN.md
 agent/
+
+# Generado por scripts/generate-env.ts en cada build (depende del ambiente)
+src/assets/worker/back.json
