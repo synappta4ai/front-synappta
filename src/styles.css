@@ -2954,7 +2954,7 @@ main:has(> app-prohancer) {
   border-bottom: 0;
   background: transparent;
   color: var(--color-accent-ink);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   cursor: pointer;
@@ -3605,7 +3605,7 @@ main:has(> app-prohancer) {
   background: transparent;
   color: var(--st-muted);
   cursor: pointer;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
 }
 
 .studio-shell .mention-chip-x:hover {
@@ -4025,7 +4025,7 @@ main:has(> app-prohancer) {
 }
 
 .studio-shell .foot-chip i {
-  font-size: 11px;
+  font-size: 0.75rem;
   color: var(--st-text-2);
 }
 
@@ -4378,7 +4378,7 @@ main:has(> app-prohancer) {
 }
 
 .studio-shell .take-sub {
-  font-size: 11px;
+  font-size: 0.75rem;
   margin: 2px 0 4px;
 }
 
@@ -4424,7 +4424,7 @@ main:has(> app-prohancer) {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--color-ink);
   background: var(--st-panel-2, rgba(255, 255, 255, 0.06));
@@ -4449,7 +4449,7 @@ main:has(> app-prohancer) {
   text-overflow: ellipsis;
   color: var(--color-ink-muted);
   font-weight: 500;
-  font-size: 10px;
+  font-size: 0.75rem;
   border-left: 1px solid var(--st-line, rgba(255, 255, 255, 0.1));
   padding-left: 4px;
 }
@@ -4532,7 +4532,7 @@ main:has(> app-prohancer) {
 }
 
 .take-detail-dialog .detail-label {
-  font-size: 10px;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -4556,7 +4556,7 @@ main:has(> app-prohancer) {
 }
 
 .take-detail-dialog .detail-tx {
-  font-size: 11px;
+  font-size: 0.75rem;
   font-weight: 500;
   padding: 2px 6px;
   border-radius: var(--radius-md);
@@ -4608,7 +4608,7 @@ main:has(> app-prohancer) {
   justify-content: space-between;
   gap: 8px;
   font-family: inherit;
-  font-size: 11px;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: capitalize;
   color: var(--color-ink-muted);
@@ -4642,7 +4642,7 @@ main:has(> app-prohancer) {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--st-accent);
   background: color-mix(in srgb, var(--st-accent) 14%, transparent);
@@ -4830,7 +4830,7 @@ main:has(> app-prohancer) {
   border-bottom: 0;
   background: transparent;
   color: var(--st-accent);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   cursor: pointer;
@@ -4853,7 +4853,7 @@ main:has(> app-prohancer) {
   border-radius: var(--radius-lg);
   background: var(--st-panel-2);
   color: var(--st-muted);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   padding: 2px 9px;
@@ -5485,7 +5485,7 @@ main:has(> app-prohancer) {
   background: var(--color-surface-2);
   border: 1px solid var(--color-surface-border-strong);
   border-bottom-width: 2px;
-  font-size: 10px;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.6;
   white-space: nowrap;
@@ -5631,7 +5631,7 @@ main:has(> app-prohancer) {
 
 .agency-reel-popover .reel-section {
   padding: 10px 14px 4px;
-  font-size: 11px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -7019,5 +7019,32 @@ body:has(.p-dialog-mask) .guide-fab-layer,
 body:has(.p-dialog-mask) .guide-pill {
   visibility: hidden;
   pointer-events: none;
+}
+
+/* Controles por debajo del mínimo cómodo (32 px): se pulsaban mal en móvil.
+   Medidos en /studio: rating-check 30x28, rating-redo 77x28, assistant-icon
+   30x30, guide-btn h30. */
+.rating-check,
+.rating-redo,
+.assistant-icon-btn,
+.guide-btn {
+  min-height: 2rem;
+}
+
+.rating-check,
+.assistant-icon-btn {
+  min-width: 2rem;
+}
+
+/* Objetivos táctiles de PrimeNG por debajo de 32 px (menubar 28, select 30). */
+.p-menubar-button,
+.p-select-dropdown {
+  min-width: 2rem;
+  min-height: 2rem;
+}
+
+/* El check de valoración medía 30 px de ancho. */
+.studio-shell .rating-check {
+  min-width: 2rem;
 }
 

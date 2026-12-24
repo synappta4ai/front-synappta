@@ -1009,7 +1009,7 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
   protected async updateWorker(): Promise<void> {
     const file = this.selectedUpdateFile();
     if (!file) {
-      this.updateWorkerMessage.set('Seleccioná un archivo .zip primero.');
+      this.updateWorkerMessage.set(this.translate.instant('GPU.UPDATE_NEEDS_ZIP'));
       return;
     }
     if (!file.name.toLowerCase().endsWith('.zip')) {
@@ -1021,7 +1021,7 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
     try {
       const url = await this.gpuService.uploadWorkerUpdatePayload(file);
       await this.gpuService.updateWorker(url);
-      this.updateWorkerMessage.set('Actualización enviada: el worker se reiniciará al terminar.');
+      this.updateWorkerMessage.set(this.translate.instant('GPU.UPDATE_SENT'));
       this.selectedUpdateFile.set(null);
       const input = document.querySelector('input[type="file"]') as HTMLInputElement | null;
       if (input) input.value = '';

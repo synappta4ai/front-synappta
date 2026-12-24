@@ -94,9 +94,9 @@ export interface FileListFilters {
  * libres en la BD; el resto ("images", "videos", "audios") cae en "Otros".
  */
 export const ASSET_SECTIONS = [
-  { key: 'character', label: 'Personaje' },
-  { key: 'location', label: 'Ubicación' },
-  { key: 'props', label: 'Utilería / Props' },
+  { key: 'character' },
+  { key: 'location' },
+  { key: 'props' },
 ] as const;
 
 export type AssetSectionKey = (typeof ASSET_SECTIONS)[number]['key'];

@@ -2399,7 +2399,9 @@
       "CONFIRM_DISCARD_MESSAGE": "Discard this take from history? This cannot be undone.",
       "CONFIRM_DISCARD_ACCEPT": "Discard",
       "CONFIRM_DISCARD_REJECT": "Cancel"
-    }
+    },
+    "RETRY": "Try again",
+    "RETRY_UNAVAILABLE": "This take did not keep its settings, so it cannot be replayed as is."
   },
   "VIDEO": {
     "TITLE": "Video Generation",
@@ -2654,7 +2656,9 @@
       "SECURITY": "Anyone with this code could connect a machine to your account: don't share it."
     },
     "REVOKE_CONFIRM": "Disconnect \"{{name}}\"? That machine will stop generating until you pair it again.",
-    "REVOKE_CANCEL": "Cancel"
+    "REVOKE_CANCEL": "Cancel",
+    "UPDATE_NEEDS_ZIP": "Pick a .zip file first.",
+    "UPDATE_SENT": "Update sent: the worker will restart when it finishes."
   },
   "LEGAL": {
     "BACK_HOME": "Back to home",

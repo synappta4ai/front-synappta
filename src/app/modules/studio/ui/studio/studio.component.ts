@@ -1992,7 +1992,30 @@ export class StudioComponent {
     }
   }
 
-  /** Payload de generacion de un clip de la cola (prompt, insumos y configuracion). */
+  /**
+   * Vuelve a lanzar una toma que falló con el mismo request original (prompt,
+   * modelo, refs, ratio y duración), sin obligar a reescribir nada.
+   */
+  protected retryTake(take: StudioTake): void {
+    if (!take.request) {
+      this.error.set(this.translate.instant('STUDIO.RETRY_UNAVAILABLE'));
+      return;
+    }
+
+    const model = this.models().find((entry) => entry.name === take.modelName);
+    this.launchGeneration(take.request, {
+      prompt: take.prompt,
+      modelName: take.modelName,
+      modelDisplayName: take.modelDisplayName || model?.displayName || take.modelName,
+      modelType: take.modelType,
+      ratio: take.ratio,
+      resolution: take.resolution,
+      duration: take.duration,
+      eventName: take.eventName ?? null,
+      refImages: take.refImages ?? [],
+    });
+  }
+
   private queuePayload(item: QueueItem): GenerateRequest {
     return {
       model: item.model,

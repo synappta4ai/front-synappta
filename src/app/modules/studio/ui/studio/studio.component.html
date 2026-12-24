@@ -1049,6 +1049,16 @@
                     @if (take.status === 'failed' && take.error) {
                       <!-- Antes solo decía «Error» en rojo, sin causa ni salida. -->
                       <span class="take-error-msg" [title]="take.error">{{ take.error }}</span>
+                      @if (take.request) {
+                        <button
+                          type="button"
+                          class="take-retry-btn"
+                          (click)="retryTake(take)"
+                        >
+                          <i class="md md-refresh" aria-hidden="true"></i>
+                          {{ 'STUDIO.RETRY' | translate }}
+                        </button>
+                      }
                     }
                     @if (take.status === 'running' || take.status === 'queued') {
                       <span class="small muted">{{ take.progress }}%</span>

@@ -2400,7 +2400,9 @@
       "CONFIRM_DISCARD_MESSAGE": "¿Descartás esta toma del historial? No se puede deshacer.",
       "CONFIRM_DISCARD_ACCEPT": "Descartar",
       "CONFIRM_DISCARD_REJECT": "Cancelar"
-    }
+    },
+    "RETRY": "Reintentar",
+    "RETRY_UNAVAILABLE": "Esta toma no guardó su configuración, así que no se puede repetir tal cual."
   },
   "VIDEO": {
     "TITLE": "Generación de Video",
@@ -2655,7 +2657,9 @@
       "SECURITY": "Cualquiera con este código podría conectar una máquina a tu cuenta: no lo compartas."
     },
     "REVOKE_CONFIRM": "¿Desconectar \\\"{{name}}\\\"? La máquina dejará de generar hasta que vuelvas a emparejarla.",
-    "REVOKE_CANCEL": "Cancelar"
+    "REVOKE_CANCEL": "Cancelar",
+    "UPDATE_NEEDS_ZIP": "Seleccioná un archivo .zip primero.",
+    "UPDATE_SENT": "Actualización enviada: el worker se reiniciará al terminar."
   },
   "LEGAL": {
     "BACK_HOME": "Volver al inicio",
