@@ -142,8 +142,11 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
    * Instalador gráfico de Windows (.exe, onefile): doble click y corre la
    * GUI que instala, empareja y arranca — sin terminal ni Python previo.
    * Se sirve como asset estático del front: mismo origen, sin pasar por el back.
+   * El nombre lleva la versión (`SynaptaWorker-Setup-0.2.32.exe`) y lo publica
+   * el build en un manifiesto; si falta, se usa el nombre clásico.
    */
-  protected readonly exeDownloadUrl = 'assets/worker/SynaptaWorker-Setup.exe';
+  private readonly installerManifestUrl = 'assets/worker/synapta-worker-installer.txt';
+  private readonly exeFallbackName = 'SynaptaWorker-Setup.exe';
 
   /**
    * Fallback para macOS/Linux: zip con el código del worker y los scripts
@@ -981,14 +984,33 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
 
   /**
    * Dispara la descarga del worker sin salir de la página.
-   * Windows → SynaptaWorker-Setup.exe (lo que quiere el cliente: un click
-   * y doble click); el resto de sistemas → zip con el código.
+   * Windows → SynaptaWorker-Setup-<versión>.exe (lo que quiere el cliente: un
+   * click y doble click); el resto de sistemas → zip con el código.
    */
-  protected downloadWorker(): void {
-    const windows = this.isWindows;
+  protected async downloadWorker(): Promise<void> {
+    if (!this.isWindows) {
+      this.triggerDownload(this.zipDownloadUrl, 'synapta-worker.zip');
+      return;
+    }
+    const name = await this.installerFileName();
+    this.triggerDownload(`assets/worker/${name}`, name);
+  }
+
+  /** Nombre del .exe según el manifiesto (con versión); si no se puede, el clásico. */
+  private async installerFileName(): Promise<string> {
+    try {
+      const res = await fetch(this.installerManifestUrl, { cache: 'no-store' });
+      const text = res.ok ? (await res.text()).trim() : '';
+      return /^[\w.-]+\.exe$/.test(text) ? text : this.exeFallbackName;
+    } catch {
+      return this.exeFallbackName;
+    }
+  }
+
+  private triggerDownload(href: string, filename: string): void {
     const link = document.createElement('a');
-    link.href = windows ? this.exeDownloadUrl : this.zipDownloadUrl;
-    link.download = windows ? 'SynaptaWorker-Setup.exe' : 'synapta-worker.zip';
+    link.href = href;
+    link.download = filename;
     link.rel = 'noopener';
     document.body.appendChild(link); // Firefox no dispara clicks de links sueltos
     link.click();
