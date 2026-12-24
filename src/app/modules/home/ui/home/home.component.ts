@@ -11,6 +11,17 @@ interface HomeStep {
   readonly text: string;
 }
 
+/**
+ * Una herramienta del estudio. `icon` es el mismo del menú de la app, para que
+ * el visitante reconozca la herramienta al entrar.
+ */
+interface HomeTool {
+  readonly icon: string;
+  readonly title: string;
+  readonly text: string;
+  readonly meta: string;
+}
+
 /** Clip del hero: video de 6 s all-intra (scrub exacto por scroll) + su poster. */
 interface HeroClip {
   readonly video: string;
@@ -83,6 +94,61 @@ export class HomeComponent implements AfterViewInit {
     'El cerebro escribe el guion y las tomas',
     'Luz, lente y cámara, resueltos',
     'Tú decides. La IA propone.',
+  ];
+
+  /**
+   * Las ocho herramientas del estudio, en el orden real del flujo: primero
+   * producir, después dirigir, y al final montar.
+   */
+  protected readonly tools: readonly HomeTool[] = [
+    {
+      icon: 'md md-videocam',
+      title: 'Video sencillo',
+      text: 'Una idea y un clip. Eliges plano, lente, luz y duración desde cero, sin guion.',
+      meta: '1 toma',
+    },
+    {
+      icon: 'md md-movie',
+      title: 'Agentes de video',
+      text: 'Un director de IA escribe las tomas, decide cámara y ritmo, y las genera en cadena.',
+      meta: 'multitoma',
+    },
+    {
+      icon: 'md md-movie',
+      title: 'Storyboard',
+      text: 'La escena completa en viñetas, con orden, acción y cámara antes de gastar un crédito.',
+      meta: 'hasta 24 escenas',
+    },
+    {
+      icon: 'md md-place',
+      title: 'Locaciones',
+      text: 'El mismo lugar en todas las tomas: una referencia, no ocho improvisaciones.',
+      meta: 'coherencia',
+    },
+    {
+      icon: 'md md-person',
+      title: 'Hoja de poses',
+      text: 'Tu personaje en tres ángulos y una ficha, listo para repetirlo cuando quieras.',
+      meta: 'referencia',
+    },
+    {
+      icon: 'md md-image',
+      title: 'Estudio de imagen',
+      text: 'Fotos con control real de luz, lente y look, y el costo exacto de cada pieza.',
+      meta: 'desde USD 0.0179',
+    },
+    {
+      icon: 'md md-auto_fix_high',
+      title: 'Prompt enhancer',
+      text: 'Escribes dos líneas y la herramienta las convierte en una orden que el modelo entiende.',
+      meta: 'sin saber prompts',
+    },
+    {
+      icon: 'md md-content_cut',
+      title: 'Editor de video',
+      text: 'Cortas, ordenas, ajustas el tiempo y exportas sin salir del proyecto.',
+      meta: 'en la misma app',
+    },
   ];
 
   protected readonly steps: readonly HomeStep[] = [
@@ -249,5 +315,37 @@ export class HomeComponent implements AfterViewInit {
     if (Math.abs(video.currentTime - target) > 0.02) {
       video.currentTime = target;
     }
+  }
+
+  /**
+   * Foco de luz y leve inclinación que siguen al puntero dentro de la tarjeta
+   * de herramienta. Se escriben dos variables CSS y todo lo demás es CSS puro,
+   * así que no hay un cálculo de layout por cada movimiento del ratón.
+   */
+  protected trackPointer(event: PointerEvent): void {
+    if (event.pointerType !== 'mouse') {
+      return;
+    }
+    const card = event.currentTarget as HTMLElement | null;
+    if (!card) {
+      return;
+    }
+    const rect = card.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    card.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+    card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+    card.style.setProperty('--tilt-x', `${((0.5 - y) * 5).toFixed(2)}deg`);
+    card.style.setProperty('--tilt-y', `${((x - 0.5) * 6).toFixed(2)}deg`);
+  }
+
+  /** Al salir, la tarjeta vuelve sola a su sitio. */
+  protected resetPointer(event: PointerEvent): void {
+    const card = event.currentTarget as HTMLElement | null;
+    if (!card) {
+      return;
+    }
+    card.style.removeProperty('--tilt-x');
+    card.style.removeProperty('--tilt-y');
   }
 }

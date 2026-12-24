@@ -204,3 +204,307 @@
     transition: none;
   }
 }
+
+
+/* ── Herramientas ─────────────────────────────────────────────────────────── */
+.tools {
+  position: relative;
+  isolation: isolate;
+}
+
+.tools__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.tools__eyebrow {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #e7fe64;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+
+.tools__eyebrow::before {
+  width: 1.5rem;
+  height: 1px;
+  content: '';
+  background: currentcolor;
+}
+
+.tools__title {
+  margin-top: 1rem;
+  font-size: clamp(1.9rem, 4vw, 3.4rem);
+  font-weight: 900;
+  line-height: 0.94;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+
+.tools__lede {
+  max-width: 34rem;
+  margin-top: 1.25rem;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: rgb(255 255 255 / 62%);
+}
+
+.tools__cta {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.85rem 1.4rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #0a0a0a;
+  text-decoration: none;
+  background: #e7fe64;
+  border-radius: 999px;
+  transition: background var(--dur-2, 0.25s) ease, transform var(--dur-2, 0.25s) ease;
+}
+
+.tools__cta i {
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tools__cta:hover {
+  background: #f2ff9c;
+  transform: translateY(-2px);
+}
+
+.tools__cta:hover i {
+  transform: translateX(4px);
+}
+
+/* Cinta continua de nombres: movimiento perpetuo que obedece al ratón. */
+.tools__marquee {
+  position: relative;
+  margin: 2.5rem 0 2.75rem;
+  overflow: hidden;
+  border-top: 1px solid rgb(255 255 255 / 10%);
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.tools__marquee-track {
+  display: flex;
+  gap: 2.5rem;
+  width: max-content;
+  padding: 0.85rem 0;
+  animation: tools-marquee 34s linear infinite;
+}
+
+.tools__marquee:hover .tools__marquee-track {
+  animation-play-state: paused;
+}
+
+.tools__marquee-item {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: rgb(255 255 255 / 62%);
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+
+.tools__marquee-item i {
+  font-size: 1rem;
+  color: #e7fe64;
+}
+
+@keyframes tools-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Tarjetas */
+.tools__grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .tools__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .tools__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.tool-card {
+  --mx: 50%;
+  --my: 50%;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 13rem;
+  padding: 1.35rem 1.25rem 1.1rem;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgb(255 255 255 / 5%), rgb(255 255 255 / 2%));
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 1.1rem;
+  transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-style: preserve-3d;
+  transition: border-color 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease;
+  will-change: transform;
+}
+
+/* Foco de luz que sigue al cursor. */
+.tool-card__glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    22rem 14rem at var(--mx) var(--my),
+    rgb(231 254 100 / 16%),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.tool-card:hover {
+  border-color: rgb(231 254 100 / 45%);
+  box-shadow: 0 18px 44px -24px rgb(231 254 100 / 55%);
+}
+
+.tool-card:hover .tool-card__glow {
+  opacity: 1;
+}
+
+.tool-card__num {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.9rem;
+  font-size: 3.4rem;
+  font-weight: 900;
+  line-height: 1;
+  color: rgb(255 255 255 / 6%);
+  letter-spacing: -0.04em;
+  transition: color 0.35s ease, transform 0.35s ease;
+}
+
+.tool-card:hover .tool-card__num {
+  color: rgb(231 254 100 / 22%);
+  transform: translateY(-2px);
+}
+
+.tool-card__icon {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  margin-bottom: 0.6rem;
+  color: #e7fe64;
+  background: rgb(231 254 100 / 10%);
+  border: 1px solid rgb(231 254 100 / 22%);
+  border-radius: 0.75rem;
+  transition: background 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tool-card__icon i {
+  font-size: 1.3rem;
+}
+
+.tool-card:hover .tool-card__icon {
+  background: rgb(231 254 100 / 20%);
+  transform: translateY(-3px) rotate(-6deg) scale(1.06);
+}
+
+.tool-card__title {
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #fff;
+  letter-spacing: -0.01em;
+  transition: transform 0.3s ease;
+}
+
+.tool-card__text {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: rgb(255 255 255 / 58%);
+  transition: color 0.3s ease;
+}
+
+.tool-card:hover .tool-card__text {
+  color: rgb(255 255 255 / 74%);
+}
+
+.tool-card__meta {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: rgb(255 255 255 / 38%);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  transition: color 0.3s ease;
+}
+
+.tool-card:hover .tool-card__meta {
+  color: #e7fe64;
+}
+
+/* En táctil no hay puntero que seguir: la tarjeta responde al toque. */
+@media (hover: none) {
+  .tool-card {
+    transform: none;
+  }
+
+  .tool-card:active {
+    border-color: rgb(231 254 100 / 45%);
+    transform: scale(0.985);
+  }
+
+  .tool-card__glow {
+    opacity: 0.5;
+    background: radial-gradient(18rem 10rem at 50% 0%, rgb(231 254 100 / 14%), transparent 70%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tools__marquee-track {
+    animation: none;
+  }
+
+  .tool-card {
+    transform: none;
+    transition: border-color 0.2s ease;
+  }
+
+  .tool-card__icon,
+  .tool-card__num,
+  .tools__cta i {
+    transition: none;
+  }
+}
+

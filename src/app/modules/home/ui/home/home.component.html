@@ -105,6 +105,68 @@
   </div>
 </section>
 
+<!-- Herramientas -->
+<section id="herramientas" class="tools scroll-mt-16 border-t border-white/10 py-20 text-white sm:py-24">
+  <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
+    <div class="tools__head">
+      <div class="tools__intro">
+        <span class="tools__eyebrow">Dentro de la app</span>
+        <h2 class="tools__title">
+          Ocho herramientas,<br class="hidden sm:block" />
+          un solo flujo
+        </h2>
+        <p class="tools__lede" data-reveal="text">
+          No hay que saltar entre cinco webs ni volver a subir el mismo personaje. Cada herramienta
+          toma lo que ya hiciste y sigue desde ahí.
+        </p>
+      </div>
+      <a [routerLink]="registerUrl" class="tools__cta">
+        Entrar al estudio
+        <i class="md md-arrow_forward" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <!-- Cinta continua: los nombres pasan solos y se detienen al pasar el ratón -->
+    <div class="tools__marquee" aria-hidden="true">
+      <div class="tools__marquee-track">
+        @for (tool of tools; track 'a-' + tool.title) {
+          <span class="tools__marquee-item">
+            <i [class]="tool.icon"></i>
+            {{ tool.title }}
+          </span>
+        }
+        @for (tool of tools; track 'b-' + tool.title) {
+          <span class="tools__marquee-item">
+            <i [class]="tool.icon"></i>
+            {{ tool.title }}
+          </span>
+        }
+      </div>
+    </div>
+
+    <ul class="tools__grid">
+      @for (tool of tools; track tool.title; let i = $index) {
+        <li
+          class="tool-card"
+          [style.--i]="i"
+          data-reveal
+          (pointermove)="trackPointer($event)"
+          (pointerleave)="resetPointer($event)"
+        >
+          <span class="tool-card__glow" aria-hidden="true"></span>
+          <span class="tool-card__num" aria-hidden="true">{{ (i + 1).toString().padStart(2, '0') }}</span>
+          <span class="tool-card__icon" aria-hidden="true">
+            <i [class]="tool.icon"></i>
+          </span>
+          <h3 class="tool-card__title">{{ tool.title }}</h3>
+          <p class="tool-card__text">{{ tool.text }}</p>
+          <span class="tool-card__meta">{{ tool.meta }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
 <!-- Mecanismo -->
 <section id="producto" class="scroll-mt-16 border-t border-white/10  py-20 text-white sm:py-24">
   <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
