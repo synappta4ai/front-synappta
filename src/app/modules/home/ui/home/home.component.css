@@ -508,3 +508,199 @@
   }
 }
 
+
+/* Variante de cifra: las tres métricas de «Cada pieza con su modelo» usan el
+   mismo trato que las herramientas para que la página no tenga dos idiomas. */
+.tool-card--stat {
+  gap: 0;
+  min-height: 8.5rem;
+  padding: 1.15rem 1.15rem 1rem;
+}
+
+.tool-card--stat .tool-card__icon {
+  margin-bottom: 0.7rem;
+}
+
+.tool-card--stat .tool-card__title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: rgb(255 255 255 / 60%);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  transition: color 0.3s ease;
+}
+
+.tool-card--stat__value {
+  margin-top: 0.3rem;
+  font-size: 1.7rem;
+  font-weight: 900;
+  line-height: 1;
+  color: #fff;
+  letter-spacing: -0.02em;
+  transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.tool-card--stat .tool-card__text {
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+}
+
+.tool-card--stat:hover .tool-card__title {
+  color: #e7fe64;
+}
+
+.tool-card--stat:hover .tool-card--stat__value {
+  color: #e7fe64;
+  transform: translateX(2px);
+}
+
+/* ── Lámina del recorrido ─────────────────────────────────────────────────── */
+.flow-art {
+  display: grid;
+  place-items: center;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  margin: 0 0 2.75rem;
+  background: #fdfdfb;
+  border-radius: 1.1rem;
+}
+
+.flow-art__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.flow-art__svg .fa-line,
+.flow-art__svg .fa-hair,
+.flow-art__svg .fa-ink,
+.flow-art__svg .fa-arrow,
+.flow-art__svg .fa-path,
+.flow-art__svg .fa-return {
+  fill: none;
+  stroke: #151515;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: url(#flowRough);
+}
+
+.flow-art__svg .fa-hair {
+  stroke: #8f8d85;
+  stroke-width: 1.6;
+}
+
+.flow-art__svg .fa-line {
+  stroke: #b9b6ac;
+  stroke-width: 1.4;
+}
+
+.flow-art__svg .fa-path {
+  stroke: #e08a1e;
+  stroke-width: 2.8;
+}
+
+.flow-art__svg .fa-return {
+  stroke: #2f6ea8;
+  stroke-width: 2.2;
+  stroke-dasharray: 9 9;
+}
+
+.flow-art__svg .fa-ink-solid {
+  fill: #151515;
+  filter: url(#flowRough);
+}
+
+.flow-art__svg .fa-flag {
+  fill: #151515;
+  stroke: #151515;
+  stroke-width: 2;
+  filter: url(#flowRough);
+}
+
+.flow-art__svg .fa-arrow--red {
+  stroke: #d4402c;
+  stroke-width: 2.2;
+}
+
+.flow-art__svg .fa-arrow--blue {
+  stroke: #2f6ea8;
+  stroke-width: 2.2;
+}
+
+.flow-art__svg .fa-cap {
+  font-size: 19px;
+  font-weight: 600;
+  fill: #26261f;
+  font-family: 'Caveat', 'Segoe Print', cursive;
+  filter: url(#flowRough);
+}
+
+.flow-art__svg .fa-note {
+  font-size: 26px;
+  font-weight: 700;
+  font-family: 'Caveat', 'Segoe Print', cursive;
+  filter: url(#flowRough);
+}
+
+.flow-art__svg .fa-note--red {
+  fill: #d4402c;
+}
+
+.flow-art__svg .fa-note--blue {
+  fill: #2f6ea8;
+}
+
+.flow-art__svg .fa-note--orange {
+  fill: #b86f12;
+}
+
+.flow-art__svg .fa-tiny {
+  font-size: 17px;
+  fill: #85837a;
+  font-family: 'Caveat', 'Segoe Print', cursive;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flow-art__svg .fa-path {
+    stroke-dasharray: 1400;
+    stroke-dashoffset: 1400;
+    animation: flow-trace 2.4s ease-out 0.2s forwards;
+  }
+
+  .flow-art__svg .fa-return {
+    opacity: 0;
+    animation: flow-fade 1s ease-out 2.2s forwards;
+  }
+
+  .flow-art__svg .fa-stop,
+  .flow-art__svg .fa-note,
+  .flow-art__svg .fa-tiny {
+    opacity: 0;
+    animation: flow-fade 0.7s ease-out forwards;
+  }
+
+  .flow-art__svg .fa-stop:nth-of-type(1) { animation-delay: 0.35s; }
+  .flow-art__svg .fa-stop:nth-of-type(2) { animation-delay: 0.6s; }
+  .flow-art__svg .fa-stop:nth-of-type(3) { animation-delay: 0.85s; }
+  .flow-art__svg .fa-stop:nth-of-type(4) { animation-delay: 1.1s; }
+  .flow-art__svg .fa-stop:nth-of-type(5) { animation-delay: 1.35s; }
+  .flow-art__svg .fa-stop:nth-of-type(6) { animation-delay: 1.6s; }
+
+  .flow-art__svg .fa-note--red { animation-delay: 0.5s; }
+  .flow-art__svg .fa-note--blue { animation-delay: 1.2s; }
+  .flow-art__svg .fa-note--orange { animation-delay: 2.4s; }
+  .flow-art__svg .fa-tiny { animation-delay: 2.6s; }
+}
+
+@keyframes flow-trace {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes flow-fade {
+  to {
+    opacity: 1;
+  }
+}
+
