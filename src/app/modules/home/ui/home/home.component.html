@@ -145,7 +145,7 @@
     </div>
 
     <!-- Lámina del recorrido: una sola imagen explica el flujo completo -->
-    <figure class="flow-art" data-no-lightbox>
+    <figure class="flow-band" data-no-lightbox>
       <svg class="flow-art__svg" viewBox="0 150 1200 480" role="img" aria-label="Recorrido de las herramientas: la idea entra por el estudio y sale como pieza montada, alimentando la siguiente">
         <defs>
           <filter id="flowRough">
@@ -154,7 +154,6 @@
           </filter>
         </defs>
       
-        <rect x="0" y="150" width="1200" height="480" fill="#fdfdfb"/>
       
         <!-- suelo -->
         <path class="fa-line" d="M60 470 C220 466, 380 474, 540 470 S900 466, 1140 470"/>
@@ -198,7 +197,7 @@
           <path class="fa-ink" d="M812 300 l118 -2 l2 96 l-118 2 z"/>
           <path class="fa-hair" d="M828 318 h84 M828 336 h64 M828 354 h92 M828 372 h48"/>
           <path class="fa-hair" d="M900 316 v62"/>
-          <circle class="fa-ink" cx="900" cy="340" r="4" fill="#fdfdfb"/>
+          <circle class="fa-ink" cx="900" cy="340" r="4" fill="#0b0b0b"/>
           <text class="fa-cap" x="808" y="286">05 · montaje</text>
         </g>
       
@@ -215,10 +214,10 @@
           <path class="fa-ink" d="M70 44 l22 -16"/>
           <path class="fa-ink" d="M34 80 l-4 14"/>
           <path class="fa-ink" d="M56 80 l6 14"/>
-          <circle cx="42" cy="38" r="7" fill="#fdfdfb"/>
-          <circle cx="62" cy="36" r="6.5" fill="#fdfdfb"/>
-          <circle cx="43" cy="40" r="3" fill="#151515"/>
-          <circle cx="63" cy="38" r="2.8" fill="#151515"/>
+          <circle cx="42" cy="38" r="7" fill="#0b0b0b"/>
+          <circle cx="62" cy="36" r="6.5" fill="#0b0b0b"/>
+          <circle cx="43" cy="40" r="3" fill="#f2f1ec"/>
+          <circle cx="63" cy="38" r="2.8" fill="#f2f1ec"/>
         </g>
       
         <!-- anotaciones a mano -->
@@ -248,6 +247,17 @@
           (pointermove)="trackPointer($event)"
           (pointerleave)="resetPointer($event)"
         >
+          @if (tool.image) {
+            <img
+              class="tool-card__media"
+              [src]="tool.image"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              decoding="async"
+              data-no-lightbox
+            />
+          }
           <span class="tool-card__glow" aria-hidden="true"></span>
           <span class="tool-card__num" aria-hidden="true">{{ (i + 1).toString().padStart(2, '0') }}</span>
           <span class="tool-card__icon" aria-hidden="true">
