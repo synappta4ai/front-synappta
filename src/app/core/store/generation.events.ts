@@ -299,7 +299,11 @@ export class GenerationEventsStore {
       resolution,
       duration,
       status: this.mapStatus(log.status),
-      progress: log.progress ?? 0,
+      // Un task en curso nunca muestra 100: el 100 se reserva para el
+      // estado terminal (antes un log viejo con 100 parecía colgado).
+      progress: TERMINAL_BACKEND_STATUSES.includes(log.status)
+        ? (log.progress ?? 0)
+        : Math.min(99, log.progress ?? 0),
       videoUrl: out?.localUrl ?? out?.url ?? null,
       thumbnailUrl: out?.thumbnailUrl ?? null,
       previewUrl: out?.previewUrl ?? null,
