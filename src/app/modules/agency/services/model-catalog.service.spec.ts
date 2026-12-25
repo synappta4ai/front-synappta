@@ -98,6 +98,23 @@ describe('ModelCatalogService', () => {
     httpMock.expectNone(`${base}/models`);
   });
 
+  it('refresh() obliga a volver a pedir el catálogo completo', () => {
+    service.all().subscribe();
+    httpMock
+      .expectOne(`${base}/models`)
+      .flush({ success: true, message: 'success', data: [] });
+
+    // Sin refresh, la segunda lectura sale de lo memorizado.
+    service.all().subscribe();
+    httpMock.expectNone(`${base}/models`);
+
+    service.refresh();
+    service.all().subscribe();
+    httpMock
+      .expectOne(`${base}/models`)
+      .flush({ success: true, message: 'success', data: [] });
+  });
+
   it('refresh() obliga a volver a pedir la modalidad', () => {
     service.byModality('image').subscribe();
     httpMock

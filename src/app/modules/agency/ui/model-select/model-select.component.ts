@@ -24,6 +24,8 @@ import { Select } from 'primeng/select';
 import { Tag } from 'primeng/tag';
 import { Tooltip } from 'primeng/tooltip';
 
+import { TranslateService } from '@ngx-translate/core';
+
 import { AiModel, CredentialProvider, Modality } from '../../interfaces';
 import { ModelCatalogService } from '../../services';
 import { GpuCapabilityService } from '@modules/gpu/services/gpu-capability.service';
@@ -98,6 +100,7 @@ type ModelFit = 'good' | 'tight' | 'insufficient';
 export class ModelSelectComponent implements ControlValueAccessor {
   private readonly catalog = inject(ModelCatalogService);
   private readonly gpuCaps = inject(GpuCapabilityService);
+  private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
 
   /** Modalidad(es) a listar: 'text' | 'audio' | 'image' | 'video'. */
@@ -161,6 +164,20 @@ export class ModelSelectComponent implements ControlValueAccessor {
     this.retryTick.update((v) => v + 1);
   }
 
+  /**
+    * Recarga pedida desde afuera (botón del panel): olvida el catálogo
+    * memorizado por el servicio y vuelve a pedirlo. Las GPU del worker
+    * aparecen/desaparecen sin reiniciar la app, así que la lista puede
+    * quedar vieja.
+    */
+  forceReload(): void {
+    this.catalog.refresh();
+    // La VRAM puede haber cambiado (GPU emparejada, pausa, otro equipo): el
+    // color del chip [Worker] sale de esa medición, no de la lista.
+    this.gpuCaps.refresh();
+    this.retryTick.update((v) => v + 1);
+  }
+
   /** VRAM total (MB) de la GPU del tenant; `null` = sin GPU o back caído. */
   private readonly workerVramMb = toSignal(this.gpuCaps.vramMb(), { initialValue: null });
 
@@ -174,7 +191,10 @@ export class ModelSelectComponent implements ControlValueAccessor {
     if (totalMb === null || !this.isDownloaded(model)) return null;
     const needGb = this.vramGb(model) ?? 0;
     if (needGb <= 0) return null;
-    const totalGb = totalMb / 1024;
+    // La GPU reporta la VRAM usable, algo por debajo de la comercial (una de
+    // 8 GB marca ~8123 MB): se redondea hacia arriba al GB para comparar con
+    // el spec del catálogo y no marcar en rojo un modelo que sí entra.
+    const totalGb = Math.ceil(totalMb / 1024);
     if (totalGb >= needGb * FIT_HEADROOM) return 'good';
     if (totalGb >= needGb) return 'tight';
     return 'insufficient';
@@ -244,6 +264,55 @@ export class ModelSelectComponent implements ControlValueAccessor {
       gallery_sync: false,
       defaults: {},
     };
+  }
+
+  /**
+   * Insumos que el modelo recibe además del texto ("ingredientes"): imagen,
+   * video y audio. Lista vacía = solo texto. Se arma con lo que el catálogo
+   * declara de verdad: `input_modalities` y las rutas/cupos de referencia.
+   */
+  protected ingredients(model: AiModel): string[] {
+    const kinds: string[] = [];
+    const modalities = new Set((model.input_modalities ?? []).map((m) => m.toLowerCase()));
+    const takesImages =
+      modalities.has('image') || (model.max_references ?? 0) > 0 || !!model.image_endpoint;
+    if (takesImages) kinds.push('image');
+    if (modalities.has('video')) kinds.push('video');
+    if (modalities.has('audio')) kinds.push('audio');
+    return kinds;
+  }
+
+  /**
+    * Color del chip [Worker]: verde = corre cómodo en la GPU del tenant,
+    * amarillo = justo, rojo = no entra o los pesos no están ahí. Gris = no
+    * se conoce la GPU (no se inventa un veredicto).
+    */
+  protected workerSeverity(model: AiModel): 'success' | 'warn' | 'danger' | 'secondary' {
+    if (this.isUnavailable(model)) return 'danger';
+    switch (this.fitFor(model)) {
+      case 'good':
+        return 'success';
+      case 'tight':
+        return 'warn';
+      case 'insufficient':
+        return 'danger';
+      default:
+        return 'secondary';
+    }
+  }
+
+  /** Texto del tooltip del chip [Worker]: el detalle que no va en la fila. */
+  protected workerTooltip(model: AiModel): string {
+    const fit = this.fitFor(model) ?? 'unknown';
+    const parts = [this.translate.instant('SHARED.MODEL_FIT_' + fit.toUpperCase())];
+    const vram = this.vramGb(model);
+    if (vram) {
+      parts.push(this.translate.instant('SHARED.MODEL_WORKER_VRAM', { vram }));
+    }
+    if (this.isUnavailable(model)) {
+      parts.push(this.translate.instant('SHARED.MODEL_WORKER_NOT_DOWNLOADED'));
+    }
+    return parts.join(' ');
   }
 
   protected isDownloaded(model: AiModel): boolean {

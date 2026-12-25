@@ -171,6 +171,9 @@ export class StudioComponent {
     this.models().filter((m) => m.modality === 'image'),
   );
 
+  /** Modelo del worker que agranda una imagen (mode "upscale"). */
+  protected readonly upscaleModel = computed(() => this.selectedModel()?.upscale === true);
+
   protected readonly mode = signal<'video' | 'image'>('video');
   protected readonly modeModels = computed(() =>
     this.mode() === 'video' ? this.videoModels() : this.imageModels(),
@@ -1069,6 +1072,9 @@ export class StudioComponent {
   }
 
   /** Duration popover (slider) anchored to the prompt-foot chip. */
+  /** Selector de modelos del panel: el botón de recargar le pide refrescar. */
+  private readonly modelSelect = viewChild(ModelSelectComponent);
+
   private readonly durationPopover = viewChild<Popover>('durationPopover');
   private readonly assetPopover = viewChild<Popover>('assetPopover');
   /** Modal de asignación de proyecto (icono junto a Video/Imagen). */
@@ -1382,6 +1388,17 @@ export class StudioComponent {
   }
 
   // ─── Loaders ───────────────────────────────────────────────────
+  /** Recarga el catálogo (botón del panel «Modelo»): descarta lo memorizado
+   *  (Studio y selector) y vuelve a pedir la lista al back. */
+  protected reloadModels(): void {
+    if (this.loadingModels()) {
+      return;
+    }
+    this.studioService.refreshModels();
+    this.modelSelect()?.forceReload();
+    this.loadModels();
+  }
+
   private loadModels(): void {
     this.loadingModels.set(true);
     this.studioService
@@ -1881,13 +1898,22 @@ export class StudioComponent {
 
   // ─── Generate ──────────────────────────────────────────────────
   protected canGenerate(): boolean {
-    return !!this.selectedModel() && this.prompt().trim().length > 0 && !this.submitting();
+    // El upscaler se explica con la imagen: sin texto alcanza si hay una.
+    const listo = this.prompt().trim().length > 0 || this.upscaleWithImage();
+    return !!this.selectedModel() && listo && !this.submitting();
+  }
+
+  /** ¿Upscaler elegido y con una imagen de referencia en el pedido? */
+  private upscaleWithImage(): boolean {
+    if (!this.upscaleModel()) return false;
+    const cited = this.mentionedAssets().some((a) => (a.mime_type ?? '').startsWith('image/'));
+    return cited || this.reusedRefAssets().length > 0;
   }
 
   protected generate(): void {
     const model = this.selectedModel();
     const rawText = this.prompt().trim();
-    if (!model || !rawText || this.submitting()) {
+    if (!model || (!rawText && !this.upscaleWithImage()) || this.submitting()) {
       return;
     }
     this.error.set(null);

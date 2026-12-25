@@ -21,6 +21,8 @@ export interface StudioModel {
   vramGb?: number;
   /** available=false → listed by the worker but not runnable. */
   available: boolean;
+  /** true = upscaler del worker: agranda la imagen de referencia del pedido. */
+  upscale: boolean;
   source: AiModel;
 }
 
@@ -42,6 +44,10 @@ export interface StudioTake {
   duration: number;
   status: 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled';
   progress: number;
+  /** Paso actual y total del denoising (0/ausente = el modelo no informa
+   *  pasos). La pantalla de carga muestra "Paso N de X pasos". */
+  currentStep?: number;
+  totalSteps?: number;
   /** Por dónde salió la toma (lo informa el status): GPU propia del tenant
    *  o worker central. null = todavía no hubo status / modelo de API; el
    *  "unknown" del back no se representa (no hay nada útil que mostrar). */

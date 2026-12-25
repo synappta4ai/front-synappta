@@ -571,6 +571,16 @@
     <div class="panel mt-auto">
       <div class="panel-head">
         <span><i class="md md-inventory_2"></i> {{ 'STUDIO.MODEL_TITLE' | translate }}</span>
+        <button
+          type="button"
+          class="model-reload"
+          [disabled]="loadingModels()"
+          [attr.aria-label]="'STUDIO.RELOAD_MODELS' | translate"
+          [title]="'STUDIO.RELOAD_MODELS' | translate"
+          (click)="reloadModels()"
+        >
+          <i class="md md-refresh" [class.md-spin]="loadingModels()"></i>
+        </button>
       </div>
       @if (loadingModels()) {
         <p class="muted small">{{ 'STUDIO.LOADING_CATALOG' | translate }}</p>
@@ -589,6 +599,9 @@
           (ngModelChange)="onModelChange($event)"
           class="block w-full"
         />
+        @if (upscaleModel()) {
+          <p class="muted small">{{ 'STUDIO.UPSCALE_HINT' | translate }}</p>
+        }
       }
     </div>
 
@@ -747,6 +760,14 @@
                   <div class="progress-fill" [style.--progress]="take.progress / 100 + ''"></div>
                 </div>
                 <p class="viewer-loading-pct">{{ take.progress }}%</p>
+                @if (take.totalSteps && take.totalSteps > 1 && take.currentStep) {
+                  <p class="viewer-loading-step">
+                    {{
+                      'STUDIO.STEP_OF_TOTAL'
+                        | translate: { current: take.currentStep, total: take.totalSteps }
+                    }}
+                  </p>
+                }
               </div>
             }
           }

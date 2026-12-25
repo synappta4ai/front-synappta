@@ -14,7 +14,12 @@ export class StudioService {
   private readonly catalog = inject(ModelCatalogService);
   private readonly eventsService = inject(EventsService);
 
-  /** Maps the raw catalog (merged API + downloaded) into picker entries. */
+  /**
+   * Maps the raw catalog (merged API + downloaded) into picker entries.
+   *
+   * `ModelCatalogService` memoriza la respuesta de GET /models, así que esta
+   * lista se repite sin volver al back hasta que se llame a `refreshModels()`.
+   */
   listModels(): Observable<StudioModel[]> {
     return this.catalog.all().pipe(
       map((models: AiModel[]) =>
@@ -30,11 +35,21 @@ export class StudioService {
               badge: isDownloaded ? 'worker' : String(m.credential_provider ?? 'api'),
               vramGb: m.downloaded?.vram_gb,
               available: m.downloaded?.available ?? true,
+              // mode "upscale" del worker: el modelo agranda la imagen del job.
+              upscale: isDownloaded && m.downloaded?.mode === 'upscale',
               source: m,
             };
           }),
       ),
     );
+  }
+
+  /**
+   * Descarta el catálogo memorizado: el próximo `listModels()` vuelve a pedir
+   * la lista al back (botón de recargar del panel «Modelo»).
+   */
+  refreshModels(): void {
+    this.catalog.refresh();
   }
 
   /**

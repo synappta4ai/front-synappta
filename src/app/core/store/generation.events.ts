@@ -398,6 +398,10 @@ export class GenerationEventsStore {
           this.patch(id, {
             status: mapped,
             progress,
+            // Pasos del denoising: el worker los informa y la pantalla de
+            // carga muestra "Paso N de X pasos".
+            currentStep: status.current_step ?? 0,
+            totalSteps: status.total_steps ?? 0,
             dispatch,
             videoUrl: out?.localUrl ?? out?.url ?? null,
             thumbnailUrl: out?.thumbnailUrl ?? null,

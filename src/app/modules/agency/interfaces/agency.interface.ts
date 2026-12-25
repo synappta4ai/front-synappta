@@ -47,7 +47,7 @@ export interface AiModel {
   type?: string;
   /** Detalle del worker para modelos downloaded (back: downloaded):
    *  available=false = listado pero no ejecutable. */
-  downloaded?: { vram_gb?: number; available?: boolean } | null;
+  downloaded?: { vram_gb?: number; available?: boolean; mode?: string } | null;
   /** Badge de curaduría: el maestro marca los modelos eficientes. */
   recommended?: boolean;
   /** Etiquetas de recomendación del maestro (vacío = no recomendado). */
@@ -183,6 +183,10 @@ export interface StatusResponse {
   progress?: unknown;
   /** Estimated progress percent (0-100) computed by the server; 100 on success. */
   progress_percent?: number;
+  /** Paso actual y total del denoising mientras el worker los informa
+   *  (0 = sin dato). La pantalla de carga muestra "Paso N de X pasos". */
+  current_step?: number;
+  total_steps?: number;
   /** Por dónde salió la generación (bridge = mi GPU, central = worker
    *  central). Ausente en los modelos de API, que no pasan por el worker. */
   dispatch?: DispatchOrigin;

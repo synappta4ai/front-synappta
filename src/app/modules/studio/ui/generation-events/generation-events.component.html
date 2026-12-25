@@ -173,6 +173,14 @@
               <div class="progress-fill" [style.--progress]="take.progress / 100 + ''"></div>
             </div>
             <span class="pct" role="status" aria-live="polite">{{ take.progress }}%</span>
+            @if (take.totalSteps && take.totalSteps > 1 && take.currentStep) {
+              <span class="step">
+                {{
+                  'STUDIO.EVENTS.STEP_OF_TOTAL'
+                    | translate: { current: take.currentStep, total: take.totalSteps }
+                }}
+              </span>
+            }
           </div>
         }
       } @else {
