@@ -35,7 +35,8 @@
     } @else {
       <div class="grid min-h-0 flex-1 gap-6 lg:grid-cols-5">
         <!-- Left: credential form -->
-        <div class="min-h-0 lg:col-span-2 lg:overflow-y-auto lg:pr-1">
+        <!-- Scroll propio: Lenis (scroll suave global) se lo comería sin la marca. -->
+        <div class="min-h-0 lg:col-span-2 lg:overflow-y-auto lg:pr-1" data-lenis-prevent>
           <div class="rounded-2xl border border-surface-border bg-surface p-6">
             <div class="mb-4 flex items-center gap-3">
               <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-2">
@@ -457,6 +458,7 @@
             </div>
 
             <p-table
+              data-lenis-prevent
               [value]="$any(filteredModels())"
               [tableStyle]="{ 'min-width': '30rem' }"
               [rowHover]="true"

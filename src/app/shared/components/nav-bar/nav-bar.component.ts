@@ -382,11 +382,12 @@ export class NavBarComponent {
           },
         ],
       },
+      // Admin, igual que Estudio: la etiqueta abre el submenú y la navegación
+      // la elige el usuario. Con routerLink, tocar «Admin» saltaba directo a
+      // /admin/models y nunca se veía la lista de secciones.
       {
         label: t('ADMIN.CONSOLE.MENU_TITLE'),
-        routerLink: '/admin',
         styleClass: groupClass('admin'),
-        routerLinkActiveOptions: { exact: false },
         items: adminItems,
       },
     ];
