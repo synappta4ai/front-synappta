@@ -174,6 +174,54 @@ export class StudioComponent {
   /** Modelo del worker que agranda una imagen (mode "upscale"). */
   protected readonly upscaleModel = computed(() => this.selectedModel()?.upscale === true);
 
+  /**
+   * Ingredientes que acepta el modelo elegido (tabs de la cabecera del panel
+   * «Modelo»): texto siempre, más imagen/video/audio según el catálogo.
+   */
+  protected readonly selectedInputs = computed<string[]>(() => {
+    const src = this.selectedModel()?.source;
+    if (!src) {
+      return [];
+    }
+    const kinds = ['text'];
+    const modalities = new Set((src.input_modalities ?? []).map((m) => m.toLowerCase()));
+    if (
+      modalities.has('image') ||
+      (src.max_references ?? 0) > 0 ||
+      !!src.image_endpoint
+    ) {
+      kinds.push('image');
+    }
+    if (modalities.has('video')) {
+      kinds.push('video');
+    }
+    if (modalities.has('audio')) {
+      kinds.push('audio');
+    }
+    return kinds;
+  });
+
+  /** Clases del icono de cada ingrediente (`md` base + glifo). */
+  protected inputIcon(kind: string): string {
+    switch (kind) {
+      case 'image':
+        return 'md md-image';
+      case 'video':
+        return 'md md-videocam';
+      case 'audio':
+        return 'md md-play_circle';
+      default:
+        return 'md md-text_fields';
+    }
+  }
+
+  /** Tooltip de una tab: qué ingrediente acepta el modelo. */
+  protected inputHint(kind: string): string {
+    return this.translate.instant('SHARED.MODEL_ACCEPTS', {
+      kind: this.translate.instant('SHARED.INGREDIENT_' + kind.toUpperCase()),
+    });
+  }
+
   protected readonly mode = signal<'video' | 'image'>('video');
   protected readonly modeModels = computed(() =>
     this.mode() === 'video' ? this.videoModels() : this.imageModels(),
@@ -1401,6 +1449,9 @@ export class StudioComponent {
 
   private loadModels(): void {
     this.loadingModels.set(true);
+    // Catálogo fresco: el maestro puede haber desactivado modelos después de
+    // la última visita y la lista memorizada los seguía mostrando.
+    this.studioService.refreshModels();
     this.studioService
       .listModels()
       .pipe(

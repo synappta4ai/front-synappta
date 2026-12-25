@@ -5,6 +5,7 @@ import { unwrap } from '@utils/unwrap-api-response';
 
 import {
   BulkDeleteResult,
+  DiscardedWorkerModels,
   GpuWorker,
   ManagedWorkerModel,
   PairingCode,
@@ -74,6 +75,21 @@ export class GpuService {
 
   deleteAllWorkerModels(): Observable<BulkDeleteResult> {
     return unwrap(this.repository.deleteAllWorkerModels());
+  }
+
+  /** Modelos descartados del worker (para el botón «Descartados»). */
+  listDiscardedWorkerModels(): Observable<DiscardedWorkerModels> {
+    return unwrap(this.repository.listDiscardedWorkerModels());
+  }
+
+  /** Descarta un modelo: deja de listarse en GPU y en los selectores. */
+  discardWorkerModel(key: string): Observable<{ model_name: string; discarded: boolean }> {
+    return unwrap(this.repository.discardWorkerModel(key));
+  }
+
+  /** Reactiva un modelo descartado. */
+  restoreWorkerModel(key: string): Observable<{ model_name: string; discarded: boolean }> {
+    return unwrap(this.repository.restoreWorkerModel(key));
   }
 
   /** Sube el .zip nuevo del worker al back. Devuelve la URL pública del payload. */

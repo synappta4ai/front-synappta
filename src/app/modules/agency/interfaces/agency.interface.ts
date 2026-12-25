@@ -54,6 +54,8 @@ export interface AiModel {
   recommend_tags?: string[];
   /** Favorito (maestro o tenant): ordena primero en los listados. */
   favorite?: boolean;
+  /** Metadata libre del maestro (costos, notas, …); vacía si no hay. */
+  metadata?: Record<string, string>;
 }
 
 /** Curaduría del maestro (platform superadmin): vale para todos los tenants. */

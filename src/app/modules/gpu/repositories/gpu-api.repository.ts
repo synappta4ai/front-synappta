@@ -7,6 +7,7 @@ import { environment } from '@env/environment';
 
 import {
   BulkDeleteResult,
+  DiscardedWorkerModels,
   GpuWorker,
   ManagedWorkerModel,
   PairingCode,
@@ -96,6 +97,28 @@ export class GpuApiRepository {
 
   deleteAllWorkerModels(): Observable<ApiResponse<BulkDeleteResult>> {
     return this.http.delete<ApiResponse<BulkDeleteResult>>(`${this.apiUrl}/worker/models`);
+  }
+
+  /** Modelos descartados: no se listan en /admin/gpu ni en los selectores. */
+  listDiscardedWorkerModels(): Observable<ApiResponse<DiscardedWorkerModels>> {
+    return this.http.get<ApiResponse<DiscardedWorkerModels>>(`${this.apiUrl}/worker/discarded`);
+  }
+
+  /** Descarta un modelo del worker (deja de listarse; los pesos no se tocan). */
+  discardWorkerModel(key: string): Observable<ApiResponse<{ model_name: string; discarded: boolean }>> {
+    const encoded = encodeURIComponent(key);
+    return this.http.put<ApiResponse<{ model_name: string; discarded: boolean }>>(
+      `${this.apiUrl}/worker/discarded/${encoded}`,
+      {},
+    );
+  }
+
+  /** Vuelve a activar un modelo descartado. */
+  restoreWorkerModel(key: string): Observable<ApiResponse<{ model_name: string; discarded: boolean }>> {
+    const encoded = encodeURIComponent(key);
+    return this.http.delete<ApiResponse<{ model_name: string; discarded: boolean }>>(
+      `${this.apiUrl}/worker/discarded/${encoded}`,
+    );
   }
 
   /**

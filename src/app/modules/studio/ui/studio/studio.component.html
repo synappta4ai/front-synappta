@@ -570,7 +570,25 @@
     </p-dialog>
     <div class="panel mt-auto">
       <div class="panel-head">
-        <span><i class="md md-inventory_2"></i> {{ 'STUDIO.MODEL_TITLE' | translate }}</span>
+        <span class="flex items-center"
+          ><i class="md" [class.md-videocam]="mode() === 'video'" [class.md-image]="mode() === 'image'"></i>
+          {{ 'STUDIO.MODEL_TITLE' | translate }}
+          @if (selectedInputs().length) {
+            <span class="panel-head-tags">
+              @for (kind of selectedInputs(); track kind) {
+                <p-tag
+                  [rounded]="true"
+                  [icon]="inputIcon(kind)"
+                  severity="secondary"
+                  [pTooltip]="inputHint(kind)"
+                  tooltipPosition="bottom"
+                  showDelay="250"
+                />
+              }
+            </span>
+          }
+        </span
+        >
         <button
           type="button"
           class="model-reload"

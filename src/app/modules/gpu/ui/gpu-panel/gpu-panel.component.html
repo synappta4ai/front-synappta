@@ -393,6 +393,15 @@
       <div class="flex items-center gap-2">
         <p-button
           size="small"
+          [outlined]="true"
+          icon="md md-visibility_off"
+          [label]="'GPU.MODELS.DISCARDED' | translate: { count: discardedCount() }"
+          [disabled]="discardedCount() === 0"
+          pTooltip="{{ 'GPU.MODELS.DISCARDED_TOOLTIP' | translate }}"
+          (onClick)="openDiscarded()"
+        />
+        <p-button
+          size="small"
           severity="danger"
           [outlined]="true"
           icon="md md-delete_sweep"
@@ -441,12 +450,15 @@
     } @else if (!modelsLoading() && weightModels().length === 0 && !modelsError()) {
       <p-message severity="info" [text]="'GPU.MODELS.EMPTY' | translate" class="mt-4 block" />
     } @else if (weightModels().length > 0) {
+      <!-- El margen va en el wrapper: pTreeTable no aplica clases de margen
+           en su host y la tabla quedaba pegada a los botones de arriba. -->
+      <div class="mt-6">
       <p-treeTable
         data-guide="gpu-models"
         [value]="$any(modelTree())"
         [tableStyle]="{ 'min-width': '52rem' }"
         [rowHover]="true"
-        styleClass="p-datatable-sm mt-4"
+        styleClass="p-datatable-sm"
       >
         <ng-template pTemplate="header">
           <tr>
@@ -501,7 +513,7 @@
                 <p class="font-medium text-ink-on-dark">
                   {{ model.display_name || model.name }}
                 </p>
-                @if (modelTask(model); as task) {
+                @for (task of modelTasks(model); track task) {
                   <p-tag [value]="task" severity="info" styleClass="text-xs" />
                 }
               </div>
@@ -602,6 +614,18 @@
             <td>
               @if (bridgeMode()) {
                 <div class="flex flex-wrap justify-end gap-2">
+                  <p-button
+                    size="small"
+                    severity="secondary"
+                    [text]="true"
+                    [rounded]="true"
+                    icon="md md-visibility_off"
+                    [ariaLabel]="'GPU.MODELS.DISCARD' | translate"
+                    [loading]="isModelBusy(model, 'discard')"
+                    [disabled]="modelBusy() !== null"
+                    (onClick)="discardModel(model)"
+                    pTooltip="{{ 'GPU.MODELS.DISCARD_TOOLTIP' | translate }}"
+                  />
                   @if (model.downloaded?.downloading) {
                     <!-- Cancelar frena la descarga en la otra máquina: el back
                          saca el pedido de la cola y el agente aborta en el
@@ -664,6 +688,18 @@
                 </div>
               } @else {
                 <div class="flex flex-wrap justify-end gap-2">
+                  <p-button
+                    size="small"
+                    severity="secondary"
+                    [text]="true"
+                    [rounded]="true"
+                    icon="md md-visibility_off"
+                    [ariaLabel]="'GPU.MODELS.DISCARD' | translate"
+                    [loading]="isModelBusy(model, 'discard')"
+                    [disabled]="modelBusy() !== null"
+                    (onClick)="discardModel(model)"
+                    pTooltip="{{ 'GPU.MODELS.DISCARD_TOOLTIP' | translate }}"
+                  />
                   @if (model.downloaded?.downloading) {
                     <p-button
                       size="small"
@@ -720,6 +756,7 @@
           }
         </ng-template>
       </p-treeTable>
+      </div>
     }
   </section>
 
@@ -960,6 +997,48 @@
 
       <p-message severity="warn" [text]="'GPU.PAIRING.SECURITY' | translate" />
     </div>
+  }
+</p-dialog>
+
+<!-- ─── Diálogo de modelos descartados ─────────────────────── -->
+<p-dialog
+  [visible]="discardedVisible()"
+  (visibleChange)="discardedVisible.set($event)"
+  [header]="'GPU.MODELS.DISCARDED_TITLE' | translate"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: 'min(560px, 92vw)' }"
+>
+  @if (discardedLoading()) {
+    <div class="flex justify-center py-6">
+      <p-progressspinner strokeWidth="4" />
+    </div>
+  } @else if (discarded().length === 0) {
+    <p class="text-sm text-ink-muted-on-dark">{{ 'GPU.MODELS.DISCARDED_EMPTY' | translate }}</p>
+  } @else {
+    <ul class="flex list-none flex-col gap-2 p-0">
+      @for (model of discarded(); track model.name) {
+        <li
+          class="flex items-center justify-between gap-3 rounded-lg border border-surface-200 px-3 py-2 dark:border-surface-700"
+        >
+          <div class="min-w-0">
+            <p class="truncate text-sm font-medium text-ink-on-dark">
+              {{ model.display_name || model.name }}
+            </p>
+            <p class="truncate text-xs text-ink-muted-on-dark">{{ model.name }}</p>
+          </div>
+          <p-button
+            size="small"
+            icon="md md-visibility"
+            [label]="'GPU.MODELS.RESTORE' | translate"
+            [loading]="isModelBusy(model, 'restore')"
+            [disabled]="modelBusy() !== null"
+            (onClick)="restoreDiscarded(model.name)"
+            pTooltip="{{ 'GPU.MODELS.RESTORE_TOOLTIP' | translate }}"
+          />
+        </li>
+      }
+    </ul>
   }
 </p-dialog>
 

@@ -61,6 +61,11 @@ export interface ModelTreeData {
   model?: ManagedWorkerModel;
 }
 
+/** Fila mínima para un descartado que el worker no reporta en este momento. */
+function bareModel(name: string): ManagedWorkerModel {
+  return { name, display_name: name, modality: '', type: 'downloaded' };
+}
+
 /** Menos de 5 GB libres en el disco del worker: aviso visible en el panel. */
 const LOW_DISK_WARN_MB = 5 * 1024;
 
@@ -141,6 +146,13 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
   protected readonly modelsNotice = signal<string | null>(null);
   protected readonly modelBusy = signal<string | null>(null);
   protected readonly bulkDeleting = signal(false);
+
+  // ─── Modelos descartados ──────────────────────────────────────
+  /** Diálogo «Descartados»: modelos ocultos que se pueden reactivar. */
+  protected readonly discardedVisible = signal(false);
+  protected readonly discarded = signal<ManagedWorkerModel[]>([]);
+  protected readonly discardedLoading = signal(false);
+  protected readonly discardedCount = signal(0);
   /** Worker cuya actualización remota se está encolando. */
   protected readonly updateBusy = signal<string | null>(null);
   /** GPU cuya pausa/reanudación está en vuelo. */
@@ -199,6 +211,104 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
     this.loadWorkers(silent);
     this.loadWorkerModels(silent);
     this.loadCentralStatus(silent);
+    this.loadDiscardedCount();
+  }
+
+  /** Cuántos modelos están descartados (contador del botón). */
+  private loadDiscardedCount(): void {
+    this.gpuService
+      .listDiscardedWorkerModels()
+      .pipe(catchError(() => EMPTY))
+      .subscribe(({ names }) => this.discardedCount.set(names.length));
+  }
+
+  /** Abre el diálogo con los modelos descartados. */
+  protected openDiscarded(): void {
+    this.discardedVisible.set(true);
+    this.loadDiscarded();
+  }
+
+  private loadDiscarded(): void {
+    this.discardedLoading.set(true);
+    this.gpuService
+      .listDiscardedWorkerModels()
+      .pipe(
+        catchError(() => {
+          this.modelsError.set(this.translate.instant('GPU.MODELS.ERRORS.LOAD'));
+          return EMPTY;
+        }),
+        finalize(() => this.discardedLoading.set(false)),
+      )
+      .subscribe(({ names, models }) => {
+        this.discardedCount.set(names.length);
+        this.discarded.set(models.length > 0 ? models : names.map((name) => bareModel(name)));
+      });
+  }
+
+  /** Descarta un modelo: deja de listarse en GPU y en los selectores. */
+  protected discardModel(model: ManagedWorkerModel): void {
+    if (this.modelBusy()) return;
+    this.confirmationService.confirm({
+      message: this.translate.instant('GPU.MODELS.DISCARD_CONFIRM', {
+        name: model.display_name || model.name,
+      }),
+      header: this.translate.instant('GPU.MODELS.DISCARD'),
+      icon: 'md md-visibility_off',
+      acceptButtonProps: {
+        label: this.translate.instant('GPU.MODELS.DISCARD'),
+        severity: 'danger',
+      },
+      rejectButtonProps: {
+        label: this.translate.instant('GPU.REVOKE_CANCEL'),
+        severity: 'secondary',
+        outlined: true,
+      },
+      accept: () => {
+        this.modelBusy.set(`discard:${model.name}`);
+        this.modelsError.set(null);
+        this.modelsNotice.set(null);
+        this.gpuService
+          .discardWorkerModel(model.name)
+          .pipe(
+            catchError(() => {
+              this.modelsError.set(this.translate.instant('GPU.MODELS.ERRORS.OPERATION'));
+              return EMPTY;
+            }),
+            finalize(() => this.modelBusy.set(null)),
+          )
+          .subscribe(() => {
+            this.modelsNotice.set(
+              this.translate.instant('GPU.MODELS.DISCARD_NOTICE', {
+                name: model.display_name || model.name,
+              }),
+            );
+            this.loadWorkerModels(true);
+            this.loadDiscardedCount();
+          });
+      },
+    });
+  }
+
+  /** Reactiva un modelo descartado: vuelve al panel y a los selectores. */
+  protected restoreDiscarded(name: string): void {
+    if (this.modelBusy()) return;
+    this.modelBusy.set(`restore:${name}`);
+    this.modelsError.set(null);
+    this.modelsNotice.set(null);
+    this.gpuService
+      .restoreWorkerModel(name)
+      .pipe(
+        catchError(() => {
+          this.modelsError.set(this.translate.instant('GPU.MODELS.ERRORS.OPERATION'));
+          return EMPTY;
+        }),
+        finalize(() => this.modelBusy.set(null)),
+      )
+      .subscribe(() => {
+        this.modelsNotice.set(this.translate.instant('GPU.MODELS.RESTORE_NOTICE', { name }));
+        this.loadWorkerModels(true);
+        this.loadDiscarded();
+      });
   }
 
   private loadWorkers(silent = false): void {
@@ -527,29 +637,36 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
   });
 
   /**
-   * Tipo de tarea del modelo en el vocabulario del catálogo de video/imagen:
-   * `text-to-video`, `image-to-video`, `text-to-image`, `text-to-audio`. El
-   * worker informa `mode` (video/imagen/tts) y `pipeline` (`t2v`, `i2v`…); con
-   * esos dos se arma la etiqueta sin inventar capacidades que no declaró.
+   * Tareas del modelo en el vocabulario del catálogo: `text-to-image`,
+   * `text-to-video`, `image-to-video`, `image-to-image`, `video-to-video`…
+   * El worker las declara por modelo (`tasks` del catálogo) y puede haber
+   * varias (Wan 2.2 TI2V: texto→video e imagen→video). Si un worker viejo no
+   * manda `tasks`, se deduce una sola desde `mode` y `pipeline`.
    */
-  protected modelTask(model: ManagedWorkerModel): string {
+  protected modelTasks(model: ManagedWorkerModel): string[] {
+    const declared = model.downloaded?.tasks;
+    if (declared && declared.length > 0) {
+      return declared;
+    }
     const dl = model.downloaded;
     const mode = (dl?.mode || model.modality || '').toLowerCase();
     const pipeline = (dl?.pipeline || '').toLowerCase();
     switch (mode) {
       case 'video':
-        return pipeline === 'i2v' ? 'image-to-video' : 'text-to-video';
+        return [
+          pipeline === 'i2v' || pipeline === 'svd' ? 'image-to-video' : 'text-to-video',
+        ];
       case 'image':
-        return pipeline === 'i2i' ? 'image-to-image' : 'text-to-image';
+        return [pipeline === 'i2i' ? 'image-to-image' : 'text-to-image'];
       case 'tts':
       case 'audio':
-        return 'text-to-audio';
+        return ['text-to-audio'];
       case 'text':
-        return 'text';
+        return ['text'];
       case 'upscale':
-        return 'upscaler';
+        return ['upscaler'];
       default:
-        return '';
+        return [];
     }
   }
 

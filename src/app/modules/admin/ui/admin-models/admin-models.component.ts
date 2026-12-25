@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { catchError, EMPTY, finalize, forkJoin, switchMap, tap } from 'rxjs';
+import { catchError, EMPTY, finalize, forkJoin, of, switchMap, tap } from 'rxjs';
 import { HttpResponse } from '@angular/common/http';
 
 import { Button } from 'primeng/button';
@@ -24,11 +24,19 @@ import {
   TenantModel,
   UpsertTenantCredentialRequest,
 } from '../../interfaces';
+import { MasterPrefsView } from '@modules/agency/interfaces';
 
 interface ProviderOption {
   label: string;
   value: CredentialProviderType;
   icon: string;
+}
+
+/** Lo que el maestro decide para un modelo: si se ve, sus etiquetas y su orden. */
+interface MasterState {
+  enabled: boolean;
+  tags: string[];
+  favoriteRank: number;
 }
 
 @Component({
@@ -64,6 +72,8 @@ export class AdminModelsComponent {
   protected readonly selectedTenant = this.adminTenants.selectedTenant;
 
   protected readonly models = signal<TenantModel[]>([]);
+  /** Curaduría del maestro por nombre de modelo (minúsculas). */
+  protected readonly masterPrefs = signal<Record<string, MasterState>>({});
   protected readonly credentials = signal<TenantCredential[]>([]);
   protected readonly loadingConfig = signal(false);
   protected readonly savingCredential = signal(false);
@@ -103,21 +113,56 @@ export class AdminModelsComponent {
     return [...seen].sort().map((modality) => ({ label: modality, value: modality }));
   });
 
-  /** Modelos de proveedor filtrados (proveedor + tipo + texto). */
+  /**
+   * Modelos de proveedor filtrados (proveedor + tipo + texto) y ordenados como
+   * el maestro: los favoritos primero por su rank y los desactivados al final.
+   */
   protected readonly filteredModels = computed(() => {
     const query = this.search().trim().toLowerCase();
     const provider = this.providerFilter();
     const modality = this.modalityFilter();
-    return this.models().filter((m) => {
-      if (provider && m.credential_provider !== provider) return false;
-      if (modality && m.modality !== modality) return false;
-      if (query) {
-        const haystack = `${m.display_name ?? ''} ${m.name}`.toLowerCase();
-        if (!haystack.includes(query)) return false;
-      }
-      return true;
-    });
+    return this.models()
+      .filter((m) => {
+        if (provider && m.credential_provider !== provider) return false;
+        if (modality && m.modality !== modality) return false;
+        if (query) {
+          const haystack = `${m.display_name ?? ''} ${m.name}`.toLowerCase();
+          if (!haystack.includes(query)) return false;
+        }
+        return true;
+      })
+      .map((model, index) => ({ model, index }))
+      .sort((a, b) => {
+        // Desactivados por el maestro, al final del listado.
+        const offA = this.isMasterDisabled(a.model) ? 1 : 0;
+        const offB = this.isMasterDisabled(b.model) ? 1 : 0;
+        if (offA !== offB) return offA - offB;
+        // Favoritos del maestro primero, en su orden (0 = sin favorito).
+        const rankA = this.masterOf(a.model.name)?.favoriteRank ?? 0;
+        const rankB = this.masterOf(b.model.name)?.favoriteRank ?? 0;
+        const keyA = rankA > 0 ? rankA : Number.MAX_SAFE_INTEGER;
+        const keyB = rankB > 0 ? rankB : Number.MAX_SAFE_INTEGER;
+        if (keyA !== keyB) return keyA - keyB;
+        return a.index - b.index;
+      })
+      .map((entry) => entry.model);
   });
+
+  /** Pref del maestro para un modelo (null = el maestro no lo tocó). */
+  protected masterOf(name: string): MasterState | null {
+    return this.masterPrefs()[name.toLowerCase()] ?? null;
+  }
+
+  /** Etiquetas de recomendación del maestro (vacío = sin etiquetas). */
+  protected masterTags(model: TenantModel): string[] {
+    return this.masterOf(model.name)?.tags ?? [];
+  }
+
+  /** El maestro desactivó el modelo: no lo ve ningún tenant. */
+  protected isMasterDisabled(model: TenantModel): boolean {
+    const master = this.masterOf(model.name);
+    return master !== null && !master.enabled;
+  }
 
   protected clearFilters(): void {
     this.search.set('');
@@ -233,13 +278,29 @@ export class AdminModelsComponent {
           return EMPTY;
         }),
       ),
+      // La curaduría del maestro se pinta aquí: etiquetas, orden y desactivados.
+      // Si falla, el listado sigue mostrándose sin esa información.
+      master: this.adminService.getMasterModelPrefs().pipe(catchError(() => of(null))),
     })
       .pipe(finalize(() => this.loadingConfig.set(false)))
-      .subscribe(({ models, credentials }) => {
+      .subscribe(({ models, credentials, master }) => {
         this.models.set(models);
         this.credentials.set(credentials);
+        this.setMasterPrefs(master);
         this.clearFilters();
       });
+  }
+
+  private setMasterPrefs(view: MasterPrefsView | null): void {
+    const prefs: Record<string, MasterState> = {};
+    for (const [name, pref] of Object.entries(view?.prefs ?? {})) {
+      prefs[name] = {
+        enabled: pref.enabled,
+        tags: pref.recommend_tags ?? [],
+        favoriteRank: pref.favorite_rank ?? 0,
+      };
+    }
+    this.masterPrefs.set(prefs);
   }
 
   protected credentialForProvider(provider: CredentialProviderType): TenantCredential | null {

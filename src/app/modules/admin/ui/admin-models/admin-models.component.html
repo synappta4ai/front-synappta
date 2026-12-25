@@ -478,6 +478,9 @@
                     {{ 'ADMIN.MODELS.COL_TYPE' | translate }}
                   </th>
                   <th style="width: 18%">{{ 'ADMIN.MODELS.COL_PROVIDER' | translate }}</th>
+                  <th style="width: 10%" class="text-center">
+                    {{ 'ADMIN.MODELS.COL_TAGS' | translate }}
+                  </th>
                   <th style="width: 16%" class="text-center">
                     {{ 'ADMIN.MODELS.COL_STATUS' | translate }}
                   </th>
@@ -500,7 +503,27 @@
                     </span>
                   </td>
                   <td class="text-center">
-                    @if (isModelConfigured(m)) {
+                    <!-- Etiquetas del maestro: un solo icono, el detalle en el tooltip. -->
+                    @if (masterTags(m).length > 0) {
+                      <i
+                        class="md md-sell cursor-help text-base text-success"
+                        [pTooltip]="masterTags(m).join(' · ')"
+                        tooltipPosition="left"
+                        showDelay="250"
+                        [attr.aria-label]="masterTags(m).join(', ')"
+                      ></i>
+                    } @else {
+                      <span class="text-xs text-ink-muted-on-dark">—</span>
+                    }
+                  </td>
+                  <td class="text-center">
+                    @if (isMasterDisabled(m)) {
+                      <p-tag
+                        [value]="'ADMIN.MODELS.MASTER_DISABLED' | translate"
+                        severity="danger"
+                        icon="md md-block"
+                      />
+                    } @else if (isModelConfigured(m)) {
                       <p-tag
                         [value]="'ADMIN.MODELS.READY' | translate"
                         severity="success"
@@ -518,7 +541,7 @@
               </ng-template>
               <ng-template #emptymessage>
                 <tr>
-                  <td colspan="4">
+                  <td colspan="5">
                     <div class="flex flex-col items-center gap-2 py-10 text-center">
                       <p class="font-bold text-ink-on-dark">
                         {{ 'ADMIN.MODELS.NO_RESULTS_TITLE' | translate }}

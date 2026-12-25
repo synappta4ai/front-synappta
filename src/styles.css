@@ -432,6 +432,10 @@
 .md-visibility {
   --md-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yLjA2MiAxMi4zNDhhMSAxIDAgMCAxIDAtLjY5NiAxMC43NSAxMC43NSAwIDAgMSAxOS44NzYgMCAxIDEgMCAwIDEgMCAuNjk2IDEwLjc1IDEwLjc1IDAgMCAxLTE5Ljg3NiAwIiAvPgogIDxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjMiIC8+PC9zdmc+");
 }
+/* Ojo tachado: "oculto/descartado" (panel GPU). */
+.md-visibility_off {
+  --md-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMC43MzMgNS4wNzZhMTAuNzQ0IDEwLjc0NCAwIDAgMSAxMS4yMDUgNi41NzUgMSAxIDAgMCAxIDAgLjY5NiAxMC43NDcgMTAuNzQ3IDAgMCAxLTEuNDQ0IDIuNDkiIC8+CiAgPHBhdGggZD0iTTE0LjA4NCAxNC4xNThhMyAzIDAgMCAxLTQuMjQyLTQuMjQyIiAvPgogIDxwYXRoIGQ9Ik0xNy40NzkgMTcuNDk5YTEwLjc1IDEwLjc1IDAgMCAxLTE1LjQxNy01LjE1MSAxIDEgMCAwIDEgMC0uNjk2IDEwLjc1IDEwLjc1IDAgMCAxIDQuNDQ2LTUuMTQzIiAvPgogIDxwYXRoIGQ9Im0yIDIgMjAgMjAiIC8+PC9zdmc+");
+}
 .md-warning {
   --md-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0yMS43MyAxOC04LTE0YTIgMiAwIDAgMC0zLjQ4IDBsLTggMTRBMiAyIDAgMCAwIDQgMjFoMTZhMiAyIDAgMCAwIDEuNzMtMyIgLz4KICA8cGF0aCBkPSJNMTIgOXY0IiAvPgogIDxwYXRoIGQ9Ik0xMiAxN2guMDEiIC8+PC9zdmc+");
 }
@@ -1249,6 +1253,17 @@ h3 {
   border-color: var(--color-surface-border);
 }
 
+/* p-treeTable (tabla de modelos del panel GPU): mismas cabeceras que
+   p-datatable; PrimeNG no las estilaba y quedaban sin padding. */
+.p-treetable .p-treetable-thead > tr > th {
+  background: var(--color-surface-2);
+  color: var(--color-ink-on-dark);
+  font-weight: 700;
+  padding: var(--space-4);
+  font-size: 0.75rem;
+  border-color: var(--color-surface-border);
+}
+
 /* ============================================
    PrimeNG: tags. Neutros por defecto; severidades con
    tinte suave + borde del mismo token.
@@ -1261,6 +1276,16 @@ h3 {
   background: var(--color-surface-2);
   color: var(--color-ink-on-dark);
   border: 1px solid var(--color-surface-border);
+}
+
+/* `[rounded]="true"` de p-tag: PrimeNG pone la clase pero el tema propio no
+   traía la regla, así que las tabs de ingredientes salían con esquinas de tag. */
+.p-tag.p-tag-rounded {
+  border-radius: var(--radius-full);
+}
+
+.p-tag.p-tag-rounded .p-tag-icon {
+  margin: 0;
 }
 
 .p-tag.p-tag-secondary {
@@ -1546,6 +1571,67 @@ h3 {
 .p-select-overlay .p-select-list-container,
 .p-select-overlay .p-select-list {
   background: transparent !important;
+}
+
+/* El panel topa la altura con scrollHeight, pero sin overflow la lista larga
+   se dibujaba fuera del recorte y no había forma de bajar: scroll propio. */
+.p-select-overlay .p-select-list-container {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Botón de información de cada modelo (abre el popover con todo el detalle). */
+.model-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--color-surface-border-strong);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-ink-muted-on-dark);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.model-info-btn:hover,
+.model-info-btn:focus-visible {
+  background: var(--color-surface-hover);
+  color: var(--color-ink-on-dark);
+}
+
+.p-select-overlay .p-select-option.p-select-option-selected .model-info-btn {
+  border-color: currentColor;
+  color: inherit;
+}
+
+/* Popover del botón de información: el reset global deja el contenido con
+   padding 0, así que el texto tocaba el borde. */
+.model-info-pop .p-popover-content {
+  padding: 12px 14px;
+}
+
+/* Tabs de ingredientes del modelo elegido en la cabecera del panel «Modelo». */
+.studio-shell .panel-head .panel-head-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+}
+
+.studio-shell .panel-head .panel-head-tags .p-tag {
+  font-size: 10px;
+  padding: 2px 6px;
+}
+
+.studio-shell .panel-head .panel-head-tags .p-tag-icon {
+  font-size: 12px;
 }
 
 .p-select-overlay .p-select-option {

@@ -103,6 +103,8 @@ export interface ManagedWorkerModelDownload {
   steps?: number;
   vram_gb?: number;
   family?: string;
+  /** Tareas del catálogo (`text-to-image`, `image-to-video`, ...). */
+  tasks?: string[];
   available: boolean;
   downloading: boolean;
   download_percent: number;
@@ -123,6 +125,12 @@ export interface ManagedWorkerModel {
   worker_id?: string;
   worker_name?: string;
   worker_version?: string;
+}
+
+/** Modelos del worker descartados: no se listan en GPU ni en los selectores. */
+export interface DiscardedWorkerModels {
+  names: string[];
+  models: ManagedWorkerModel[];
 }
 
 /** Resultado del borrado masivo de pesos ("desinstalar todo"). */

@@ -26,6 +26,7 @@
     [filter]="showFilter()"
     filterBy="display_name,name"
     [filterPlaceholder]="'SHARED.MODEL_FILTER_PLACEHOLDER' | translate"
+    scrollHeight="360px"
     [pTooltip]="tooltip() ?? ''"
     [tooltipDisabled]="!tooltip()"
     tooltipPosition="top"
@@ -37,24 +38,21 @@
       <span class="flex min-w-0 items-center gap-2">
         <span class="truncate">{{ m.display_name ?? m.name }}</span>
         @if (m.name) {
-          <p-tag
-            [value]="('SHARED.MODALITY_' + m.modality.toUpperCase()) | translate"
-            severity="secondary"
-            styleClass="text-xs shrink-0"
-          />
-        }
-        @if (m.name) {
-          @for (kind of ingredients(m); track kind) {
+          @for (kind of ingredientTabs(m); track kind) {
             <p-tag
-              [value]="('SHARED.INPUT_' + kind.toUpperCase()) | translate"
-              severity="info"
+              [rounded]="true"
+              [icon]="ingredientIcon(kind)"
+              severity="secondary"
+              [pTooltip]="ingredientHint(kind)"
+              tooltipPosition="top"
+              showDelay="250"
               styleClass="text-xs shrink-0"
             />
           }
         }
-        @if (m.credential_provider) {
+        @if (providerLabel(m); as provider) {
           <p-tag
-            [value]="providerTag(m.credential_provider)"
+            [value]="provider"
             [severity]="isLocalProvider(m.credential_provider) ? 'success' : 'info'"
             styleClass="text-xs shrink-0"
           />
@@ -70,64 +68,77 @@
           }
         </div>
         <div class="flex items-center gap-1 shrink-0">
+          <!-- Tabs redondos: un icono por ingrediente que el modelo acepta. -->
           @if (m.name) {
-            <p-tag
-              [value]="('SHARED.MODALITY_' + m.modality.toUpperCase()) | translate"
-              severity="secondary"
-              styleClass="text-xs"
-            />
-          }
-          @if (isDownloaded(m) && workerLabel(); as badge) {
-            <!-- Modelos del worker: sólo [Video] [Worker]; el detalle (VRAM
-                 y qué tal corre) va en el tooltip. Verde / amarillo / rojo. -->
-            <p-tag
-              [value]="badge"
-              [severity]="workerSeverity(m)"
-              [pTooltip]="workerTooltip(m)"
-              tooltipPosition="top"
-              showDelay="250"
-              styleClass="text-xs"
-            />
-          } @else {
-            @for (kind of ingredients(m); track kind) {
+            @for (kind of ingredientTabs(m); track kind) {
               <p-tag
-                [value]="('SHARED.INPUT_' + kind.toUpperCase()) | translate"
-                severity="info"
-                styleClass="text-xs"
-              />
-            }
-            @if (m.name && ingredients(m).length === 0) {
-              <p-tag
-                [value]="'SHARED.INPUT_TEXT_ONLY' | translate"
+                [rounded]="true"
+                [icon]="ingredientIcon(kind)"
                 severity="secondary"
+                [pTooltip]="ingredientHint(kind)"
+                tooltipPosition="top"
+                showDelay="250"
                 styleClass="text-xs"
               />
             }
           }
-          @if (m.favorite) {
+          @if (providerLabel(m); as provider) {
             <p-tag
-              icon="md md-star"
-              [value]="'SHARED.MODEL_FAVORITE' | translate"
-              severity="warn"
-              styleClass="text-xs"
-            />
-          }
-          @if (m.recommended) {
-            <p-tag
-              [value]="recommendTag(m) ?? ('SHARED.MODEL_RECOMMENDED' | translate)"
-              severity="success"
-              styleClass="text-xs"
-            />
-          }
-          @if (!isDownloaded(m) && m.credential_provider) {
-            <p-tag
-              [value]="providerTag(m.credential_provider)"
-              [severity]="isLocalProvider(m.credential_provider) ? 'success' : 'info'"
+              [value]="provider"
+              [severity]="isDownloaded(m) || isLocalProvider(m.credential_provider) ? 'success' : 'info'"
               styleClass="text-xs shrink-0"
             />
           }
-          @if (!isDownloaded(m) && showBadges() && isUnavailable(m) && unavailableLabel(); as unavailable) {
-            <p-tag [value]="unavailable" severity="danger" styleClass="text-xs" />
+          @if (m.name) {
+            <button
+              type="button"
+              class="model-info-btn"
+              [attr.aria-label]="'SHARED.MODEL_INFO' | translate"
+              [pTooltip]="'SHARED.MODEL_INFO' | translate"
+              tooltipPosition="top"
+              showDelay="250"
+              (click)="$event.stopPropagation(); info.toggle($event)"
+            >
+              <i class="md md-info" aria-hidden="true"></i>
+            </button>
+            <p-popover #info styleClass="model-info-pop">
+              <div class="flex flex-col gap-2" style="width: 268px">
+                <p class="m-0 font-bold text-sm">{{ m.display_name ?? m.name }}</p>
+                <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+                  <dt class="opacity-70">{{ 'SHARED.MODEL_INFO_MODALITY' | translate }}</dt>
+                  <dd class="m-0">
+                    {{ ('SHARED.MODALITY_' + m.modality.toUpperCase()) | translate }}
+                  </dd>
+                  @if (providerLabel(m); as provider) {
+                    <dt class="opacity-70">{{ 'SHARED.MODEL_INFO_PROVIDER' | translate }}</dt>
+                    <dd class="m-0">{{ provider }}</dd>
+                  }
+                  <dt class="opacity-70">{{ 'SHARED.MODEL_INFO_INPUTS' | translate }}</dt>
+                  <dd class="m-0">{{ ingredientList(m) }}</dd>
+                  @if (m.recommend_tags?.length) {
+                    <dt class="opacity-70">{{ 'SHARED.MODEL_INFO_TAGS' | translate }}</dt>
+                    <dd class="m-0">{{ m.recommend_tags?.join(' · ') }}</dd>
+                  }
+                  @if (m.favorite) {
+                    <dt class="opacity-70">{{ 'SHARED.MODEL_INFO_FLAGS' | translate }}</dt>
+                    <dd class="m-0">{{ 'SHARED.MODEL_FAVORITE' | translate }}</dd>
+                  }
+                  @if (isDownloaded(m)) {
+                    <dt class="opacity-70">{{ 'SHARED.MODEL_INFO_WORKER' | translate }}</dt>
+                    <dd class="m-0">{{ workerTooltip(m) }}</dd>
+                  }
+                  @for (entry of metadataEntries(m); track entry.key) {
+                    <dt class="opacity-70 truncate" [title]="entry.key">{{ entry.key }}</dt>
+                    <dd class="m-0 break-words">{{ entry.value }}</dd>
+                  }
+                </dl>
+                @if (!metadataEntries(m).length) {
+                  <span class="text-xs opacity-60">
+                    {{ 'SHARED.MODEL_INFO_NO_METADATA' | translate }}
+                  </span>
+                }
+              </div>
+            </p-popover>
           }
         </div>
       </div>

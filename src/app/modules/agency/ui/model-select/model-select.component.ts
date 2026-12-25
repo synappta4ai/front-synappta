@@ -20,6 +20,7 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 
+import { Popover } from 'primeng/popover';
 import { Select } from 'primeng/select';
 import { Tag } from 'primeng/tag';
 import { Tooltip } from 'primeng/tooltip';
@@ -72,8 +73,10 @@ type ModelFit = 'good' | 'tight' | 'insufficient';
  * siempre de la modalidad pedida), `filter` fuerza el buscador (si no,
  * se activa solo con más de 5 modelos), `showBadges` muestra
  * worker/VRAM/no disponible (Studio) y `tooltip` el hint del desplegable.
- * Cada fila lleva su insignia de modalidad (texto, imagen, video, audio)
- * para distinguir modelos aunque el selector junte varias modalidades.
+ * Cada fila lleva tabs redondos con icono por cada ingrediente que el modelo
+ * acepta (texto, imagen, video, audio), el proveedor y un botón de
+ * información con un popover: tipo, ingredientes, etiquetas del maestro,
+ * metadata y detalle del worker.
  *
  * El valor es el `name` del modelo (sirve en `ngModel` y en formularios
  * reactivos); `selectionChange` entrega el modelo completo cuando el consumidor
@@ -86,7 +89,15 @@ type ModelFit = 'good' | 'tight' | 'insufficient';
  */
 @Component({
   selector: 'app-model-select',
-  imports: [ReactiveFormsModule, TranslatePipe, Select, Tag, Tooltip, UiStateComponent],
+  imports: [
+    ReactiveFormsModule,
+    TranslatePipe,
+    Popover,
+    Select,
+    Tag,
+    Tooltip,
+    UiStateComponent,
+  ],
   templateUrl: './model-select.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -315,6 +326,55 @@ export class ModelSelectComponent implements ControlValueAccessor {
     return parts.join(' ');
   }
 
+  /**
+   * Tabs de ingredientes de la fila: texto (siempre) más lo que el modelo
+   * acepta leer además del texto. Cada tab muestra su icono y un tooltip.
+   */
+  protected ingredientTabs(model: AiModel): string[] {
+    return ['text', ...this.ingredients(model)];
+  }
+
+  /** Clases del icono de cada ingrediente (`md` base + glifo). */
+  protected ingredientIcon(kind: string): string {
+    switch (kind) {
+      case 'image':
+        return 'md md-image';
+      case 'video':
+        return 'md md-videocam';
+      case 'audio':
+        return 'md md-play_circle';
+      default:
+        return 'md md-text_fields';
+    }
+  }
+
+  /** Proveedor visible: el worker para modelos descargados, o el del catálogo. */
+  protected providerLabel(model: AiModel): string {
+    if (this.isDownloaded(model)) {
+      return this.workerLabel() ?? 'Worker';
+    }
+    return model.credential_provider ? this.providerTag(model.credential_provider) : '';
+  }
+
+  /** Tooltip de una tab: dice que el modelo acepta ese ingrediente. */
+  protected ingredientHint(kind: string): string {
+    return this.translate.instant('SHARED.MODEL_ACCEPTS', {
+      kind: this.translate.instant('SHARED.INGREDIENT_' + kind.toUpperCase()),
+    });
+  }
+
+  /** Lista legible de ingredientes para el popover de información. */
+  protected ingredientList(model: AiModel): string {
+    return this.ingredientTabs(model)
+      .map((kind) => this.translate.instant('SHARED.INGREDIENT_' + kind.toUpperCase()))
+      .join(' · ');
+  }
+
+  /** Metadata del maestro como pares clave-valor para el popover. */
+  protected metadataEntries(model: AiModel): { key: string; value: string }[] {
+    return Object.entries(model.metadata ?? {}).map(([key, value]) => ({ key, value }));
+  }
+
   protected isDownloaded(model: AiModel): boolean {
     return model.type === 'downloaded';
   }
@@ -329,10 +389,19 @@ export class ModelSelectComponent implements ControlValueAccessor {
 
   /** Los servidores que corre el propio tenant llevan chip verde con su
    *  nombre comercial; el resto conserva el identificador del catálogo. */
-  /** Etiquetas de recomendación del maestro (null = usa el texto genérico). */
+  /** Primera etiqueta del maestro: lo que entra en el chip (null = texto genérico). */
   protected recommendTag(model: AiModel): string | null {
-    const tags = (model.recommend_tags ?? []).map((t) => t.trim()).filter((t) => t !== '');
-    return tags.length > 0 ? tags.slice(0, 2).join(' · ') : null;
+    return this.recommendTagsList(model)[0] ?? null;
+  }
+
+  /** Todas las etiquetas del maestro, para el tooltip del chip (null = sin tooltip). */
+  protected recommendTags(model: AiModel): string | null {
+    const tags = this.recommendTagsList(model);
+    return tags.length > 1 ? tags.join(' · ') : null;
+  }
+
+  private recommendTagsList(model: AiModel): string[] {
+    return (model.recommend_tags ?? []).map((t) => t.trim()).filter((t) => t !== '');
   }
 
   protected providerTag(provider: CredentialProvider): string {

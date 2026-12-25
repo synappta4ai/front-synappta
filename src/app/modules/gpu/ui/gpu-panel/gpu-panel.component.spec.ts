@@ -158,6 +158,10 @@ describe('GpuPanelComponent en modo bridge', () => {
         data: { configured: false, connected: false },
       }),
     );
+    // La carga también consulta los modelos descartados (contador del botón).
+    http.match(`${base}/worker/discarded`).forEach((req) =>
+      req.flush({ success: true, message: 'success', data: { names: [], models: [] } }),
+    );
     http.verify();
   });
 
@@ -682,7 +686,7 @@ interface HardwareInternals {
   };
   hardwareName: () => string;
   recommendsFromCentral: () => boolean;
-  modelTask: (model: ManagedWorkerModel) => string;
+  modelTasks: (model: ManagedWorkerModel) => string[];
   modelTree: () => Array<{
     data?: { label: string; count: number; ready: number; sizeBytes: number };
     children?: Array<{ data?: { model?: ManagedWorkerModel } }>;
@@ -837,7 +841,15 @@ describe('GpuPanelComponent · hardware', () => {
     const tree = panel().modelTree();
     expect(tree.map((group) => group.data?.label)).toEqual(['Upscalers']);
     expect(tree[0].data?.count).toBe(2);
-    expect(panel().modelTask(tree[0].children![0].data!.model!)).toBe('upscaler');
+    expect(panel().modelTasks(tree[0].children![0].data!.model!)).toEqual(['upscaler']);
+  });
+
+  it('muestra todas las tareas que declara el worker', () => {
+    const model = modelWith('Wan2.2-TI2V-5B', 12, {
+      tasks: ['text-to-video', 'image-to-video'],
+    });
+
+    expect(panel().modelTasks(model)).toEqual(['text-to-video', 'image-to-video']);
   });
 
   it('sin familia declarada agrupa por el prefijo del nombre', () => {
