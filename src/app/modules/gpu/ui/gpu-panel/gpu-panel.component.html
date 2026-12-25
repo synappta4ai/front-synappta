@@ -1,4 +1,4 @@
-<div class="gpu-panel" data-guide="gpu-root">
+<div class="gpu-panel" data-guide="gpu-root" data-lenis-prevent>
   <!-- ─── Encabezado ──────────────────────────────────────── -->
   <header class="flex flex-wrap items-center justify-between gap-4">
     <div>
@@ -15,18 +15,28 @@
           {{ 'GPU.ONLINE_COUNT' | translate: { count: onlineCount() } }}
         </span>
       }
+      @if (workers().length > 0) {
+        <p-button
+          icon="md md-download"
+          [label]="'GPU.DOWNLOAD' | translate"
+          (onClick)="downloadWorker()"
+          [outlined]="true"
+          pTooltip="{{ 'GPU.DOWNLOAD_TOOLTIP' | translate }}"
+        />
+      }
+      @if (workers().length > 0) {
+        <p-button
+          icon="md md-add"
+          [label]="'GPU.CONNECT' | translate"
+          (onClick)="requestPairingCode()"
+          [loading]="pairingLoading()"
+        />
+      }
       <p-button
-        icon="md md-download"
-        [label]="'GPU.DOWNLOAD' | translate"
-        (onClick)="downloadWorker()"
+        icon="md md-info"
+        [label]="'GPU.HARDWARE.MORE_INFO' | translate"
         [outlined]="true"
-        pTooltip="{{ 'GPU.DOWNLOAD_TOOLTIP' | translate }}"
-      />
-      <p-button
-        icon="md md-add"
-        [label]="'GPU.CONNECT' | translate"
-        (onClick)="requestPairingCode()"
-        [loading]="pairingLoading()"
+        (onClick)="hardwareVisible.set(true)"
       />
     </div>
   </header>
@@ -35,34 +45,97 @@
     <p-message severity="error" [text]="error()!" class="mt-4 block" />
   }
 
-  <!-- ─── Tu hardware: qué modelos entran en esta GPU ──────── -->
-  <section class="mt-6" aria-label="{{ 'GPU.HARDWARE.TITLE' | translate }}">
-    <p-card>
-      <div class="flex flex-col gap-4">
-        <div class="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h2 class="text-lg font-semibold text-ink-on-dark">
-              {{ 'GPU.HARDWARE.TITLE' | translate }}
-            </h2>
-            @if (targetGpu(); as gpu) {
-              <p class="mt-1 text-sm text-ink-muted-on-dark">
-                {{
-                  'GPU.HARDWARE.DETECTED'
-                    | translate
-                      : {
-                          gpu: gpu.gpu_name || ('GPU.UNKNOWN' | translate),
-                          vram: vramGb(gpu.vram_total_mb),
-                        }
-                }}
-              </p>
-            } @else {
-              <p class="mt-1 text-sm text-ink-muted-on-dark">
-                {{ 'GPU.HARDWARE.NO_GPU_TITLE' | translate }}
-              </p>
-            }
+  <!-- Recomendación de hardware sin tarjeta: qué corre con qué VRAM. -->
+  @if (!targetGpu() && workerRequirements().minGb > 0) {
+    <p class="mt-4 text-sm text-ink-muted-on-dark">
+      {{
+        'GPU.HARDWARE.NO_GPU_BODY'
+          | translate
+            : {
+                min: workerRequirements().minGb,
+                recommended: workerRequirements().recommendedGb,
+                max: workerRequirements().maxGb,
+                models: workerRequirements().models,
+              }
+      }}
+    </p>
+  }
+
+  <!-- ─── Poco disco: se avisa arriba de la lista ─────────── -->
+  @if (lowDisk()) {
+    <p-message
+      severity="warn"
+      class="mt-6 block"
+      text="{{
+        'GPU.HARDWARE.LOW_DISK'
+          | translate
+            : {
+                size: formatSize(diskFreeMb() * 1024 * 1024),
+                gpu: targetGpu()?.gpu_name || ('GPU.UNKNOWN' | translate),
+              }
+      }}"
+    />
+  }
+
+  <!-- ─── Detalle del hardware: modal ─────────────────────── -->
+  <p-dialog
+    [visible]="hardwareVisible()"
+    (visibleChange)="hardwareVisible.set($event)"
+    [modal]="true"
+    [draggable]="false"
+    [style]="{ width: '40rem' }"
+    [header]="'GPU.HARDWARE.MORE_INFO_TITLE' | translate"
+  >
+    <div class="flex flex-col gap-4 text-sm">
+      <p class="text-ink-muted-on-dark">
+        {{ 'GPU.HARDWARE.ABOUT' | translate }}
+      </p>
+
+      @if (targetGpu(); as gpu) {
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="hw-box">
+            <p class="hw-label">{{ 'GPU.HARDWARE.LABEL_GPU' | translate }}</p>
+            <p class="font-medium text-ink-on-dark">
+              {{ gpu.gpu_name || ('GPU.UNKNOWN' | translate) }}
+            </p>
+            <p class="text-xs text-ink-muted-on-dark">{{ gpu.name }}</p>
           </div>
-          @if (hardwareSummary().total > 0 && targetGpu()) {
-            <div class="flex flex-wrap gap-2">
+          <div class="hw-box">
+            <p class="hw-label">{{ 'GPU.HARDWARE.LABEL_VRAM' | translate }}</p>
+            <p class="font-medium text-ink-on-dark">{{ vramGb(gpu.vram_total_mb) }}</p>
+            <p class="text-xs text-ink-muted-on-dark">
+              {{
+                'GPU.HARDWARE.VRAM_FREE'
+                  | translate: { free: vramGb(gpu.vram_free_mb ?? 0) }
+              }}
+            </p>
+          </div>
+          <div class="hw-box">
+            <p class="hw-label">{{ 'GPU.HARDWARE.LABEL_DISK' | translate }}</p>
+            <p class="font-medium text-ink-on-dark">
+              @if (diskFreeMb() > 0) {
+                {{ formatSize(diskFreeMb() * 1024 * 1024) }}
+              } @else {
+                —
+              }
+            </p>
+            <p class="text-xs text-ink-muted-on-dark">
+              {{ 'GPU.HARDWARE.DISK_NOTE' | translate }}
+            </p>
+          </div>
+          <div class="hw-box">
+            <p class="hw-label">{{ 'GPU.HARDWARE.LABEL_JOBS' | translate }}</p>
+            <p class="font-medium text-ink-on-dark">{{ gpu.jobs_active }}</p>
+            <p class="text-xs text-ink-muted-on-dark">
+              {{ (gpu.online ? 'GPU.ONLINE' : 'GPU.OFFLINE') | translate }}
+            </p>
+          </div>
+        </div>
+
+        @if (hardwareSummary().total > 0) {
+          <div class="rounded-lg border border-surface-200 p-3 dark:border-surface-700">
+            <p class="hw-label">{{ 'GPU.HARDWARE.LABEL_MODELS' | translate }}</p>
+            <div class="mt-2 flex flex-wrap gap-2">
               <p-tag
                 [value]="'GPU.HARDWARE.FIT_GOOD' | translate: { count: hardwareSummary().good }"
                 severity="success"
@@ -81,8 +154,11 @@
                 icon="md md-block"
               />
             </div>
-          }
-        </div>
+            <p class="mt-2 text-xs text-ink-muted-on-dark">
+              {{ 'GPU.HARDWARE.FITS_RULE' | translate }}
+            </p>
+          </div>
+        }
 
         @if (lowDisk()) {
           <p-message
@@ -92,52 +168,74 @@
                 | translate
                   : {
                       size: formatSize(diskFreeMb() * 1024 * 1024),
-                      gpu: targetGpu()?.gpu_name || ('GPU.UNKNOWN' | translate),
+                      gpu: gpu.gpu_name || ('GPU.UNKNOWN' | translate),
                     }
             }}"
           />
         }
+      } @else if (workerRequirements().minGb > 0) {
+        <div class="rounded-lg bg-surface-100 p-3 dark:bg-surface-800">
+          <p class="text-surface-600 dark:text-surface-300">
+            {{
+              'GPU.HARDWARE.NO_GPU_BODY'
+                | translate
+                  : {
+                      min: workerRequirements().minGb,
+                      recommended: workerRequirements().recommendedGb,
+                      max: workerRequirements().maxGb,
+                      models: workerRequirements().models,
+                    }
+            }}
+          </p>
+          <p class="mt-2 text-xs text-ink-muted-on-dark">
+            {{ 'GPU.HARDWARE.NO_GPU_NOTE' | translate }}
+          </p>
+        </div>
+      }
 
-        @if (!targetGpu() && workerRequirements().minGb > 0) {
-          <div class="rounded-lg bg-surface-100 p-3 text-sm dark:bg-surface-800">
-            <p class="text-surface-600 dark:text-surface-300">
-              {{
-                'GPU.HARDWARE.NO_GPU_BODY'
-                  | translate
-                    : {
-                        min: workerRequirements().minGb,
-                        recommended: workerRequirements().recommendedGb,
-                        max: workerRequirements().maxGb,
-                        models: workerRequirements().models,
-                      }
-              }}
-            </p>
-            <p class="mt-2 text-xs text-ink-muted-on-dark">
-              {{ 'GPU.HARDWARE.NO_GPU_NOTE' | translate }}
-            </p>
-            <p-button
-              size="small"
-              class="mt-3 self-start"
-              icon="md md-download"
-              [label]="'GPU.DOWNLOAD' | translate"
-              (onClick)="downloadWorker()"
-            />
-          </div>
-        }
-      </div>
-    </p-card>
-  </section>
+      @if (targetGpu() && workerRequirements().minGb > 0) {
+        <div class="hw-box">
+          <p class="hw-label">{{ 'GPU.HARDWARE.LABEL_CATALOG' | translate }}</p>
+          <p class="text-ink-muted-on-dark">
+            {{
+              'GPU.HARDWARE.CATALOG_RANGE'
+                | translate
+                  : {
+                      min: workerRequirements().minGb,
+                      recommended: workerRequirements().recommendedGb,
+                      max: workerRequirements().maxGb,
+                      models: workerRequirements().models,
+                    }
+            }}
+          </p>
+        </div>
+      }
+
+      @if (targetGpu()) {
+        <p class="text-xs text-ink-muted-on-dark">
+          {{ 'GPU.HARDWARE.WEIGHTS_NOTE' | translate }}
+        </p>
+      }
+    </div>
+  </p-dialog>
 
   <!-- ─── Recomendados para la GPU detectada ───────────────── -->
-  @if (targetGpu() && recommendedModels().length > 0) {
+  @if (hardwareVramMb() > 0 && recommendedModels().length > 0) {
     <section class="mt-6" aria-label="{{ 'GPU.HARDWARE.RECOMMENDED_TITLE' | translate }}">
       <h2 class="text-lg font-semibold text-ink-on-dark">
-        {{ 'GPU.HARDWARE.RECOMMENDED_TITLE' | translate }}
+        {{
+          (recommendsFromCentral()
+            ? 'GPU.HARDWARE.RECOMMENDED_TITLE_CENTRAL'
+            : 'GPU.HARDWARE.RECOMMENDED_TITLE'
+          ) | translate
+        }}
       </h2>
       <p class="mt-1 text-sm text-ink-muted-on-dark">
         {{
-          'GPU.HARDWARE.RECOMMENDED_SUBTITLE'
-            | translate: { gpu: targetGpu()?.gpu_name || ('GPU.UNKNOWN' | translate) }
+          (recommendsFromCentral()
+            ? 'GPU.HARDWARE.RECOMMENDED_SUBTITLE_CENTRAL'
+            : 'GPU.HARDWARE.RECOMMENDED_SUBTITLE'
+          ) | translate: { gpu: hardwareName() || ('GPU.UNKNOWN' | translate) }
         }}
       </p>
       <div class="mt-3 grid gap-3 md:grid-cols-2">
@@ -151,7 +249,10 @@
               </p>
               <p class="text-xs text-ink-muted-on-dark">
                 {{
-                  'GPU.HARDWARE.RECOMMENDED_META'
+                  (recommendsFromCentral()
+                    ? 'GPU.HARDWARE.RECOMMENDED_META_CENTRAL'
+                    : 'GPU.HARDWARE.RECOMMENDED_META'
+                  )
                     | translate
                       : {
                           need: model.downloaded?.vram_gb,
@@ -186,8 +287,10 @@
           </p>
           <p-button
             size="small"
-            [label]="'GPU.DOWNLOAD' | translate"
             icon="md md-download"
+            [label]="'GPU.DOWNLOAD' | translate"
+            [outlined]="true"
+            pTooltip="{{ 'GPU.DOWNLOAD_TOOLTIP' | translate }}"
             (onClick)="downloadWorker()"
             class="mt-2 self-start"
           />
@@ -338,15 +441,14 @@
     } @else if (!modelsLoading() && weightModels().length === 0 && !modelsError()) {
       <p-message severity="info" [text]="'GPU.MODELS.EMPTY' | translate" class="mt-4 block" />
     } @else if (weightModels().length > 0) {
-      <p-table
+      <p-treeTable
         data-guide="gpu-models"
-        [value]="$any(weightModels())"
+        [value]="$any(modelTree())"
         [tableStyle]="{ 'min-width': '52rem' }"
         [rowHover]="true"
-        [scrollable]="true"
         styleClass="p-datatable-sm mt-4"
       >
-        <ng-template #header>
+        <ng-template pTemplate="header">
           <tr>
             <th>{{ 'GPU.MODELS.COL_MODEL' | translate }}</th>
             <th style="width: 14%" class="text-center">
@@ -356,20 +458,55 @@
               {{ 'GPU.MODELS.COL_FIT' | translate }}
             </th>
             <th style="width: 24%">{{ 'GPU.MODELS.COL_SIZE' | translate }}</th>
-            <th style="width: 24%" class="text-right">
+            <th style="width: 12%" class="text-right">
               {{ 'GPU.MODELS.COL_ACTIONS' | translate }}
             </th>
           </tr>
         </ng-template>
-        <ng-template #body let-model>
-          <tr>
+        <ng-template pTemplate="body" let-rowNode let-rowData="rowData">
+          @if (rowData.group) {
+            <!-- Fila de familia: agrupa las variantes del mismo producto. -->
+            <tr class="model-group">
+              <td>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <p-treeTableToggler [rowNode]="rowNode" />
+                  <span class="model-group-name">{{ rowData.label }}</span>
+                  <span class="model-group-meta">
+                    {{ 'GPU.MODELS.GROUP_COUNT' | translate: { count: rowData.count } }}
+                  </span>
+                  <span class="model-group-meta">
+                    {{
+                      'GPU.MODELS.GROUP_READY'
+                        | translate: { ready: rowData.ready, count: rowData.count }
+                    }}
+                  </span>
+                  @if (rowData.sizeBytes > 0) {
+                    <span class="model-group-meta">· {{ formatSize(rowData.sizeBytes) }}</span>
+                  }
+                </div>
+              </td>
+              <!-- Las otras columnas van vacías: la fila tiene las mismas
+                   celdas que el resto y las columnas quedan alineadas. -->
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+          } @else {
+            @let model = rowData.model;
+          <tr class="model-child">
             <td>
-              <p class="font-medium text-ink-on-dark">
-                {{ model.display_name || model.name }}
-              </p>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="child-dot" aria-hidden="true"></span>
+                <p class="font-medium text-ink-on-dark">
+                  {{ model.display_name || model.name }}
+                </p>
+                @if (modelTask(model); as task) {
+                  <p-tag [value]="task" severity="info" styleClass="text-xs" />
+                }
+              </div>
               <p class="text-xs text-ink-muted-on-dark">
-                {{ model.name }} · {{ model.modality || model.downloaded?.mode || '—' }} ·
-                {{ model.downloaded?.family || model.downloaded?.engine || '—' }}
+                {{ model.name }} · {{ model.downloaded?.family || model.downloaded?.engine || '—' }}
               </p>
               @if (model.downloaded?.download_error) {
                 <p class="mt-1 text-xs text-danger">
@@ -472,8 +609,10 @@
                     <p-button
                       size="small"
                       severity="secondary"
+                      [text]="true"
+                      [rounded]="true"
                       icon="md md-cancel"
-                      [label]="'GPU.MODELS.CANCEL' | translate"
+                      [ariaLabel]="'GPU.MODELS.CANCEL' | translate"
                       [loading]="isModelBusy(model, 'cancel')"
                       [disabled]="modelBusy() !== null"
                       (onClick)="bridgeCancelDownload(model)"
@@ -487,7 +626,9 @@
                       <p-button
                         size="small"
                         icon="md md-download"
-                        [label]="'GPU.MODELS.DOWNLOAD' | translate"
+                        [text]="true"
+                        [rounded]="true"
+                        [ariaLabel]="'GPU.MODELS.DOWNLOAD' | translate"
                         [loading]="isModelBusy(model, 'download')"
                         [disabled]="modelBusy() !== null || diskFull()"
                         (onClick)="bridgeDownload(model)"
@@ -503,9 +644,10 @@
                       <p-button
                         size="small"
                         severity="danger"
-                        [outlined]="true"
+                        [text]="true"
+                        [rounded]="true"
                         icon="md md-delete"
-                        [label]="'GPU.MODELS.DELETE' | translate"
+                        [ariaLabel]="'GPU.MODELS.DELETE' | translate"
                         [loading]="isModelBusy(model, 'delete')"
                         [disabled]="modelBusy() !== null"
                         (onClick)="bridgeDelete(model)"
@@ -526,18 +668,23 @@
                     <p-button
                       size="small"
                       severity="secondary"
+                      [text]="true"
+                      [rounded]="true"
                       icon="md md-cancel"
-                      [label]="'GPU.MODELS.CANCEL' | translate"
+                      [ariaLabel]="'GPU.MODELS.CANCEL' | translate"
                       [loading]="isModelBusy(model, 'cancel')"
                       [disabled]="modelBusy() !== null"
-                      (onClick)="cancelDownload(model)"
-                    />
+                                              (onClick)="cancelDownload(model)"
+                        pTooltip="{{ 'GPU.MODELS.CANCEL' | translate }}"
+                      />
                   } @else {
                     @if (!model.downloaded?.available) {
                       <p-button
                         size="small"
                         icon="md md-download"
-                        [label]="
+                        [text]="true"
+                        [rounded]="true"
+                        [ariaLabel]="
                           model.downloaded?.download_error
                             ? ('GPU.MODELS.RETRY' | translate)
                             : ('GPU.MODELS.DOWNLOAD' | translate)
@@ -545,18 +692,21 @@
                         [loading]="isModelBusy(model, 'download')"
                         [disabled]="modelBusy() !== null || diskFull()"
                         (onClick)="startDownload(model)"
+                        pTooltip="{{ 'GPU.MODELS.DOWNLOAD' | translate }}"
                       />
                     }
                     @if (canDelete(model)) {
                       <p-button
                         size="small"
                         severity="danger"
-                        [outlined]="true"
+                        [text]="true"
+                        [rounded]="true"
                         icon="md md-delete"
-                        [label]="'GPU.MODELS.DELETE' | translate"
+                        [ariaLabel]="'GPU.MODELS.DELETE' | translate"
                         [loading]="isModelBusy(model, 'delete')"
                         [disabled]="modelBusy() !== null"
                         (onClick)="deleteDownload(model)"
+                        pTooltip="{{ 'GPU.MODELS.DELETE' | translate }}"
                       />
                     } @else if (model.downloaded?.available) {
                       <!-- Mock/v1_bridge: disponibles sin pesos descargados. -->
@@ -567,8 +717,9 @@
               }
             </td>
           </tr>
+          }
         </ng-template>
-      </p-table>
+      </p-treeTable>
     }
   </section>
 

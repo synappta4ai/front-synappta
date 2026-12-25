@@ -142,6 +142,20 @@ export interface WorkerModelOperation {
   error?: string;
 }
 
+/**
+ * Estado en vivo del worker central (`GET /worker/status`): alcanzable, GPU y
+ * VRAM. Sin GPUs emparejadas por el bridge es la única fuente de hardware.
+ */
+export interface WorkerStatusInfo {
+  configured: boolean;
+  connected: boolean;
+  device_name?: string;
+  cuda_available?: boolean;
+  model_count?: number;
+  vram_total_mb?: number;
+  vram_free_mb?: number;
+}
+
 /** Respuesta de subida del payload del worker (/worker/update-payload). */
 export interface WorkerUpdatePayloadResponse {
   path: string;

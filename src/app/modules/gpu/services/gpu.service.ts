@@ -9,6 +9,7 @@ import {
   ManagedWorkerModel,
   PairingCode,
   WorkerModelOperation,
+  WorkerStatusInfo,
   WorkerUpdatePayloadResponse,
   WorkerUpdateResponse,
 } from '../interfaces/gpu.interface';
@@ -21,6 +22,18 @@ export class GpuService {
 
   listWorkers(): Observable<GpuWorker[]> {
     return unwrap(this.repository.listWorkers());
+  }
+
+  /** Estado del worker central: GPU, VRAM y si está conectado. */
+  workerStatus(): Observable<WorkerStatusInfo> {
+    return unwrap(this.repository.workerStatus());
+  }
+
+  /** VRAM total (MB) que reporta el worker central; 0 si no hay dato. */
+  workerVramMb(): Observable<number> {
+    return this.workerStatus().pipe(
+      map((status) => (status.connected ? status.vram_total_mb ?? 0 : 0)),
+    );
   }
 
   createPairingCode(): Observable<PairingCode> {

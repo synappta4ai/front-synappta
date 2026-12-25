@@ -148,11 +148,40 @@ describe('GpuPanelComponent en modo bridge', () => {
   });
 
   afterEach(() => {
+    // Cada carga pide también /worker/status (VRAM del worker central). Los
+    // tests que no lo miran no lo responden: se cierra acá para que verify()
+    // no falle por una petición que el test no ejercita.
+    http.match(`${base}/worker/status`).forEach((req) =>
+      req.flush({
+        success: true,
+        message: 'success',
+        data: { configured: false, connected: false },
+      }),
+    );
     http.verify();
   });
 
   function panel(): PanelInternals {
     return fixture.componentInstance as unknown as PanelInternals;
+  }
+
+  /**
+   * Responde `/worker/status`: el panel lo pide en cada carga para recomendar
+   * modelos cuando no hay GPU emparejada.
+   */
+  function flushCentralStatus(connected = false, vramMb = 0): void {
+    http.match(`${base}/worker/status`).forEach((req) =>
+      req.flush({
+        success: true,
+        message: 'success',
+        data: {
+          configured: connected,
+          connected,
+          device_name: connected ? 'NVIDIA GeForce RTX 5070 Laptop GPU (CUDA, fp16)' : undefined,
+          vram_total_mb: vramMb || undefined,
+        },
+      }),
+    );
   }
 
   /** Carga el panel con el catálogo servido por el bridge (sin worker_id). */
@@ -167,6 +196,7 @@ describe('GpuPanelComponent en modo bridge', () => {
         { success: true, message: 'success', data: bridgeModels },
         { headers: { 'X-Worker-Source': 'bridge' } },
       );
+    flushCentralStatus();
     await fixture.whenStable();
     fixture.detectChanges();
   }
@@ -185,11 +215,11 @@ describe('GpuPanelComponent en modo bridge', () => {
 
     // En la tabla, un solo botón de acción: el del modelo sin pesos (el
     // disponible no lo lleva). La tarjeta de recomendados tiene el suyo.
-    const table = (fixture.nativeElement as HTMLElement).querySelector('p-table') as HTMLElement;
+    const table = (fixture.nativeElement as HTMLElement).querySelector('p-treeTable') as HTMLElement;
     const buttons = Array.from(table.querySelectorAll('button')) as HTMLButtonElement[];
-    const downloadButtons = buttons.filter((b) =>
-      (b.textContent ?? '').includes('GPU.MODELS.DOWNLOAD'),
-    );
+    // Acciones sólo con icono: se buscan por el icono, no por el texto.
+    // PrimeNG pinta el icono como <span class="md md-download p-button-icon">.
+    const downloadButtons = buttons.filter((b) => b.querySelector('.md-download'));
     expect(downloadButtons.length).toBe(1);
   });
 
@@ -546,14 +576,15 @@ describe('GpuPanelComponent en modo bridge', () => {
         { success: true, message: 'success', data: downloading },
         { headers: { 'X-Worker-Source': 'bridge' } },
       );
+    flushCentralStatus();
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const table = (fixture.nativeElement as HTMLElement).querySelector('p-table') as HTMLElement;
+    const table = (fixture.nativeElement as HTMLElement).querySelector('p-treeTable') as HTMLElement;
     const buttons = Array.from(table.querySelectorAll('button')) as HTMLButtonElement[];
     // Sin salida para pararla, pedir el modelo equivocado obligaba a esperar
     // la descarga entera.
-    expect(buttons.some((b) => (b.textContent ?? '').includes('GPU.MODELS.CANCEL'))).toBe(true);
+    expect(buttons.some((b) => b.querySelector('.md-cancel'))).toBe(true);
   });
 
   it('lista sólo modelos con pesos descargables: nada llega descargado de fábrica', () => {
@@ -641,6 +672,21 @@ interface HardwareInternals {
     total: number;
   };
   recommendedModels: () => ManagedWorkerModel[];
+  centralStatus: {
+    set: (value: {
+      configured: boolean;
+      connected: boolean;
+      device_name?: string;
+      vram_total_mb?: number;
+    }) => void;
+  };
+  hardwareName: () => string;
+  recommendsFromCentral: () => boolean;
+  modelTask: (model: ManagedWorkerModel) => string;
+  modelTree: () => Array<{
+    data?: { label: string; count: number; ready: number; sizeBytes: number };
+    children?: Array<{ data?: { model?: ManagedWorkerModel } }>;
+  }>;
   workerRequirements: () => {
     minGb: number;
     recommendedGb: number;
@@ -724,6 +770,23 @@ describe('GpuPanelComponent · hardware', () => {
     expect(panel().hardwareVramMb()).toBe(12288);
   });
 
+  it('sin GPUs emparejadas recomienda con la VRAM del worker central', () => {
+    panel().workers.set([]);
+    panel().centralStatus.set({
+      configured: true,
+      connected: true,
+      device_name: 'NVIDIA GeForce RTX 5070 Laptop GPU (CUDA, fp16)',
+      vram_total_mb: 8123,
+    });
+    panel().workerModels.set([modelWith('liviano', 4), modelWith('grande', 16)]);
+
+    expect(panel().hardwareVramMb()).toBe(8123);
+    expect(panel().recommendsFromCentral()).toBe(true);
+    // El paréntesis del worker no se muestra como parte del nombre.
+    expect(panel().hardwareName()).toBe('NVIDIA GeForce RTX 5070 Laptop GPU');
+    expect(panel().recommendedModels().map((m) => m.name)).toEqual(['liviano']);
+  });
+
   it('sin GPUs emparejadas no inventa un veredicto', () => {
     panel().workers.set([]);
 
@@ -741,6 +804,53 @@ describe('GpuPanelComponent · hardware', () => {
     expect(panel().modelFit(modelWith('enorme', 16))).toBe('insufficient');
     // Sin spec de VRAM en el catálogo: no hay nada que comparar.
     expect(panel().modelFit(modelWith('sin-dato', 0))).toBe('unknown');
+  });
+
+  it('agrupa las variantes del mismo producto en la treeTable', () => {
+    panel().workerModels.set([
+      modelWith('FLUX.1-dev', 24, { family: 'flux' }),
+      modelWith('FLUX.1-schnell', 16, { family: 'flux' }),
+      modelWith('Wan2.1-T2V-14B', 40, { family: 'wan' }),
+      modelWith('Wan2.1-T2V-14B-4bit', 8, { family: 'wan' }),
+      modelWith('Wan2.2-TI2V-5B', 6, { family: 'wan2' }),
+    ]);
+
+    const tree = panel().modelTree();
+    const labels = tree.map((group) => group.data?.label);
+    expect(labels).toEqual(['FLUX.1', 'Wan 2.1', 'Wan 2.2']);
+
+    const flux = tree.find((group) => group.data?.label === 'FLUX.1')!;
+    expect(flux.data?.count).toBe(2);
+    expect(flux.children?.map((child) => child.data?.model?.name)).toEqual([
+      'FLUX.1-dev',
+      'FLUX.1-schnell',
+    ]);
+    expect(tree.find((group) => group.data?.label === 'Wan 2.2')?.data?.count).toBe(1);
+  });
+
+  it('agrupa los upscalers y los marca como tales', () => {
+    panel().workerModels.set([
+      modelWith('SD-x4-Upscaler', 10, { mode: 'upscale', family: 'upscaler' }),
+      modelWith('SeedVR2-3B', 12, { mode: 'upscale', family: 'upscaler' }),
+    ]);
+
+    const tree = panel().modelTree();
+    expect(tree.map((group) => group.data?.label)).toEqual(['Upscalers']);
+    expect(tree[0].data?.count).toBe(2);
+    expect(panel().modelTask(tree[0].children![0].data!.model!)).toBe('upscaler');
+  });
+
+  it('sin familia declarada agrupa por el prefijo del nombre', () => {
+    panel().workerModels.set([
+      modelWith('Wan2.1-T2V-1.3B', 6),
+      modelWith('Wan2.2-TI2V-5B-GGUF', 6),
+      modelWith('raro-sin-familia', 4),
+    ]);
+
+    const labels = panel()
+      .modelTree()
+      .map((group) => group.data?.label);
+    expect(labels).toEqual(['RARO', 'Wan 2.1', 'Wan 2.2']);
   });
 
   it('resume cuántos modelos entran y cuáles recomendar', () => {

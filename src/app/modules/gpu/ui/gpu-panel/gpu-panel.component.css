@@ -34,6 +34,70 @@
   color: var(--color-on-accent);
 }
 
+/* Tabla de modelos: cada familia es una banda y sus variantes cuelgan de
+   ella con sangría y un punto guía, para que se lea la jerarquía. */
+.model-group > td {
+  padding: 0.5rem 0.75rem;
+  background-color: var(--p-surface-100, #f4f4f5);
+  border-top: 1px solid var(--p-surface-200, #e4e4e7);
+  border-bottom: 1px solid var(--p-surface-200, #e4e4e7);
+}
+
+:host-context(.dark) .model-group > td {
+  background-color: var(--p-surface-800, #27272a);
+  border-color: var(--p-surface-700, #3f3f46);
+}
+
+.model-group-name {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--p-text-color, inherit);
+}
+
+.model-group-meta {
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color, #71717a);
+}
+
+.model-child > td {
+  padding: 0.5rem 0.75rem;
+}
+
+/* Sangría de la variante respecto de la banda de su familia. */
+.model-child > td:first-child {
+  padding-left: 2.25rem;
+  border-left: 2px solid var(--p-surface-200, #e4e4e7);
+}
+
+:host-context(.dark) .model-child > td:first-child {
+  border-left-color: var(--p-surface-700, #3f3f46);
+}
+
+.child-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 9999px;
+  background-color: currentColor;
+  opacity: 0.4;
+  flex: none;
+}
+
+/* Fichas del modal de hardware. */
+.hw-box {
+  border: 1px solid var(--p-surface-200, #e4e4e7);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+}
+
+.hw-label {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--p-text-muted-color, #71717a);
+}
+
 /* Código de emparejamiento: grande y legible desde la otra máquina. */
 .pairing-code {
   font-size: 2.75rem;

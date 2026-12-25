@@ -11,6 +11,7 @@ import {
   ManagedWorkerModel,
   PairingCode,
   WorkerModelOperation,
+  WorkerStatusInfo,
   WorkerUpdatePayloadResponse,
   WorkerUpdateResponse,
 } from '../interfaces/gpu.interface';
@@ -26,6 +27,15 @@ export class GpuApiRepository {
 
   listWorkers(): Observable<ApiResponse<GpuWorker[]>> {
     return this.http.get<ApiResponse<GpuWorker[]>>(`${this.apiUrl}/gpu/workers`);
+  }
+
+  /**
+   * Estado en vivo del worker de inferencia (`GET /worker/status`): nombre de
+   * la GPU y VRAM total/libre. Es la única fuente de hardware cuando el worker
+   * atiende por gRPC y no quedó una fila en `/gpu/workers`.
+   */
+  workerStatus(): Observable<ApiResponse<WorkerStatusInfo>> {
+    return this.http.get<ApiResponse<WorkerStatusInfo>>(`${this.apiUrl}/worker/status`);
   }
 
   createPairingCode(): Observable<ApiResponse<PairingCode>> {

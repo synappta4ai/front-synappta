@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable, of, shareReplay } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { catchError, map, switchMap } from 'rxjs/operators';
 
 import { GpuService } from './gpu.service';
 
@@ -28,11 +28,14 @@ export class GpuCapabilityService {
     if (!this.cached$ || now - this.cachedAt > TTL_MS) {
       this.cachedAt = now;
       this.cached$ = this.gpuService.listWorkers().pipe(
-        map((workers) => {
+        catchError(() => of([])),
+        switchMap((workers) => {
           const usable = workers.filter((w) => w.online && !w.paused);
-          if (usable.length === 0) return null;
-          const max = Math.max(...usable.map((w) => w.vram_total_mb ?? 0));
-          return max > 0 ? max : null;
+          const max = usable.length > 0 ? Math.max(...usable.map((w) => w.vram_total_mb ?? 0)) : 0;
+          if (max > 0) return of(max);
+          // Sin GPUs emparejadas: el worker central (gRPC) también reporta su
+          // VRAM en /worker/status, así el semáforo funciona igual.
+          return this.gpuService.workerVramMb().pipe(map((mb) => (mb > 0 ? mb : null)));
         }),
         catchError(() => of(null)),
         shareReplay({ bufferSize: 1, refCount: false }),

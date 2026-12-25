@@ -11,7 +11,7 @@ import {
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
 import { tourSteps } from '@shared/components/guide/guide-tours';
-import { catchError, EMPTY, finalize } from 'rxjs';
+import { catchError, EMPTY, finalize, of } from 'rxjs';
 
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { Button } from 'primeng/button';
@@ -21,9 +21,10 @@ import { Dialog } from 'primeng/dialog';
 import { Message } from 'primeng/message';
 import { ProgressBar } from 'primeng/progressbar';
 import { ProgressSpinner } from 'primeng/progressspinner';
-import { TableModule } from 'primeng/table';
+import { TreeNode } from 'primeng/api';
 import { Tag } from 'primeng/tag';
 import { Tooltip } from 'primeng/tooltip';
+import { TreeTableModule } from 'primeng/treetable';
 
 import { formatBytesValue } from '@pipes/format-bytes.pipe';
 
@@ -33,6 +34,7 @@ import {
   ManagedWorkerModel,
   ModelFit,
   PairingCode,
+  WorkerStatusInfo,
 } from '../../interfaces/gpu.interface';
 
 /**
@@ -44,6 +46,20 @@ import {
  * midió Wan 2.1 en 8 GB (spec 6 GB, pico real 5,98 GB).
  */
 const FIT_HEADROOM = 1.25;
+
+/**
+ * Una fila de la tabla de modelos: un grupo (familia) o un modelo suelto.
+ * La tabla agrupa por familia para no llenar la lista con cada variante
+ * (FLUX.1 dev, FLUX.1 schnell, Wan 2.1 14B, Wan 2.1 14B 4-bit…).
+ */
+export interface ModelTreeData {
+  group: boolean;
+  label: string;
+  count: number;
+  ready: number;
+  sizeBytes: number;
+  model?: ManagedWorkerModel;
+}
 
 /** Menos de 5 GB libres en el disco del worker: aviso visible en el panel. */
 const LOW_DISK_WARN_MB = 5 * 1024;
@@ -82,10 +98,10 @@ const LOW_DISK_BLOCK_MB = 1024;
     Message,
     ProgressBar,
     ProgressSpinner,
-    TableModule,
     Tag,
     Tooltip,
     TranslatePipe,
+    TreeTableModule,
   ],
   providers: [ConfirmationService],
   templateUrl: './gpu-panel.component.html',
@@ -116,6 +132,8 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
 
   protected readonly workers = signal<GpuWorker[]>([]);
   protected readonly loading = signal(false);
+  /** Detalle del hardware en modal: la tarjeta queda en un resumen. */
+  protected readonly hardwareVisible = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly workerModels = signal<ManagedWorkerModel[]>([]);
   protected readonly modelsLoading = signal(false);
@@ -180,6 +198,7 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
   protected load(silent = false): void {
     this.loadWorkers(silent);
     this.loadWorkerModels(silent);
+    this.loadCentralStatus(silent);
   }
 
   private loadWorkers(silent = false): void {
@@ -208,6 +227,23 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
   protected readonly bridgeMode = computed(
     () => this.showingBridgeCatalog() || this.bridgeSource(),
   );
+
+  /**
+   * Estado del worker central (`GET /worker/status`).
+   *
+   * Sin GPUs emparejadas es la única fuente de hardware: con su VRAM se
+   * recomienda qué descargar igual que con una GPU del usuario.
+   */
+  protected readonly centralStatus = signal<WorkerStatusInfo | null>(null);
+
+  private loadCentralStatus(silent = false): void {
+    this.gpuService
+      .workerStatus()
+      .pipe(catchError(() => of(null)))
+      .subscribe((status) => {
+        if (status || !silent) this.centralStatus.set(status);
+      });
+  }
 
   private loadWorkerModels(silent = false): void {
     if (!silent) this.modelsLoading.set(true);
@@ -356,8 +392,32 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
     return [...pool].sort((a, b) => b.vram_total_mb - a.vram_total_mb)[0] ?? null;
   });
 
-  /** VRAM total de la GPU objetivo en MB (0 si no hay ninguna). */
-  protected readonly hardwareVramMb = computed(() => this.targetGpu()?.vram_total_mb ?? 0);
+  /** VRAM del worker central en MB (0 si no responde o no informa). */
+  protected readonly centralVramMb = computed(() => {
+    const status = this.centralStatus();
+    return status?.connected ? status.vram_total_mb ?? 0 : 0;
+  });
+
+  /**
+   * VRAM de referencia para las recomendaciones: la GPU emparejada con más
+   * VRAM o, si no hay ninguna, la del worker central. 0 = no se sabe.
+   */
+  protected readonly hardwareVramMb = computed(
+    () => this.targetGpu()?.vram_total_mb ?? this.centralVramMb(),
+  );
+
+  /** Nombre del hardware de referencia (GPU emparejada o worker central). */
+  protected readonly hardwareName = computed(() => {
+    const gpu = this.targetGpu();
+    if (gpu) return gpu.gpu_name;
+    // El worker manda "NVIDIA ... (CUDA, fp16)": el paréntesis no aporta acá.
+    return (this.centralStatus()?.device_name ?? '').replace(/\s*\([^)]*\)\s*$/, '');
+  });
+
+  /** true si las recomendaciones salen del worker central (no hay GPU propia). */
+  protected readonly recommendsFromCentral = computed(
+    () => !this.targetGpu() && this.centralVramMb() > 0,
+  );
 
   /**
    * ¿Este modelo entra en la GPU objetivo?
@@ -374,6 +434,123 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
     if (totalGb >= needGb * FIT_HEADROOM) return 'good';
     if (totalGb >= needGb) return 'tight';
     return 'insufficient';
+  }
+
+  /** Nombre visible de cada familia del catálogo (`family` del modelo). */
+  private static readonly FAMILY_LABELS: Record<string, string> = {
+    sd: 'Stable Diffusion',
+    sdxl: 'SDXL',
+    flux: 'FLUX.1',
+    ltx: 'LTX-Video',
+    'ltx2.5': 'LTX-2.5',
+    wan: 'Wan 2.1',
+    wan2: 'Wan 2.2',
+    hunyuan: 'Hunyuan Video',
+    cogvideo: 'CogVideoX',
+    minimax: 'MiniMax',
+    upscaler: 'Upscalers',
+  };
+
+  /**
+   * Clave del grupo: la familia que declara el catálogo. Si un modelo no la
+   * trae (worker viejo) se usa el prefijo del nombre, así las variantes del
+   * mismo producto caen juntas igual.
+   */
+  private modelFamily(model: ManagedWorkerModel): string {
+    const family = (model.downloaded?.family || '').trim().toLowerCase();
+    // SDXL-1.0 viene con family "sd": su grupo es el del pipeline sdxl.
+    if (family === 'sd' && (model.downloaded?.pipeline || '').toLowerCase() === 'sdxl') {
+      return 'sdxl';
+    }
+    if (family) return family;
+    const prefix = (model.name || '').split('-')[0]?.trim().toLowerCase() ?? '';
+    // Sin familia declarada se usa el prefijo del nombre; las versiones de Wan
+    // y FLUX caen en el grupo de su producto.
+    switch (prefix) {
+      case 'wan2.1':
+        return 'wan';
+      case 'wan2.2':
+        return 'wan2';
+      case 'flux.1':
+        return 'flux';
+      default:
+        return prefix || 'others';
+    }
+  }
+
+  /** Nombre visible de un grupo; `others` se traduce. */
+  private familyLabel(key: string): string {
+    if (key === 'others') return this.translate.instant('GPU.MODELS.OTHER_GROUP');
+    return GpuPanelComponent.FAMILY_LABELS[key] ?? key.toUpperCase();
+  }
+
+  /**
+   * Filas de la treeTable: un nodo por familia, con sus modelos como hijos.
+   * Arrancan abiertos para que la tabla se lea igual que la lista plana, pero
+   * se pueden plegar cuando hay muchas variantes.
+   */
+  protected readonly modelTree = computed<TreeNode<ModelTreeData>[]>(() => {
+    const groups = new Map<string, ManagedWorkerModel[]>();
+    for (const model of this.weightModels()) {
+      const key = this.modelFamily(model);
+      const list = groups.get(key);
+      if (list) list.push(model);
+      else groups.set(key, [model]);
+    }
+    return [...groups.entries()]
+      .map(([key, models]) => ({ label: this.familyLabel(key), models }))
+      .sort((a, b) => a.label.localeCompare(b.label))
+      .map(({ label, models }) => ({
+        key: `group:${label}`,
+        expanded: true,
+        data: {
+          group: true,
+          label,
+          count: models.length,
+          ready: models.filter((m) => m.downloaded?.available && !m.downloaded?.downloading)
+            .length,
+          sizeBytes: models.reduce((sum, m) => sum + (m.downloaded?.size_bytes ?? 0), 0),
+        },
+        children: models.map((model) => ({
+          key: `model:${model.name}`,
+          data: {
+            group: false,
+            label: model.display_name || model.name,
+            count: 1,
+            ready: 0,
+            sizeBytes: model.downloaded?.size_bytes ?? 0,
+            model,
+          },
+          leaf: true,
+        })),
+      }));
+  });
+
+  /**
+   * Tipo de tarea del modelo en el vocabulario del catálogo de video/imagen:
+   * `text-to-video`, `image-to-video`, `text-to-image`, `text-to-audio`. El
+   * worker informa `mode` (video/imagen/tts) y `pipeline` (`t2v`, `i2v`…); con
+   * esos dos se arma la etiqueta sin inventar capacidades que no declaró.
+   */
+  protected modelTask(model: ManagedWorkerModel): string {
+    const dl = model.downloaded;
+    const mode = (dl?.mode || model.modality || '').toLowerCase();
+    const pipeline = (dl?.pipeline || '').toLowerCase();
+    switch (mode) {
+      case 'video':
+        return pipeline === 'i2v' ? 'image-to-video' : 'text-to-video';
+      case 'image':
+        return pipeline === 'i2i' ? 'image-to-image' : 'text-to-image';
+      case 'tts':
+      case 'audio':
+        return 'text-to-audio';
+      case 'text':
+        return 'text';
+      case 'upscale':
+        return 'upscaler';
+      default:
+        return '';
+    }
   }
 
   /** Cuántos modelos de la tabla entran cómodos, justos o no entran. */
