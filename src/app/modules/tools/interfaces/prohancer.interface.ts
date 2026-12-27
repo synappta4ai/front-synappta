@@ -65,6 +65,14 @@ export interface ProhancerPrompt {
   prompt: string;
 }
 
+/** Decisión de dirección de fotografía (look + cámara) que tomó el cerebro DoP por corte. */
+export interface ProhancerPick {
+  index: number;
+  look_id?: string;
+  look_intensity?: LookIntensity;
+  camera_id?: string;
+}
+
 export interface ProhancerTranslateRequest {
   text: string;
   target_language: 'es' | 'en';
@@ -85,6 +93,8 @@ export interface ProhancerRefineResponse {
   text: string;
   format: ProhancerFormat;
   prompts: ProhancerPrompt[];
+  /** Look y cámara decididos por el cerebro DoP en cada corte (si los reportó). */
+  picks?: ProhancerPick[];
   model: string;
   usage?: {
     prompt_tokens?: number;

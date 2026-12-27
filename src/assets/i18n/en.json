@@ -585,6 +585,16 @@
     "IMAGE_LAB_ERROR": "Could not generate the image. Try again.",
     "PROHANCER": "Prohancer",
     "PROHANCER_DESC": "Refine and structure prompts by cuts, with tagged assets, look and camera.",
+    "DOP": "Director of Photography",
+    "DOP_DESC": "Reads bare prompts and decides light, lens, colour and camera like a director of photography; if art direction is already there, it improves it.",
+    "DOP_PROMPT_LABEL": "Input prompts",
+    "DOP_PROMPT_PLACEHOLDER": "Paste your prompts even if they say nothing about light, lens, colour or camera…",
+    "DOP_PROMPT_HINT": "The brain reads the story, picks the look and camera movement for each cut and writes them into the prompt. If the prompt already carries art direction, it keeps it and improves it.",
+    "DOP_RUN": "Direct photography",
+    "DOP_RUNNING": "Deciding light and camera…",
+    "DOP_RESULT_TITLE": "Prompts with direction",
+    "DOP_EMPTY": "The brain returned no prompts. Try again.",
+    "DOP_ERROR": "Could not add the photography direction.",
     "PROHANCER_FORMAT_LABEL": "Output format",
     "PROHANCER_FORMAT_VIDEO": "Video",
     "PROHANCER_FORMAT_IMAGE": "Image",
@@ -2895,6 +2905,16 @@
       "ASSETS_BODY": "Upload files and set their role. Each one gets an @ tag you cite in the prompt.",
       "GENERATE_TITLE": "Refine and adjust",
       "GENERATE_BODY": "Refine and edit each take in the viewer: look, camera, language or a targeted fix."
+    },
+    "DOP_V1": {
+      "ROOT_TITLE": "DoP",
+      "ROOT_BODY": "Turns bare prompts into prompts with photography direction: light, lens, colour and camera.",
+      "PROMPT_TITLE": "Your starting prompts",
+      "PROMPT_BODY": "Paste one or more prompts even if they say nothing about art. The brain reads the story and decides.",
+      "ASSETS_TITLE": "References with @",
+      "ASSETS_BODY": "Upload files and set their role. Each one gets an @ tag that is preserved in the prompt.",
+      "GENERATE_TITLE": "Direct and adjust",
+      "GENERATE_BODY": "Every cut comes out with its look and camera decided; change them per take or ask for a fix."
     },
     "GPU_V1": {
       "ROOT_TITLE": "Your GPU",

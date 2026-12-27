@@ -164,6 +164,7 @@ export class NavBarComponent {
     { path: '/tools/storyboard', label: 'TOOLS.STORYBOARD', icon: 'md md-movie', group: 'studio' },
     { path: '/tools/image-lab', label: 'TOOLS.IMAGE_LAB', icon: 'md md-image', group: 'studio' },
     { path: '/tools/prohancer', label: 'TOOLS.PROHANCER', icon: 'md md-auto_fix_high', group: 'studio' },
+    { path: '/tools/dop', label: 'TOOLS.DOP', icon: 'md md-photo_camera', group: 'studio' },
     { path: '/tools/editor', label: 'TOOLS.EDITOR', icon: 'md md-content_cut', group: 'studio' },
     { path: '/projects', label: 'APP.ROUTES.PROJECTS', icon: 'md md-grid_view', group: 'library' },
     { path: '/resources', label: 'APP.ROUTES.RESOURCES', icon: 'md md-photo_library', group: 'library' },
@@ -271,6 +272,13 @@ export class NavBarComponent {
         icon: 'md md-auto_fix_high',
         section: 'pre',
         routerLink: '/tools/prohancer',
+      },
+      {
+        label: t('TOOLS.DOP'),
+        description: t('TOOLS.DOP_DESC'),
+        icon: 'md md-photo_camera',
+        section: 'pre',
+        routerLink: '/tools/dop',
       },
       {
         label: t('TOOLS.EDITOR'),

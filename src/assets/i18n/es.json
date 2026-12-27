@@ -586,6 +586,16 @@
     "IMAGE_LAB_ERROR": "No se pudo generar la imagen. Prueba de nuevo.",
     "PROHANCER": "Prohancer",
     "PROHANCER_DESC": "Refiná y estructurá prompts por cortes, con assets etiquetados, look y cámara.",
+    "DOP": "Dirección de fotografía",
+    "DOP_DESC": "Lee prompts escuetos y decide luz, lente, color y cámara como un director de fotografía; si ya traen arte, lo mejora.",
+    "DOP_PROMPT_LABEL": "Prompts de entrada",
+    "DOP_PROMPT_PLACEHOLDER": "Pega tus prompts aunque no digan nada de luz, lente, color ni cámara…",
+    "DOP_PROMPT_HINT": "El cerebro lee la historia, elige el look y el movimiento de cámara de cada corte y los escribe dentro del prompt. Si el prompt ya trae arte, lo conserva y lo mejora.",
+    "DOP_RUN": "Dirigir fotografía",
+    "DOP_RUNNING": "Decidiendo luz y cámara…",
+    "DOP_RESULT_TITLE": "Prompts con dirección",
+    "DOP_EMPTY": "El cerebro no devolvió prompts. Prueba de nuevo.",
+    "DOP_ERROR": "No se pudo agregar la dirección de fotografía.",
     "PROHANCER_FORMAT_LABEL": "Formato de salida",
     "PROHANCER_FORMAT_VIDEO": "Video",
     "PROHANCER_FORMAT_IMAGE": "Imagen",
@@ -2896,6 +2906,16 @@
       "ASSETS_BODY": "Sube archivos y asigna su rol. Cada uno recibe una etiqueta @ que citas en el prompt.",
       "GENERATE_TITLE": "Refina y ajusta",
       "GENERATE_BODY": "Refina y edita cada toma en el visor: look, cámara, idioma o una mejora puntual."
+    },
+    "DOP_V1": {
+      "ROOT_TITLE": "DoP",
+      "ROOT_BODY": "Convierte prompts escuetos en prompts con dirección de fotografía: luz, lente, color y cámara.",
+      "PROMPT_TITLE": "Tus prompts de partida",
+      "PROMPT_BODY": "Pega uno o varios prompts, aunque no digan nada de arte. El cerebro lee la historia y decide.",
+      "ASSETS_TITLE": "Referencias con @",
+      "ASSETS_BODY": "Sube archivos y asigna su rol. Cada uno recibe una etiqueta @ que se respeta en el prompt.",
+      "GENERATE_TITLE": "Dirige y ajusta",
+      "GENERATE_BODY": "Cada corte sale con su look y su cámara decididos; puedes cambiarlos por toma o pedir una mejora."
     },
     "GPU_V1": {
       "ROOT_TITLE": "Tu GPU",
