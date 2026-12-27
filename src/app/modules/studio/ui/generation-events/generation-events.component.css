@@ -252,6 +252,13 @@
   color: var(--color-ink);
 }
 
+/* "Paso N de X pasos" del denoising, debajo del porcentaje. */
+.viewer-empty .step {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.7;
+}
+
 .viewer-empty .progress-track {
   background: var(--color-secondary);
 }

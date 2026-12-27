@@ -156,6 +156,7 @@
   } @else {
     <div class="overflow-hidden rounded-3xl border border-surface-border bg-surface">
       <p-table
+        data-lenis-prevent
         [value]="$any(rows())"
         [tableStyle]="{ 'min-width': '64rem' }"
         [rowHover]="true"
@@ -580,6 +581,7 @@
                         />
                       </div>
                       <pre
+                        data-lenis-prevent
                         class="max-h-72 overflow-auto p-3 text-xs leading-relaxed text-ink-on-dark"
                         >{{ prettyBody(c.request_body) || '—' }}</pre>
                     </div>
@@ -614,6 +616,7 @@
                         />
                       </div>
                       <pre
+                        data-lenis-prevent
                         class="max-h-72 overflow-auto p-3 text-xs leading-relaxed text-ink-on-dark"
                         >{{ prettyBody(c.response_body) || '—' }}</pre>
                     </div>
@@ -796,7 +799,9 @@
                     (onClick)="copyBody(step.request_body, $event)"
                   />
                 </div>
-                <pre class="max-h-56 overflow-auto p-3 text-xs leading-relaxed text-ink-on-dark"
+                <pre
+                  data-lenis-prevent
+                  class="max-h-56 overflow-auto p-3 text-xs leading-relaxed text-ink-on-dark"
                   >{{ prettyBody(step.request_body) || '—' }}</pre>
               </div>
             }
@@ -819,7 +824,9 @@
                     (onClick)="copyBody(step.response_body, $event)"
                   />
                 </div>
-                <pre class="max-h-56 overflow-auto p-3 text-xs leading-relaxed text-ink-on-dark"
+                <pre
+                  data-lenis-prevent
+                  class="max-h-56 overflow-auto p-3 text-xs leading-relaxed text-ink-on-dark"
                   >{{ prettyBody(step.response_body) || '—' }}</pre>
               </div>
             }

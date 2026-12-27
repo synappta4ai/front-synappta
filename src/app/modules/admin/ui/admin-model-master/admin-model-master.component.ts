@@ -3,7 +3,9 @@ import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, EMPTY, finalize } from 'rxjs';
 
+import { ConfirmationService } from 'primeng/api';
 import { Button } from 'primeng/button';
+import { ConfirmDialog } from 'primeng/confirmdialog';
 import { Checkbox } from 'primeng/checkbox';
 import { Dialog } from 'primeng/dialog';
 import { InputNumber } from 'primeng/inputnumber';
@@ -54,6 +56,7 @@ type StatusFilter = 'all' | 'active' | 'inactive';
     TranslatePipe,
     Button,
     Checkbox,
+    ConfirmDialog,
     Dialog,
     InputNumber,
     InputText,
@@ -121,12 +124,74 @@ type StatusFilter = 'all' | 'active' | 'inactive';
       .tags-cell:hover .tags-add {
         color: var(--color-accent);
       }
+      .icon-cell {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.35rem 0.5rem;
+        border-radius: 0.75rem;
+        border: 1px dashed transparent;
+        color: var(--color-ink-muted-on-dark);
+        transition:
+          border-color 0.15s,
+          background-color 0.15s,
+          color 0.15s;
+      }
+      .icon-cell:hover {
+        border-color: var(--color-surface-border);
+        background: var(--color-surface-2);
+        color: var(--color-accent);
+      }
+      .icon-cell.has-value {
+        color: var(--color-ink-on-dark);
+      }
+      .icon-cell-count {
+        font-size: 0.7rem;
+        font-weight: 700;
+      }
+      .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4rem 0.5rem 0.4rem 0.75rem;
+        border-radius: 0.75rem;
+        border: 1px solid var(--color-surface-border);
+        background: var(--color-surface-2);
+        font-size: 0.85rem;
+      }
+      .meta-key {
+        font-weight: 700;
+        color: var(--color-ink-on-dark);
+      }
+      .meta-value {
+        min-width: 0;
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--color-ink-muted-on-dark);
+      }
+      .meta-add {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 0.75rem;
+        border-radius: 0.75rem;
+        border: 1px dashed var(--color-surface-border);
+      }
+      .meta-add-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--color-ink-muted-on-dark);
+      }
     `,
   ],
+  providers: [ConfirmationService],
 })
 export class AdminModelMasterComponent {
   private readonly adminService = inject(AdminService);
   private readonly translate = inject(TranslateService);
+  private readonly confirmationService = inject(ConfirmationService);
 
   protected readonly loading = signal(false);
   protected readonly saving = signal(false);
@@ -332,8 +397,29 @@ export class AdminModelMasterComponent {
     this.dirty.set(true);
   }
 
+  /** Pide confirmación y numera 1..N los visibles activos en el orden mostrado. */
+  protected confirmAutoOrder(): void {
+    const total = this.filteredRows().length;
+    const count = this.filteredRows().filter((row) => row.enabled).length;
+    if (count === 0) {
+      this.error.set(this.translate.instant('ADMIN.MODEL_MASTER.AUTO_ORDER_EMPTY'));
+      return;
+    }
+    this.confirmationService.confirm({
+      header: this.translate.instant('ADMIN.MODEL_MASTER.AUTO_ORDER_CONFIRM_TITLE'),
+      message: this.translate.instant('ADMIN.MODEL_MASTER.AUTO_ORDER_CONFIRM_MESSAGE', {
+        count,
+        total,
+      }),
+      icon: 'md md-sort',
+      acceptLabel: this.translate.instant('ADMIN.MODEL_MASTER.AUTO_ORDER_ACCEPT'),
+      rejectLabel: this.translate.instant('ADMIN.MODEL_MASTER.AUTO_ORDER_REJECT'),
+      accept: () => this.autoOrder(),
+    });
+  }
+
   /** Orden automático: numera 1..N los visibles activos en el orden mostrado. */
-  protected autoOrder(): void {
+  private autoOrder(): void {
     const order = this.filteredRows();
     let rank = 0;
     this.rows.update((rows) => {
