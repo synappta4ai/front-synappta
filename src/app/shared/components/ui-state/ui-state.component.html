@@ -1,5 +1,5 @@
 @if (kind() === 'loading') {
-  <div class="ui-state ui-state--loading" role="status" [attr.aria-label]="title() || defaultTitle()">
+  <div class="ui-state ui-state--loading" role="status" [attr.aria-label]="(title() || defaultTitle()) | translate">
     <div class="skel skel--title"></div>
     <div class="skel skel--line"></div>
     <div class="skel skel--line skel--short"></div>
@@ -7,7 +7,7 @@
 } @else {
   <div class="ui-state" [class.ui-state--error]="kind() === 'error'">
     <span class="md {{ icon() }} ui-state__icon" aria-hidden="true"></span>
-    <p class="ui-state__title">{{ title() || defaultTitle() }}</p>
+    <p class="ui-state__title">{{ (title() || defaultTitle()) | translate }}</p>
     @if (message()) {
       <p class="ui-state__message">{{ message() }}</p>
     }
@@ -24,7 +24,7 @@
           [attr.aria-expanded]="opened()"
           (click)="toggleDetail()"
         >
-          {{ opened() ? 'Ocultar detalle' : 'Ver detalle' }}
+          {{ (opened() ? 'SHARED.UI_STATE.HIDE_DETAIL' : 'SHARED.UI_STATE.SHOW_DETAIL') | translate }}
         </button>
       }
     </div>

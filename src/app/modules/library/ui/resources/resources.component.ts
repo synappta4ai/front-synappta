@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AppDatePipe } from '@pipes/app-date.pipe';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, debounceTime, EMPTY, finalize, lastValueFrom, of, Subject } from 'rxjs';
@@ -40,6 +41,14 @@ import { PageContainerComponent } from '@shared/components/page-container/page-c
 import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
 import { tourSteps } from '@shared/components/guide/guide-tours';
 import { downloadRemoteFile } from '@utils/download-url';
+import { humanFileName } from '@utils/human-filename';
+import { UiStateComponent } from '@shared/components/ui-state/ui-state.component';
+import {
+  fileBaseName,
+  fileExtension,
+  PendingUpload,
+  UploadRenameDialogComponent,
+} from '@shared/components/upload-rename-dialog/upload-rename-dialog.component';
 
 /** Clasificación de la biblioteca: medios por MIME + secciones de assets. */
 type ResFilter = 'all' | 'images' | 'videos' | 'audio' | AssetSectionKey | 'other';
@@ -104,6 +113,9 @@ const INGREDIENTS_VISIBLE = 3;
     CoverflowComponent,
     TranslatePipe,
     GuideOverlay,
+    UploadRenameDialogComponent,
+    AppDatePipe,
+    UiStateComponent,
   ],
   providers: [ServerUrlPipe],
   templateUrl: './resources.component.html',
@@ -319,12 +331,29 @@ export class ResourcesComponent {
     return this.translate.instant('LIBRARY.FILTER_OTHER');
   }
 
+  /**
+   * Título de la tarjeta en lenguaje humano. Si el archivo se llama
+   * `hf_20261126_...png` no se muestra eso: se muestra qué es y de cuándo es.
+   * El nombre técnico sigue disponible en el tooltip.
+   */
+  protected displayName(file: FileAsset): string {
+    const human = humanFileName(file.filename);
+    if (human) {
+      return human;
+    }
+    return this.translate.instant('LIBRARY.CARD_UNTITLED', { kind: this.kindLabel(file) });
+  }
+
   // ── Modal "Editar elemento" (componente compartido) ─────────────────────
   protected readonly editorVisible = signal(false);
   protected readonly editorAsset = signal<FileAsset | null>(null);
 
   protected readonly uploading = signal(false);
   protected readonly uploadProgress = signal<{ done: number; total: number } | null>(null);
+
+  /** Archivos elegidos esperando nombre (diálogo de renombrado previo). */
+  protected readonly pendingUploads = signal<PendingUpload[]>([]);
+  protected readonly renameOpen = signal(false);
 
   /** Miniaturas que fallaron (archivo ausente/500 en el servidor). */
   protected readonly brokenThumbs = signal<ReadonlySet<string>>(new Set());
@@ -572,12 +601,37 @@ export class ResourcesComponent {
     if (files.length === 0 || this.uploading()) {
       return;
     }
-    this.uploading.set(true);
-    this.uploadProgress.set({ done: 0, total: files.length });
-    void this.uploadSequentially(files, input);
+    // Se pide el nombre ANTES de subir: los recursos se guardaban con el nombre
+    // del archivo original (`hf_2026...png`), imposible de encontrar después.
+    this.pendingUploads.set(
+      files.map((file) => ({ file, name: fileBaseName(file.name) })),
+    );
+    this.renameOpen.set(true);
+    input.value = '';
   }
 
-  private async uploadSequentially(files: File[], input: HTMLInputElement): Promise<void> {
+  /** El usuario confirmó los nombres: se suben tal como los nombró. */
+  protected onRenameConfirmed(items: PendingUpload[]): void {
+    this.renameOpen.set(false);
+    const named = items.map(
+      (item) =>
+        new File([item.file], item.name + fileExtension(item.file.name), {
+          type: item.file.type,
+          lastModified: item.file.lastModified,
+        }),
+    );
+    this.pendingUploads.set([]);
+    this.uploading.set(true);
+    this.uploadProgress.set({ done: 0, total: named.length });
+    void this.uploadSequentially(named);
+  }
+
+  protected onRenameCancelled(): void {
+    this.renameOpen.set(false);
+    this.pendingUploads.set([]);
+  }
+
+  private async uploadSequentially(files: File[]): Promise<void> {
     let done = 0;
     for (const file of files) {
       const category = file.type.startsWith('video/')
@@ -601,7 +655,6 @@ export class ResourcesComponent {
     }
     this.uploading.set(false);
     this.uploadProgress.set(null);
-    input.value = '';
     this.page.set(1);
     this.load();
   }

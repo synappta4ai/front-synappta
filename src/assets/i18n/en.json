@@ -585,6 +585,16 @@
     "IMAGE_LAB_ERROR": "Could not generate the image. Try again.",
     "PROHANCER": "Prohancer",
     "PROHANCER_DESC": "Refine and structure prompts by cuts, with tagged assets, look and camera.",
+    "DOP": "Director of Photography",
+    "DOP_DESC": "Reads bare prompts and decides light, lens, colour and camera like a director of photography; if art direction is already there, it improves it.",
+    "DOP_PROMPT_LABEL": "Input prompts",
+    "DOP_PROMPT_PLACEHOLDER": "Paste your prompts even if they say nothing about light, lens, colour or camera…",
+    "DOP_PROMPT_HINT": "The brain reads the story, picks the look and camera movement for each cut and writes them into the prompt. If the prompt already carries art direction, it keeps it and improves it.",
+    "DOP_RUN": "Direct photography",
+    "DOP_RUNNING": "Deciding light and camera…",
+    "DOP_RESULT_TITLE": "Prompts with direction",
+    "DOP_EMPTY": "The brain returned no prompts. Try again.",
+    "DOP_ERROR": "Could not add the photography direction.",
     "PROHANCER_FORMAT_LABEL": "Output format",
     "PROHANCER_FORMAT_VIDEO": "Video",
     "PROHANCER_FORMAT_IMAGE": "Image",
@@ -904,6 +914,13 @@
       "ERROR_SAVE_PHOTO": "Could not save the photo.",
       "ERROR_UPLOAD_PHOTO": "Could not upload the image.",
       "ERROR_REMOVE_PHOTO": "Could not remove the photo."
+    },
+    "UI_STATE": {
+      "LOADING": "Loading",
+      "EMPTY_TITLE": "Nothing here yet",
+      "ERROR_TITLE": "We could not load this",
+      "SHOW_DETAIL": "Show details",
+      "HIDE_DETAIL": "Hide details"
     }
   },
   "AUTH": {
@@ -1406,7 +1423,9 @@
       "CANCEL_DOWNLOAD": "Cancel",
       "DELETE_WEIGHTS": "Delete weights",
       "SHOW_PATH": "Disk path",
-      "CONFIRM_DELETE_WORKER_MODEL": "Delete weights of \"{{model}}\"? They will not be usable for generation until downloaded again."
+      "CONFIRM_DELETE_WORKER_MODEL": "Delete weights of \"{{model}}\"? They will not be usable for generation until downloaded again.",
+      "NO_TENANT_TITLE": "Pick a client to start",
+      "NO_TENANT_MESSAGE": "Models, credentials and settings are managed per client. Choose one in the selector at the top right."
     },
     "VIDEOS": {
       "TITLE": "Generated videos",
@@ -1781,7 +1800,18 @@
         "ASSIGN": "Could not assign the resource to the project.",
         "DELETE": "Could not delete the resource."
       }
-    }
+    },
+    "UPLOAD_RENAME": {
+      "TITLE": "Name before uploading",
+      "DESC": "You can rename each file. That is how you will find it later in Resources.",
+      "NAME_LABEL": "Resource name",
+      "ORIGINAL": "Original file",
+      "CONFIRM": "Upload {{count}} file(s)",
+      "CANCEL": "Cancel"
+    },
+    "CARD_UNTITLED": "{{kind}} without a name",
+    "LOAD_ERROR_TITLE": "We could not load your resources",
+    "RETRY": "Try again"
   },
   "AGENCY": {
     "HISTORY": {
@@ -1851,7 +1881,8 @@
         "NO_PAYLOAD": "This generation has no source payload to reuse.",
         "RATING": "Could not save the rating.",
         "RATING_CLEAR": "Could not clear the rating."
-      }
+      },
+      "LOAD_ERROR_TITLE": "We could not load your generations"
     },
     "REAL_ESTATE": {
       "TITLE": "Agent · Real Estate Flow",
@@ -2300,7 +2331,7 @@
     "STATUS_QUEUED": "Queued",
     "STATUS_RUNNING": "Generating",
     "STATUS_SUCCEEDED": "Ready",
-    "STATUS_FAILED": "Error",
+    "STATUS_FAILED": "Not generated",
     "STATUS_CANCELLED": "Cancelled",
     "DISPATCH_BRIDGE": "My GPU",
     "DISPATCH_BRIDGE_TITLE": "Ran on your paired GPU (bridge): the job ran on your machine",
@@ -2413,7 +2444,9 @@
       "CONFIRM_DISCARD_MESSAGE": "Discard this take from history? This cannot be undone.",
       "CONFIRM_DISCARD_ACCEPT": "Discard",
       "CONFIRM_DISCARD_REJECT": "Cancel"
-    }
+    },
+    "RETRY": "Try again",
+    "RETRY_UNAVAILABLE": "This take did not keep its settings, so it cannot be replayed as is."
   },
   "VIDEO": {
     "TITLE": "Video Generation",
@@ -2699,7 +2732,9 @@
       "SECURITY": "Anyone with this code could connect a machine to your account: don't share it."
     },
     "REVOKE_CONFIRM": "Disconnect \"{{name}}\"? That machine will stop generating until you pair it again.",
-    "REVOKE_CANCEL": "Cancel"
+    "REVOKE_CANCEL": "Cancel",
+    "UPDATE_NEEDS_ZIP": "Pick a .zip file first.",
+    "UPDATE_SENT": "Update sent: the worker will restart when it finishes."
   },
   "LEGAL": {
     "BACK_HOME": "Back to home",
@@ -2936,6 +2971,16 @@
       "ASSETS_BODY": "Upload files and set their role. Each one gets an @ tag you cite in the prompt.",
       "GENERATE_TITLE": "Refine and adjust",
       "GENERATE_BODY": "Refine and edit each take in the viewer: look, camera, language or a targeted fix."
+    },
+    "DOP_V1": {
+      "ROOT_TITLE": "DoP",
+      "ROOT_BODY": "Turns bare prompts into prompts with photography direction: light, lens, colour and camera.",
+      "PROMPT_TITLE": "Your starting prompts",
+      "PROMPT_BODY": "Paste one or more prompts even if they say nothing about art. The brain reads the story and decides.",
+      "ASSETS_TITLE": "References with @",
+      "ASSETS_BODY": "Upload files and set their role. Each one gets an @ tag that is preserved in the prompt.",
+      "GENERATE_TITLE": "Direct and adjust",
+      "GENERATE_BODY": "Every cut comes out with its look and camera decided; change them per take or ask for a fix."
     },
     "GPU_V1": {
       "ROOT_TITLE": "Your GPU",

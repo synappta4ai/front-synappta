@@ -110,6 +110,16 @@
       <div class="skel skel-text" aria-hidden="true"></div>
       <div class="skel skel-text" aria-hidden="true"></div>
     </div>
+  } @else if (error()) {
+    <!-- Un fallo de red no es «no hay generaciones»: se dice qué pasó y se
+         ofrece reintentar en el sitio, no recargando la página entera. -->
+    <app-ui-state
+      kind="error"
+      [title]="'AGENCY.HISTORY.LOAD_ERROR_TITLE' | translate"
+      [message]="error()!"
+      [actionLabel]="'LIBRARY.RETRY' | translate"
+      (action)="reload()"
+    />
   } @else if (filtered().length === 0) {
     <div class="empty-state">
       <div class="empty-icon">
@@ -172,7 +182,7 @@
 
           <div class="cf-card__panel">
             <p class="cf-card__title" [title]="log.model_name">
-              {{ log.model_name || ('AGENCY.HISTORY.MODEL_UNKNOWN' | translate) }}
+              {{ cardTitle(log) }}
             </p>
 
             <div class="cf-card__grid">
@@ -208,7 +218,7 @@
               </div>
               <div class="cf-card__cell">
                 <span class="lbl"><i class="md md-label" aria-hidden="true"></i>{{ 'LIBRARY.CARD_DATE' | translate }}</span>
-                <span class="val">{{ log.created_at | date: 'short' }}</span>
+                <span class="val">{{ log.created_at | appDate }}</span>
               </div>
             </div>
 

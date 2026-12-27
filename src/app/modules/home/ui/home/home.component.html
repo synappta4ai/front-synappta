@@ -105,6 +105,172 @@
   </div>
 </section>
 
+<!-- Herramientas -->
+<section id="herramientas" class="tools scroll-mt-16 border-t border-white/10 py-20 text-white sm:py-24">
+  <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
+    <div class="tools__head">
+      <div class="tools__intro">
+        <span class="tools__eyebrow">Dentro de la app</span>
+        <h2 class="tools__title">
+          Ocho herramientas,<br class="hidden sm:block" />
+          un solo flujo
+        </h2>
+        <p class="tools__lede" data-reveal="text">
+          No hay que saltar entre cinco webs ni volver a subir el mismo personaje. Cada herramienta
+          toma lo que ya hiciste y sigue desde ahí.
+        </p>
+      </div>
+      <a [routerLink]="registerUrl" class="tools__cta">
+        Entrar al estudio
+        <i class="md md-arrow_forward" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <!-- Cinta continua: los nombres pasan solos y se detienen al pasar el ratón -->
+    <div class="tools__marquee" aria-hidden="true">
+      <div class="tools__marquee-track">
+        @for (tool of tools; track 'a-' + tool.title) {
+          <span class="tools__marquee-item">
+            <i [class]="tool.icon"></i>
+            {{ tool.title }}
+          </span>
+        }
+        @for (tool of tools; track 'b-' + tool.title) {
+          <span class="tools__marquee-item">
+            <i [class]="tool.icon"></i>
+            {{ tool.title }}
+          </span>
+        }
+      </div>
+    </div>
+
+    <!-- Lámina del recorrido: una sola imagen explica el flujo completo -->
+    <figure class="flow-band" data-no-lightbox>
+      <svg class="flow-art__svg" viewBox="0 0 1600 420" role="img" aria-label="Recorrido de las herramientas: la idea entra por el estudio y sale como pieza montada, que alimenta la siguiente">
+        <defs>
+          <filter id="flowRough">
+            <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="11" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+        </defs>
+
+        <!-- suelo -->
+        <path class="fa-line" d="M60 352 C300 348, 560 356, 820 352 S1300 348, 1540 352"/>
+
+        <!-- sendero: el recorrido, en blanco -->
+        <path class="fa-path" d="M96 344 C260 316, 400 360, 570 330 S830 296, 1010 330 S1260 356, 1380 320 S1470 300, 1500 298"/>
+
+        <!-- retorno punteado -->
+        <path class="fa-return" d="M1500 392 C1340 412, 1060 416, 820 404 S420 384, 300 360"/>
+
+        <!-- 01 la idea -->
+        <g class="fa-stop">
+          <path class="fa-ink fa-box" d="M78 232 l96 -3 l3 112 l-96 3 z"/>
+          <path class="fa-hair" d="M98 258 h50 M98 278 h58 M98 298 h44 M98 318 h52"/>
+          <text class="fa-cap" x="74" y="214">01 · la idea</text>
+        </g>
+
+        <!-- 02 video -->
+        <g class="fa-stop">
+          <path class="fa-ink fa-box" d="M300 246 l104 -3 l3 96 l-104 3 z"/>
+          <path class="fa-hair" d="M348 264 v44 l34 -22 z"/>
+          <text class="fa-cap" x="296" y="228">02 · video</text>
+        </g>
+
+        <!-- 03 storyboard -->
+        <g class="fa-stop">
+          <path class="fa-ink fa-box" d="M540 236 l116 -3 l3 108 l-116 3 z"/>
+          <path class="fa-hair" d="M558 254 h44 v28 h-44 z M612 252 h30 v28 h-30 z M558 292 h44 v26 h-44 z M612 290 h30 v26 h-30 z"/>
+          <text class="fa-cap" x="536" y="218">03 · storyboard</text>
+        </g>
+
+        <!-- 04 recursos -->
+        <g class="fa-stop">
+          <path class="fa-ink fa-box" d="M800 252 l108 -3 l3 90 l-108 3 z"/>
+          <path class="fa-hair" d="M818 274 h24 v20 h-24 z M852 272 h22 v20 h-22 z M884 276 h18 v16 h-18 z M818 306 h54 M818 322 h34"/>
+          <text class="fa-cap" x="796" y="234">04 · recursos</text>
+        </g>
+
+        <!-- 05 montaje -->
+        <g class="fa-stop">
+          <path class="fa-ink fa-box" d="M1046 230 l134 -3 l3 114 l-134 3 z"/>
+          <path class="fa-hair" d="M1064 252 h96 M1064 272 h72 M1064 292 h104 M1064 312 h54"/>
+          <path class="fa-hair" d="M1148 250 v68"/>
+          <circle class="fa-dot" cx="1148" cy="278" r="5"/>
+          <text class="fa-cap" x="1042" y="212">05 · montaje</text>
+        </g>
+
+        <!-- 06 pieza -->
+        <g class="fa-stop">
+          <path class="fa-hair" d="M1400 236 v116"/>
+          <path class="fa-flag" d="M1400 238 l62 16 l-62 16 z"/>
+          <text class="fa-cap" x="1360" y="218">06 · pieza final</text>
+        </g>
+
+        <!-- el personaje: camina entre video y storyboard -->
+        <g transform="translate(408,258)">
+          <path class="fa-ink-solid" d="M26 70 C12 42, 30 14, 54 16 C78 18, 90 42, 82 68 C76 90, 54 96, 38 90 C30 86, 28 80, 26 70 Z"/>
+          <path class="fa-ink" d="M78 50 l20 -14"/>
+          <path class="fa-ink" d="M38 90 l-4 16"/>
+          <path class="fa-ink" d="M62 90 l6 16"/>
+          <circle cx="48" cy="42" r="8" fill="#0b0b0b"/>
+          <circle cx="70" cy="40" r="7.5" fill="#0b0b0b"/>
+          <circle cx="49" cy="44" r="3.4" fill="#f2f1ec"/>
+          <circle cx="71" cy="42" r="3.2" fill="#f2f1ec"/>
+        </g>
+
+        <!-- anotaciones: solo tinta, distinta opacidad -->
+        <text class="fa-note fa-note--1" x="150" y="140" transform="rotate(-3 150 140)">aquí empiezas</text>
+        <path class="fa-arrow fa-arrow--1" d="M224 154 C232 178, 234 196, 228 214"/>
+
+        <text class="fa-note fa-note--2" x="880" y="150" transform="rotate(2 880 150)">tu personaje no se reinventa</text>
+        <path class="fa-arrow fa-arrow--2" d="M1004 164 C986 186, 960 202, 930 214"/>
+
+        <text class="fa-note fa-note--3" x="1180" y="386" transform="rotate(-2 1180 386)">y sirve para la siguiente</text>
+
+        <text class="fa-tiny" x="74" y="404">un proyecto · un lugar · sin volver a empezar</text>
+      </svg>
+      <figcaption class="sr-only">
+        Recorrido: la idea entra como video, se ordena en storyboard, reutiliza tus recursos, se
+        monta y sale como pieza que alimenta la siguiente.
+      </figcaption>
+    </figure>
+
+    <ul class="tools__grid">
+      @for (tool of tools; track tool.title; let i = $index) {
+        <li
+          class="tool-card"
+          [style.--i]="i"
+          data-reveal
+          (pointermove)="trackPointer($event)"
+          (pointerleave)="resetPointer($event)"
+        >
+          @if (tool.image) {
+            <img
+              class="tool-card__media"
+              [class.tool-card__media--whole]="tool.whole"
+              [src]="tool.image"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              decoding="async"
+              data-no-lightbox
+            />
+          }
+          <span class="tool-card__glow" aria-hidden="true"></span>
+          <span class="tool-card__num" aria-hidden="true">{{ (i + 1).toString().padStart(2, '0') }}</span>
+          <span class="tool-card__icon" aria-hidden="true">
+            <i [class]="tool.icon"></i>
+          </span>
+          <h3 class="tool-card__title">{{ tool.title }}</h3>
+          <p class="tool-card__text">{{ tool.text }}</p>
+          <span class="tool-card__meta">{{ tool.meta }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
 <!-- Mecanismo -->
 <section id="producto" class="scroll-mt-16 border-t border-white/10  py-20 text-white sm:py-24">
   <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
@@ -154,21 +320,42 @@
       </a>
     </div>
 
-    <dl class="grid gap-6 sm:grid-cols-3">
-      <div class="rounded-2xl border border-white/12 p-5">
-        <dt class="text-[0.7rem] font-bold tracking-[0.18em] text-white/60 uppercase">Imagen</dt>
-        <dd class="mt-2 text-2xl font-black text-white" data-reveal="text">USD 0.0179</dd>
-        <p class="mt-1 text-xs text-white/60" data-reveal="text">costo real por pieza</p>
+    <dl class="grid gap-4 sm:grid-cols-3">
+      <div
+        class="tool-card tool-card--stat"
+        (pointermove)="trackPointer($event)"
+        (pointerleave)="resetPointer($event)"
+      >
+        <span class="tool-card__glow" aria-hidden="true"></span>
+        <span class="tool-card__num" aria-hidden="true">01</span>
+        <span class="tool-card__icon" aria-hidden="true"><i class="md md-image"></i></span>
+        <dt class="tool-card__title">Imagen</dt>
+        <dd class="tool-card--stat__value">USD 0.0179</dd>
+        <p class="tool-card__text">costo real por pieza</p>
       </div>
-      <div class="rounded-2xl border border-white/12 p-5">
-        <dt class="text-[0.7rem] font-bold tracking-[0.18em] text-white/60 uppercase">Escenas</dt>
-        <dd class="mt-2 text-2xl font-black text-white" data-reveal="text">24</dd>
-        <p class="mt-1 text-xs text-white/60" data-reveal="text">storyboard completo</p>
+      <div
+        class="tool-card tool-card--stat"
+        (pointermove)="trackPointer($event)"
+        (pointerleave)="resetPointer($event)"
+      >
+        <span class="tool-card__glow" aria-hidden="true"></span>
+        <span class="tool-card__num" aria-hidden="true">02</span>
+        <span class="tool-card__icon" aria-hidden="true"><i class="md md-movie"></i></span>
+        <dt class="tool-card__title">Escenas</dt>
+        <dd class="tool-card--stat__value">24</dd>
+        <p class="tool-card__text">storyboard completo</p>
       </div>
-      <div class="rounded-2xl border border-white/12 p-5">
-        <dt class="text-[0.7rem] font-bold tracking-[0.18em] text-white/60 uppercase">Trazabilidad</dt>
-        <dd class="mt-2 text-2xl font-black text-white" data-reveal="text">100%</dd>
-        <p class="mt-1 text-xs text-white/60" data-reveal="text">modelo, autor y costo</p>
+      <div
+        class="tool-card tool-card--stat"
+        (pointermove)="trackPointer($event)"
+        (pointerleave)="resetPointer($event)"
+      >
+        <span class="tool-card__glow" aria-hidden="true"></span>
+        <span class="tool-card__num" aria-hidden="true">03</span>
+        <span class="tool-card__icon" aria-hidden="true"><i class="md md-check_circle"></i></span>
+        <dt class="tool-card__title">Trazabilidad</dt>
+        <dd class="tool-card--stat__value">100%</dd>
+        <p class="tool-card__text">modelo, autor y costo</p>
       </div>
     </dl>
   </div>

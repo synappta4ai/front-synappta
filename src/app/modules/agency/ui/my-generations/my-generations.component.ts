@@ -1,5 +1,8 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { AppDatePipe } from '@pipes/app-date.pipe';
+import { UiStateComponent } from '@shared/components/ui-state/ui-state.component';
+import { humanFileName } from '@utils/human-filename';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -66,6 +69,8 @@ interface DateGroup {
     CoverflowComponent,
     TranslatePipe,
     UiIcon,
+    AppDatePipe,
+    UiStateComponent,
   ],
   providers: [ServerUrlPipe],
   templateUrl: './my-generations.component.html',
@@ -139,6 +144,11 @@ export class MyGenerationsComponent {
   }
 
   // ── Datos ────────────────────────────────────────────────────────────────
+
+  /** Reintento desde el estado de error: recarga desde el principio. */
+  protected reload(): void {
+    this.load(true);
+  }
 
   private load(reset: boolean): void {
     if (reset) {
@@ -579,5 +589,19 @@ export class MyGenerationsComponent {
     } catch {
       return '';
     }
+  }
+
+  /**
+   * Título de la tarjeta. El nombre del modelo (`openrouter/google/gemini-…`)
+   * no describe nada de lo que se generó: se usa el prompt, que es lo que la
+   * persona recuerda haber pedido.
+   */
+  protected cardTitle(log: GenerationLog): string {
+    const prompt = this.promptOf(log).trim();
+    if (prompt) {
+      return prompt.length > 90 ? `${prompt.slice(0, 90).trimEnd()}…` : prompt;
+    }
+    const human = humanFileName(log.model_name);
+    return human || this.translate.instant('AGENCY.HISTORY.MODEL_UNKNOWN');
   }
 }

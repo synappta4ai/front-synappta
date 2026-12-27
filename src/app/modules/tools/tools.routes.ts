@@ -5,6 +5,7 @@ import { LocationComponent } from './ui/location/location.component';
 import { PoseSheetComponent } from './ui/pose-sheet/pose-sheet.component';
 import { ProhancerComponent } from './ui/prohancer/prohancer.component';
 import { StoryboardComponent } from './ui/storyboard/storyboard.component';
+import { DopComponent } from './ui/dop/dop.component';
 
 /**
  * Herramientas del cliente. Rutas abiertas a cualquier usuario autenticado
@@ -30,6 +31,10 @@ export const toolsRoutes: Routes = [
   {
     path: 'prohancer',
     component: ProhancerComponent,
+  },
+  {
+    path: 'dop',
+    component: DopComponent,
   },
   {
     path: 'editor',

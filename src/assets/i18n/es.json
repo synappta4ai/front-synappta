@@ -586,6 +586,16 @@
     "IMAGE_LAB_ERROR": "No se pudo generar la imagen. Prueba de nuevo.",
     "PROHANCER": "Prohancer",
     "PROHANCER_DESC": "Refiná y estructurá prompts por cortes, con assets etiquetados, look y cámara.",
+    "DOP": "Dirección de fotografía",
+    "DOP_DESC": "Lee prompts escuetos y decide luz, lente, color y cámara como un director de fotografía; si ya traen arte, lo mejora.",
+    "DOP_PROMPT_LABEL": "Prompts de entrada",
+    "DOP_PROMPT_PLACEHOLDER": "Pega tus prompts aunque no digan nada de luz, lente, color ni cámara…",
+    "DOP_PROMPT_HINT": "El cerebro lee la historia, elige el look y el movimiento de cámara de cada corte y los escribe dentro del prompt. Si el prompt ya trae arte, lo conserva y lo mejora.",
+    "DOP_RUN": "Dirigir fotografía",
+    "DOP_RUNNING": "Decidiendo luz y cámara…",
+    "DOP_RESULT_TITLE": "Prompts con dirección",
+    "DOP_EMPTY": "El cerebro no devolvió prompts. Prueba de nuevo.",
+    "DOP_ERROR": "No se pudo agregar la dirección de fotografía.",
     "PROHANCER_FORMAT_LABEL": "Formato de salida",
     "PROHANCER_FORMAT_VIDEO": "Video",
     "PROHANCER_FORMAT_IMAGE": "Imagen",
@@ -905,6 +915,13 @@
       "ERROR_SAVE_PHOTO": "No se pudo guardar la foto.",
       "ERROR_UPLOAD_PHOTO": "No se pudo subir la imagen.",
       "ERROR_REMOVE_PHOTO": "No se pudo quitar la foto."
+    },
+    "UI_STATE": {
+      "LOADING": "Cargando",
+      "EMPTY_TITLE": "Sin contenido",
+      "ERROR_TITLE": "No pudimos cargar esto",
+      "SHOW_DETAIL": "Ver detalle",
+      "HIDE_DETAIL": "Ocultar detalle"
     }
   },
   "AUTH": {
@@ -1407,7 +1424,9 @@
       "CANCEL_DOWNLOAD": "Cancelar",
       "DELETE_WEIGHTS": "Eliminar pesos",
       "SHOW_PATH": "Ruta en disco",
-      "CONFIRM_DELETE_WORKER_MODEL": "¿Eliminar los pesos de \"{{model}}\"? No se podrán usar para generar hasta que se descarguen de nuevo."
+      "CONFIRM_DELETE_WORKER_MODEL": "¿Eliminar los pesos de \"{{model}}\"? No se podrán usar para generar hasta que se descarguen de nuevo.",
+      "NO_TENANT_TITLE": "Elegí un cliente para empezar",
+      "NO_TENANT_MESSAGE": "Los modelos, credenciales y ajustes se administran por cliente. Elegí uno en el selector de arriba a la derecha."
     },
     "VIDEOS": {
       "TITLE": "Videos generados",
@@ -1782,7 +1801,18 @@
         "ASSIGN": "No se pudo asignar el recurso al proyecto.",
         "DELETE": "No se pudo eliminar el recurso."
       }
-    }
+    },
+    "UPLOAD_RENAME": {
+      "TITLE": "Nombrar antes de subir",
+      "DESC": "Puedes cambiar el nombre de cada archivo. Así lo vas a encontrar después en Recursos.",
+      "NAME_LABEL": "Nombre del recurso",
+      "ORIGINAL": "Archivo original",
+      "CONFIRM": "Subir {{count}} archivo(s)",
+      "CANCEL": "Cancelar"
+    },
+    "CARD_UNTITLED": "{{kind}} sin nombre",
+    "LOAD_ERROR_TITLE": "No pudimos cargar los recursos",
+    "RETRY": "Reintentar"
   },
   "AGENCY": {
     "HISTORY": {
@@ -1852,7 +1882,8 @@
         "NO_PAYLOAD": "Esta generación no tiene payload de origen para reutilizar.",
         "RATING": "No se pudo guardar la calificación.",
         "RATING_CLEAR": "No se pudo limpiar la calificación."
-      }
+      },
+      "LOAD_ERROR_TITLE": "No pudimos cargar tus generaciones"
     },
     "REAL_ESTATE": {
       "TITLE": "Agente · Flujo Inmobiliaria",
@@ -2301,7 +2332,7 @@
     "STATUS_QUEUED": "En cola",
     "STATUS_RUNNING": "Generando",
     "STATUS_SUCCEEDED": "Listo",
-    "STATUS_FAILED": "Error",
+    "STATUS_FAILED": "No se generó",
     "STATUS_CANCELLED": "Cancelado",
     "DISPATCH_BRIDGE": "Mi GPU",
     "DISPATCH_BRIDGE_TITLE": "Corrió en tu GPU emparejada (bridge): el job salió de tu máquina",
@@ -2414,7 +2445,9 @@
       "CONFIRM_DISCARD_MESSAGE": "¿Descartás esta toma del historial? No se puede deshacer.",
       "CONFIRM_DISCARD_ACCEPT": "Descartar",
       "CONFIRM_DISCARD_REJECT": "Cancelar"
-    }
+    },
+    "RETRY": "Reintentar",
+    "RETRY_UNAVAILABLE": "Esta toma no guardó su configuración, así que no se puede repetir tal cual."
   },
   "VIDEO": {
     "TITLE": "Generación de Video",
@@ -2700,7 +2733,9 @@
       "SECURITY": "Cualquiera con este código podría conectar una máquina a tu cuenta: no lo compartas."
     },
     "REVOKE_CONFIRM": "¿Desconectar \\\"{{name}}\\\"? La máquina dejará de generar hasta que vuelvas a emparejarla.",
-    "REVOKE_CANCEL": "Cancelar"
+    "REVOKE_CANCEL": "Cancelar",
+    "UPDATE_NEEDS_ZIP": "Seleccioná un archivo .zip primero.",
+    "UPDATE_SENT": "Actualización enviada: el worker se reiniciará al terminar."
   },
   "LEGAL": {
     "BACK_HOME": "Volver al inicio",
@@ -2937,6 +2972,16 @@
       "ASSETS_BODY": "Sube archivos y asigna su rol. Cada uno recibe una etiqueta @ que citas en el prompt.",
       "GENERATE_TITLE": "Refina y ajusta",
       "GENERATE_BODY": "Refina y edita cada toma en el visor: look, cámara, idioma o una mejora puntual."
+    },
+    "DOP_V1": {
+      "ROOT_TITLE": "DoP",
+      "ROOT_BODY": "Convierte prompts escuetos en prompts con dirección de fotografía: luz, lente, color y cámara.",
+      "PROMPT_TITLE": "Tus prompts de partida",
+      "PROMPT_BODY": "Pega uno o varios prompts, aunque no digan nada de arte. El cerebro lee la historia y decide.",
+      "ASSETS_TITLE": "Referencias con @",
+      "ASSETS_BODY": "Sube archivos y asigna su rol. Cada uno recibe una etiqueta @ que se respeta en el prompt.",
+      "GENERATE_TITLE": "Dirige y ajusta",
+      "GENERATE_BODY": "Cada corte sale con su look y su cámara decididos; puedes cambiarlos por toma o pedir una mejora."
     },
     "GPU_V1": {
       "ROOT_TITLE": "Tu GPU",

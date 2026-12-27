@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { UiStateComponent } from '@shared/components/ui-state/ui-state.component';
 import { catchError, EMPTY, finalize, forkJoin, of, switchMap, tap } from 'rxjs';
 import { HttpResponse } from '@angular/common/http';
 
@@ -54,6 +55,7 @@ interface MasterState {
     Password,
     Tooltip,
     TranslatePipe,
+    UiStateComponent,
   ],
   providers: [ConfirmationService],
   templateUrl: './admin-models.component.html',

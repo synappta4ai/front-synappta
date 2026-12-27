@@ -65,8 +65,8 @@ interface PillPos {
         padding: 0 30px;
         border: none;
         border-radius: var(--radius-full, 999px);
-        background: var(--guide-warm, #ffb100);
-        color: #14161a;
+        background: var(--color-accent);
+        color: var(--color-on-accent);
         font: inherit;
         font-size: 16.5px;
         font-weight: 800;
@@ -74,13 +74,13 @@ interface PillPos {
         cursor: pointer;
         touch-action: none;
         user-select: none;
-        box-shadow:
-          0 0 0 1px rgb(255 177 0 / 55%),
-          0 14px 34px -10px rgb(255 177 0 / 85%);
+        /* Elevación neutra de capa flotante: el halo del color de marca hacía
+           que la guía compitiera con el CTA real de cada pantalla. */
+        box-shadow: 0 8px 24px -14px rgb(0 0 0 / 45%);
         transition:
-          filter 0.15s ease,
-          transform 0.15s ease,
-          box-shadow 0.15s ease;
+          filter var(--dur-1) var(--ease-app),
+          transform var(--dur-1) var(--ease-app),
+          box-shadow var(--dur-1) var(--ease-app);
       }
 
       .guide-pill__q {
@@ -98,9 +98,7 @@ interface PillPos {
       .guide-pill:hover {
         filter: brightness(1.06);
         transform: translateY(-1px);
-        box-shadow:
-          0 0 0 1px rgb(255 177 0 / 70%),
-          0 18px 40px -10px rgb(255 177 0 / 95%);
+        box-shadow: 0 12px 28px -14px rgb(0 0 0 / 55%);
       }
 
       .guide-pill:active {
@@ -108,7 +106,7 @@ interface PillPos {
       }
 
       .guide-pill:focus-visible {
-        outline: 2px solid #ffffff;
+        outline: 2px solid var(--color-ink);
         outline-offset: 3px;
       }
 

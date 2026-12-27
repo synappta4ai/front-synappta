@@ -44,6 +44,7 @@ import {
   ProhancerAssetPayload,
   ProhancerAssetRole,
   ProhancerFormat,
+  ProhancerPick,
   ProhancerPrompt,
   ProhancerRefineRequest,
   TOOLS_LOADING_POSTER,
@@ -463,6 +464,7 @@ export class ProhancerComponent {
       .subscribe({
         next: (response) => {
           this.result.set(response.prompts ?? []);
+          this.applyPicks(response.picks ?? []);
           this.resultModel.set(response.model);
           this.warnings.set(response.warnings ?? []);
           if (this.result().length === 0) {
@@ -471,6 +473,40 @@ export class ProhancerComponent {
         },
         error: (err: unknown) => this.error.set(this.describeError(err, 'TOOLS.PROHANCER_ERROR')),
       });
+  }
+
+  /** Aplica las decisiones del cerebro DoP a los selectores por corte (quedan editables). */
+  private applyPicks(picks: readonly ProhancerPick[]): void {
+    if (picks.length === 0) {
+      return;
+    }
+    this.promptLookValues.update((map) => {
+      const next = { ...map };
+      for (const pick of picks) {
+        if (pick.look_id) {
+          next[pick.index] = pick.look_id;
+        }
+      }
+      return next;
+    });
+    this.promptIntensityValues.update((map) => {
+      const next = { ...map };
+      for (const pick of picks) {
+        if (pick.look_id && pick.look_intensity) {
+          next[pick.index] = pick.look_intensity;
+        }
+      }
+      return next;
+    });
+    this.promptCameraValues.update((map) => {
+      const next = { ...map };
+      for (const pick of picks) {
+        if (pick.camera_id) {
+          next[pick.index] = [pick.camera_id];
+        }
+      }
+      return next;
+    });
   }
 
   protected copy(prompt: ProhancerPrompt): void {

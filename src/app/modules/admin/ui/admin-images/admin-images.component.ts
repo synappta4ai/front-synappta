@@ -113,7 +113,9 @@ export class AdminImagesComponent {
   private readonly ingTypeLabelKeys: Record<string, string> = {
     character: 'ADMIN.IMAGES.FILTER_CHARACTER',
     location: 'ADMIN.IMAGES.FILTER_LOCATION',
-    prop: 'ADMIN.IMAGES.FILTER_PROP',
+    // La clave de ASSET_SECTIONS es 'props' (plural); con 'prop' el mapa no
+    // encontraba etiqueta y la sección se titulaba «props».
+    props: 'ADMIN.IMAGES.FILTER_PROP',
   };
 
   // ─── Tabs por tipo de ingrediente + subida múltiple ───────────
