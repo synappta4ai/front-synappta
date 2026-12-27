@@ -1,4 +1,7 @@
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { registerLocaleData } from '@angular/common';
+import localeEn from '@angular/common/locales/en';
+import localeEs from '@angular/common/locales/es';
 import {
   ApplicationConfig,
   inject,
@@ -23,8 +26,14 @@ import { AppStore, UserSessionStore } from './core/store';
 import { GenerationEventsStore } from './core/store/generation.events';
 import { AgencyService } from '@modules/agency/services';
 
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateService, MissingTranslationHandler } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
+import { AppMissingTranslationHandler } from './core/i18n/missing-translation.handler';
+
+// Angular solo trae 'en-US'. Sin registrar 'es', `formatDate(..., 'es')` lanza
+// «Missing locale data» y cualquier fecha en español sale en blanco.
+registerLocaleData(localeEs, 'es');
+registerLocaleData(localeEn, 'en');
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -50,6 +59,10 @@ export const appConfig: ApplicationConfig = {
     provideTranslateService({
       lang: 'es',
       fallbackLang: 'es',
+      missingTranslationHandler: {
+        provide: MissingTranslationHandler,
+        useClass: AppMissingTranslationHandler,
+      },
     }),
     provideTranslateHttpLoader({
       prefix: './assets/i18n/',
@@ -57,8 +70,9 @@ export const appConfig: ApplicationConfig = {
     }),
     provideAppInitializer(() => {
       // Idiomas: restaura el idioma persistido en cualquier ruta (incluidas las
-      // páginas públicas, que no montan el theme-panel).
-      inject(LanguageService).init();
+      // páginas públicas, que no montan el theme-panel) y ESPERA a que el
+      // diccionario esté cargado antes del primer render.
+      return inject(LanguageService).init();
     }),
     provideAppInitializer(async () => {
       // All inject() calls stay synchronous: after the first await the

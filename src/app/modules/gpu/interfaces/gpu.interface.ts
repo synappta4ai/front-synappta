@@ -103,6 +103,8 @@ export interface ManagedWorkerModelDownload {
   steps?: number;
   vram_gb?: number;
   family?: string;
+  /** Tareas del catálogo (`text-to-image`, `image-to-video`, ...). */
+  tasks?: string[];
   available: boolean;
   downloading: boolean;
   download_percent: number;
@@ -125,6 +127,12 @@ export interface ManagedWorkerModel {
   worker_version?: string;
 }
 
+/** Modelos del worker descartados: no se listan en GPU ni en los selectores. */
+export interface DiscardedWorkerModels {
+  names: string[];
+  models: ManagedWorkerModel[];
+}
+
 /** Resultado del borrado masivo de pesos ("desinstalar todo"). */
 export interface BulkDeleteResult {
   deleted: string[];
@@ -140,6 +148,20 @@ export interface WorkerModelOperation {
   bytes_downloaded: number;
   total_bytes: number;
   error?: string;
+}
+
+/**
+ * Estado en vivo del worker central (`GET /worker/status`): alcanzable, GPU y
+ * VRAM. Sin GPUs emparejadas por el bridge es la única fuente de hardware.
+ */
+export interface WorkerStatusInfo {
+  configured: boolean;
+  connected: boolean;
+  device_name?: string;
+  cuda_available?: boolean;
+  model_count?: number;
+  vram_total_mb?: number;
+  vram_free_mb?: number;
 }
 
 /** Respuesta de subida del payload del worker (/worker/update-payload). */

@@ -120,6 +120,7 @@ describe('NavBarComponent menu structure', () => {
       '/tools/storyboard',
       '/tools/image-lab',
       '/tools/prohancer',
+      '/tools/dop',
     ]);
     expect(postLinks).toEqual(['/tools/editor']);
   });

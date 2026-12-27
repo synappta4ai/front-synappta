@@ -45,9 +45,11 @@
   margin-right: 0.35rem;
 }
 
-/* Contenido de la consola: no genera scroll de página; el overflow se
-   delega al componente hijo (ej. admin-models) usando scroll interno. */
+/* Contenido de la consola: la página no scrollea; scrollea este marco. Las
+   páginas con tabla propia (admin-models, admin-logs) siguen usando su scroll
+   interno y no desbordan este. Las que crecen (bucket, papelera, usuarios,
+   videos, imágenes) llegan al final gracias a este `overflow-y: auto`. */
 .admin-shell > :last-child {
   min-height: 0;
-  overflow: hidden;
+  overflow-y: auto;
 }

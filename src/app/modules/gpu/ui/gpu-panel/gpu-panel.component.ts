@@ -11,7 +11,7 @@ import {
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
 import { tourSteps } from '@shared/components/guide/guide-tours';
-import { catchError, EMPTY, finalize } from 'rxjs';
+import { catchError, EMPTY, finalize, of } from 'rxjs';
 
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { Button } from 'primeng/button';
@@ -21,9 +21,10 @@ import { Dialog } from 'primeng/dialog';
 import { Message } from 'primeng/message';
 import { ProgressBar } from 'primeng/progressbar';
 import { ProgressSpinner } from 'primeng/progressspinner';
-import { TableModule } from 'primeng/table';
+import { TreeNode } from 'primeng/api';
 import { Tag } from 'primeng/tag';
 import { Tooltip } from 'primeng/tooltip';
+import { TreeTableModule } from 'primeng/treetable';
 
 import { formatBytesValue } from '@pipes/format-bytes.pipe';
 
@@ -33,6 +34,7 @@ import {
   ManagedWorkerModel,
   ModelFit,
   PairingCode,
+  WorkerStatusInfo,
 } from '../../interfaces/gpu.interface';
 
 /**
@@ -44,6 +46,25 @@ import {
  * midió Wan 2.1 en 8 GB (spec 6 GB, pico real 5,98 GB).
  */
 const FIT_HEADROOM = 1.25;
+
+/**
+ * Una fila de la tabla de modelos: un grupo (familia) o un modelo suelto.
+ * La tabla agrupa por familia para no llenar la lista con cada variante
+ * (FLUX.1 dev, FLUX.1 schnell, Wan 2.1 14B, Wan 2.1 14B 4-bit…).
+ */
+export interface ModelTreeData {
+  group: boolean;
+  label: string;
+  count: number;
+  ready: number;
+  sizeBytes: number;
+  model?: ManagedWorkerModel;
+}
+
+/** Fila mínima para un descartado que el worker no reporta en este momento. */
+function bareModel(name: string): ManagedWorkerModel {
+  return { name, display_name: name, modality: '', type: 'downloaded' };
+}
 
 /** Menos de 5 GB libres en el disco del worker: aviso visible en el panel. */
 const LOW_DISK_WARN_MB = 5 * 1024;
@@ -82,10 +103,10 @@ const LOW_DISK_BLOCK_MB = 1024;
     Message,
     ProgressBar,
     ProgressSpinner,
-    TableModule,
     Tag,
     Tooltip,
     TranslatePipe,
+    TreeTableModule,
   ],
   providers: [ConfirmationService],
   templateUrl: './gpu-panel.component.html',
@@ -116,6 +137,8 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
 
   protected readonly workers = signal<GpuWorker[]>([]);
   protected readonly loading = signal(false);
+  /** Detalle del hardware en modal: la tarjeta queda en un resumen. */
+  protected readonly hardwareVisible = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly workerModels = signal<ManagedWorkerModel[]>([]);
   protected readonly modelsLoading = signal(false);
@@ -123,6 +146,13 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
   protected readonly modelsNotice = signal<string | null>(null);
   protected readonly modelBusy = signal<string | null>(null);
   protected readonly bulkDeleting = signal(false);
+
+  // ─── Modelos descartados ──────────────────────────────────────
+  /** Diálogo «Descartados»: modelos ocultos que se pueden reactivar. */
+  protected readonly discardedVisible = signal(false);
+  protected readonly discarded = signal<ManagedWorkerModel[]>([]);
+  protected readonly discardedLoading = signal(false);
+  protected readonly discardedCount = signal(0);
   /** Worker cuya actualización remota se está encolando. */
   protected readonly updateBusy = signal<string | null>(null);
   /** GPU cuya pausa/reanudación está en vuelo. */
@@ -142,8 +172,11 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
    * Instalador gráfico de Windows (.exe, onefile): doble click y corre la
    * GUI que instala, empareja y arranca — sin terminal ni Python previo.
    * Se sirve como asset estático del front: mismo origen, sin pasar por el back.
+   * El nombre lleva la versión (`SynaptaWorker-Setup-0.2.32.exe`) y lo publica
+   * el build en un manifiesto; si falta, se usa el nombre clásico.
    */
-  protected readonly exeDownloadUrl = 'assets/worker/SynaptaWorker-Setup.exe';
+  private readonly installerManifestUrl = 'assets/worker/synapta-worker-installer.txt';
+  private readonly exeFallbackName = 'SynaptaWorker-Setup.exe';
 
   /**
    * Fallback para macOS/Linux: zip con el código del worker y los scripts
@@ -177,6 +210,105 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
   protected load(silent = false): void {
     this.loadWorkers(silent);
     this.loadWorkerModels(silent);
+    this.loadCentralStatus(silent);
+    this.loadDiscardedCount();
+  }
+
+  /** Cuántos modelos están descartados (contador del botón). */
+  private loadDiscardedCount(): void {
+    this.gpuService
+      .listDiscardedWorkerModels()
+      .pipe(catchError(() => EMPTY))
+      .subscribe(({ names }) => this.discardedCount.set(names.length));
+  }
+
+  /** Abre el diálogo con los modelos descartados. */
+  protected openDiscarded(): void {
+    this.discardedVisible.set(true);
+    this.loadDiscarded();
+  }
+
+  private loadDiscarded(): void {
+    this.discardedLoading.set(true);
+    this.gpuService
+      .listDiscardedWorkerModels()
+      .pipe(
+        catchError(() => {
+          this.modelsError.set(this.translate.instant('GPU.MODELS.ERRORS.LOAD'));
+          return EMPTY;
+        }),
+        finalize(() => this.discardedLoading.set(false)),
+      )
+      .subscribe(({ names, models }) => {
+        this.discardedCount.set(names.length);
+        this.discarded.set(models.length > 0 ? models : names.map((name) => bareModel(name)));
+      });
+  }
+
+  /** Descarta un modelo: deja de listarse en GPU y en los selectores. */
+  protected discardModel(model: ManagedWorkerModel): void {
+    if (this.modelBusy()) return;
+    this.confirmationService.confirm({
+      message: this.translate.instant('GPU.MODELS.DISCARD_CONFIRM', {
+        name: model.display_name || model.name,
+      }),
+      header: this.translate.instant('GPU.MODELS.DISCARD'),
+      icon: 'md md-visibility_off',
+      acceptButtonProps: {
+        label: this.translate.instant('GPU.MODELS.DISCARD'),
+        severity: 'danger',
+      },
+      rejectButtonProps: {
+        label: this.translate.instant('GPU.REVOKE_CANCEL'),
+        severity: 'secondary',
+        outlined: true,
+      },
+      accept: () => {
+        this.modelBusy.set(`discard:${model.name}`);
+        this.modelsError.set(null);
+        this.modelsNotice.set(null);
+        this.gpuService
+          .discardWorkerModel(model.name)
+          .pipe(
+            catchError(() => {
+              this.modelsError.set(this.translate.instant('GPU.MODELS.ERRORS.OPERATION'));
+              return EMPTY;
+            }),
+            finalize(() => this.modelBusy.set(null)),
+          )
+          .subscribe(() => {
+            this.modelsNotice.set(
+              this.translate.instant('GPU.MODELS.DISCARD_NOTICE', {
+                name: model.display_name || model.name,
+              }),
+            );
+            this.loadWorkerModels(true);
+            this.loadDiscardedCount();
+          });
+      },
+    });
+  }
+
+  /** Reactiva un modelo descartado: vuelve al panel y a los selectores. */
+  protected restoreDiscarded(name: string): void {
+    if (this.modelBusy()) return;
+    this.modelBusy.set(`restore:${name}`);
+    this.modelsError.set(null);
+    this.modelsNotice.set(null);
+    this.gpuService
+      .restoreWorkerModel(name)
+      .pipe(
+        catchError(() => {
+          this.modelsError.set(this.translate.instant('GPU.MODELS.ERRORS.OPERATION'));
+          return EMPTY;
+        }),
+        finalize(() => this.modelBusy.set(null)),
+      )
+      .subscribe(() => {
+        this.modelsNotice.set(this.translate.instant('GPU.MODELS.RESTORE_NOTICE', { name }));
+        this.loadWorkerModels(true);
+        this.loadDiscarded();
+      });
   }
 
   private loadWorkers(silent = false): void {
@@ -205,6 +337,23 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
   protected readonly bridgeMode = computed(
     () => this.showingBridgeCatalog() || this.bridgeSource(),
   );
+
+  /**
+   * Estado del worker central (`GET /worker/status`).
+   *
+   * Sin GPUs emparejadas es la única fuente de hardware: con su VRAM se
+   * recomienda qué descargar igual que con una GPU del usuario.
+   */
+  protected readonly centralStatus = signal<WorkerStatusInfo | null>(null);
+
+  private loadCentralStatus(silent = false): void {
+    this.gpuService
+      .workerStatus()
+      .pipe(catchError(() => of(null)))
+      .subscribe((status) => {
+        if (status || !silent) this.centralStatus.set(status);
+      });
+  }
 
   private loadWorkerModels(silent = false): void {
     if (!silent) this.modelsLoading.set(true);
@@ -353,8 +502,32 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
     return [...pool].sort((a, b) => b.vram_total_mb - a.vram_total_mb)[0] ?? null;
   });
 
-  /** VRAM total de la GPU objetivo en MB (0 si no hay ninguna). */
-  protected readonly hardwareVramMb = computed(() => this.targetGpu()?.vram_total_mb ?? 0);
+  /** VRAM del worker central en MB (0 si no responde o no informa). */
+  protected readonly centralVramMb = computed(() => {
+    const status = this.centralStatus();
+    return status?.connected ? status.vram_total_mb ?? 0 : 0;
+  });
+
+  /**
+   * VRAM de referencia para las recomendaciones: la GPU emparejada con más
+   * VRAM o, si no hay ninguna, la del worker central. 0 = no se sabe.
+   */
+  protected readonly hardwareVramMb = computed(
+    () => this.targetGpu()?.vram_total_mb ?? this.centralVramMb(),
+  );
+
+  /** Nombre del hardware de referencia (GPU emparejada o worker central). */
+  protected readonly hardwareName = computed(() => {
+    const gpu = this.targetGpu();
+    if (gpu) return gpu.gpu_name;
+    // El worker manda "NVIDIA ... (CUDA, fp16)": el paréntesis no aporta acá.
+    return (this.centralStatus()?.device_name ?? '').replace(/\s*\([^)]*\)\s*$/, '');
+  });
+
+  /** true si las recomendaciones salen del worker central (no hay GPU propia). */
+  protected readonly recommendsFromCentral = computed(
+    () => !this.targetGpu() && this.centralVramMb() > 0,
+  );
 
   /**
    * ¿Este modelo entra en la GPU objetivo?
@@ -371,6 +544,130 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
     if (totalGb >= needGb * FIT_HEADROOM) return 'good';
     if (totalGb >= needGb) return 'tight';
     return 'insufficient';
+  }
+
+  /** Nombre visible de cada familia del catálogo (`family` del modelo). */
+  private static readonly FAMILY_LABELS: Record<string, string> = {
+    sd: 'Stable Diffusion',
+    sdxl: 'SDXL',
+    flux: 'FLUX.1',
+    ltx: 'LTX-Video',
+    'ltx2.5': 'LTX-2.5',
+    wan: 'Wan 2.1',
+    wan2: 'Wan 2.2',
+    hunyuan: 'Hunyuan Video',
+    cogvideo: 'CogVideoX',
+    minimax: 'MiniMax',
+    upscaler: 'Upscalers',
+  };
+
+  /**
+   * Clave del grupo: la familia que declara el catálogo. Si un modelo no la
+   * trae (worker viejo) se usa el prefijo del nombre, así las variantes del
+   * mismo producto caen juntas igual.
+   */
+  private modelFamily(model: ManagedWorkerModel): string {
+    const family = (model.downloaded?.family || '').trim().toLowerCase();
+    // SDXL-1.0 viene con family "sd": su grupo es el del pipeline sdxl.
+    if (family === 'sd' && (model.downloaded?.pipeline || '').toLowerCase() === 'sdxl') {
+      return 'sdxl';
+    }
+    if (family) return family;
+    const prefix = (model.name || '').split('-')[0]?.trim().toLowerCase() ?? '';
+    // Sin familia declarada se usa el prefijo del nombre; las versiones de Wan
+    // y FLUX caen en el grupo de su producto.
+    switch (prefix) {
+      case 'wan2.1':
+        return 'wan';
+      case 'wan2.2':
+        return 'wan2';
+      case 'flux.1':
+        return 'flux';
+      default:
+        return prefix || 'others';
+    }
+  }
+
+  /** Nombre visible de un grupo; `others` se traduce. */
+  private familyLabel(key: string): string {
+    if (key === 'others') return this.translate.instant('GPU.MODELS.OTHER_GROUP');
+    return GpuPanelComponent.FAMILY_LABELS[key] ?? key.toUpperCase();
+  }
+
+  /**
+   * Filas de la treeTable: un nodo por familia, con sus modelos como hijos.
+   * Arrancan abiertos para que la tabla se lea igual que la lista plana, pero
+   * se pueden plegar cuando hay muchas variantes.
+   */
+  protected readonly modelTree = computed<TreeNode<ModelTreeData>[]>(() => {
+    const groups = new Map<string, ManagedWorkerModel[]>();
+    for (const model of this.weightModels()) {
+      const key = this.modelFamily(model);
+      const list = groups.get(key);
+      if (list) list.push(model);
+      else groups.set(key, [model]);
+    }
+    return [...groups.entries()]
+      .map(([key, models]) => ({ label: this.familyLabel(key), models }))
+      .sort((a, b) => a.label.localeCompare(b.label))
+      .map(({ label, models }) => ({
+        key: `group:${label}`,
+        expanded: true,
+        data: {
+          group: true,
+          label,
+          count: models.length,
+          ready: models.filter((m) => m.downloaded?.available && !m.downloaded?.downloading)
+            .length,
+          sizeBytes: models.reduce((sum, m) => sum + (m.downloaded?.size_bytes ?? 0), 0),
+        },
+        children: models.map((model) => ({
+          key: `model:${model.name}`,
+          data: {
+            group: false,
+            label: model.display_name || model.name,
+            count: 1,
+            ready: 0,
+            sizeBytes: model.downloaded?.size_bytes ?? 0,
+            model,
+          },
+          leaf: true,
+        })),
+      }));
+  });
+
+  /**
+   * Tareas del modelo en el vocabulario del catálogo: `text-to-image`,
+   * `text-to-video`, `image-to-video`, `image-to-image`, `video-to-video`…
+   * El worker las declara por modelo (`tasks` del catálogo) y puede haber
+   * varias (Wan 2.2 TI2V: texto→video e imagen→video). Si un worker viejo no
+   * manda `tasks`, se deduce una sola desde `mode` y `pipeline`.
+   */
+  protected modelTasks(model: ManagedWorkerModel): string[] {
+    const declared = model.downloaded?.tasks;
+    if (declared && declared.length > 0) {
+      return declared;
+    }
+    const dl = model.downloaded;
+    const mode = (dl?.mode || model.modality || '').toLowerCase();
+    const pipeline = (dl?.pipeline || '').toLowerCase();
+    switch (mode) {
+      case 'video':
+        return [
+          pipeline === 'i2v' || pipeline === 'svd' ? 'image-to-video' : 'text-to-video',
+        ];
+      case 'image':
+        return [pipeline === 'i2i' ? 'image-to-image' : 'text-to-image'];
+      case 'tts':
+      case 'audio':
+        return ['text-to-audio'];
+      case 'text':
+        return ['text'];
+      case 'upscale':
+        return ['upscaler'];
+      default:
+        return [];
+    }
   }
 
   /** Cuántos modelos de la tabla entran cómodos, justos o no entran. */
@@ -981,14 +1278,33 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
 
   /**
    * Dispara la descarga del worker sin salir de la página.
-   * Windows → SynaptaWorker-Setup.exe (lo que quiere el cliente: un click
-   * y doble click); el resto de sistemas → zip con el código.
+   * Windows → SynaptaWorker-Setup-<versión>.exe (lo que quiere el cliente: un
+   * click y doble click); el resto de sistemas → zip con el código.
    */
-  protected downloadWorker(): void {
-    const windows = this.isWindows;
+  protected async downloadWorker(): Promise<void> {
+    if (!this.isWindows) {
+      this.triggerDownload(this.zipDownloadUrl, 'synapta-worker.zip');
+      return;
+    }
+    const name = await this.installerFileName();
+    this.triggerDownload(`assets/worker/${name}`, name);
+  }
+
+  /** Nombre del .exe según el manifiesto (con versión); si no se puede, el clásico. */
+  private async installerFileName(): Promise<string> {
+    try {
+      const res = await fetch(this.installerManifestUrl, { cache: 'no-store' });
+      const text = res.ok ? (await res.text()).trim() : '';
+      return /^[\w.-]+\.exe$/.test(text) ? text : this.exeFallbackName;
+    } catch {
+      return this.exeFallbackName;
+    }
+  }
+
+  private triggerDownload(href: string, filename: string): void {
     const link = document.createElement('a');
-    link.href = windows ? this.exeDownloadUrl : this.zipDownloadUrl;
-    link.download = windows ? 'SynaptaWorker-Setup.exe' : 'synapta-worker.zip';
+    link.href = href;
+    link.download = filename;
     link.rel = 'noopener';
     document.body.appendChild(link); // Firefox no dispara clicks de links sueltos
     link.click();
@@ -1009,7 +1325,7 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
   protected async updateWorker(): Promise<void> {
     const file = this.selectedUpdateFile();
     if (!file) {
-      this.updateWorkerMessage.set('Seleccioná un archivo .zip primero.');
+      this.updateWorkerMessage.set(this.translate.instant('GPU.UPDATE_NEEDS_ZIP'));
       return;
     }
     if (!file.name.toLowerCase().endsWith('.zip')) {
@@ -1021,7 +1337,7 @@ export class GpuPanelComponent implements OnInit, OnDestroy {
     try {
       const url = await this.gpuService.uploadWorkerUpdatePayload(file);
       await this.gpuService.updateWorker(url);
-      this.updateWorkerMessage.set('Actualización enviada: el worker se reiniciará al terminar.');
+      this.updateWorkerMessage.set(this.translate.instant('GPU.UPDATE_SENT'));
       this.selectedUpdateFile.set(null);
       const input = document.querySelector('input[type="file"]') as HTMLInputElement | null;
       if (input) input.value = '';

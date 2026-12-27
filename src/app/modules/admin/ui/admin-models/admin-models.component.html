@@ -35,7 +35,8 @@
     } @else {
       <div class="grid min-h-0 flex-1 gap-6 lg:grid-cols-5">
         <!-- Left: credential form -->
-        <div class="min-h-0 lg:col-span-2 lg:overflow-y-auto lg:pr-1">
+        <!-- Scroll propio: Lenis (scroll suave global) se lo comería sin la marca. -->
+        <div class="min-h-0 lg:col-span-2 lg:overflow-y-auto lg:pr-1" data-lenis-prevent>
           <div class="rounded-2xl border border-surface-border bg-surface p-6">
             <div class="mb-4 flex items-center gap-3">
               <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-2">
@@ -457,6 +458,7 @@
             </div>
 
             <p-table
+              data-lenis-prevent
               [value]="$any(filteredModels())"
               [tableStyle]="{ 'min-width': '30rem' }"
               [rowHover]="true"
@@ -476,6 +478,9 @@
                     {{ 'ADMIN.MODELS.COL_TYPE' | translate }}
                   </th>
                   <th style="width: 18%">{{ 'ADMIN.MODELS.COL_PROVIDER' | translate }}</th>
+                  <th style="width: 10%" class="text-center">
+                    {{ 'ADMIN.MODELS.COL_TAGS' | translate }}
+                  </th>
                   <th style="width: 16%" class="text-center">
                     {{ 'ADMIN.MODELS.COL_STATUS' | translate }}
                   </th>
@@ -498,7 +503,27 @@
                     </span>
                   </td>
                   <td class="text-center">
-                    @if (isModelConfigured(m)) {
+                    <!-- Etiquetas del maestro: un solo icono, el detalle en el tooltip. -->
+                    @if (masterTags(m).length > 0) {
+                      <i
+                        class="md md-sell cursor-help text-base text-success"
+                        [pTooltip]="masterTags(m).join(' · ')"
+                        tooltipPosition="left"
+                        showDelay="250"
+                        [attr.aria-label]="masterTags(m).join(', ')"
+                      ></i>
+                    } @else {
+                      <span class="text-xs text-ink-muted-on-dark">—</span>
+                    }
+                  </td>
+                  <td class="text-center">
+                    @if (isMasterDisabled(m)) {
+                      <p-tag
+                        [value]="'ADMIN.MODELS.MASTER_DISABLED' | translate"
+                        severity="danger"
+                        icon="md md-block"
+                      />
+                    } @else if (isModelConfigured(m)) {
                       <p-tag
                         [value]="'ADMIN.MODELS.READY' | translate"
                         severity="success"
@@ -516,7 +541,7 @@
               </ng-template>
               <ng-template #emptymessage>
                 <tr>
-                  <td colspan="4">
+                  <td colspan="5">
                     <div class="flex flex-col items-center gap-2 py-10 text-center">
                       <p class="font-bold text-ink-on-dark">
                         {{ 'ADMIN.MODELS.NO_RESULTS_TITLE' | translate }}
@@ -533,6 +558,14 @@
         </div>
       </div>
     }
+  } @else {
+    <!-- Sin tenant elegido el área de trabajo quedaba en negro: 800 px vacíos
+         medidos. Aquí se dice qué falta y dónde está el control. -->
+    <app-ui-state
+      kind="empty"
+      [title]="'ADMIN.MODELS.NO_TENANT_TITLE' | translate"
+      [message]="'ADMIN.MODELS.NO_TENANT_MESSAGE' | translate"
+    />
   }
 
   <p-confirmDialog styleClass="custom-confirm-dialog" />

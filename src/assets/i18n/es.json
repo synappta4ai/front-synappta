@@ -586,6 +586,16 @@
     "IMAGE_LAB_ERROR": "No se pudo generar la imagen. Prueba de nuevo.",
     "PROHANCER": "Prohancer",
     "PROHANCER_DESC": "Refiná y estructurá prompts por cortes, con assets etiquetados, look y cámara.",
+    "DOP": "Dirección de fotografía",
+    "DOP_DESC": "Lee prompts escuetos y decide luz, lente, color y cámara como un director de fotografía; si ya traen arte, lo mejora.",
+    "DOP_PROMPT_LABEL": "Prompts de entrada",
+    "DOP_PROMPT_PLACEHOLDER": "Pega tus prompts aunque no digan nada de luz, lente, color ni cámara…",
+    "DOP_PROMPT_HINT": "El cerebro lee la historia, elige el look y el movimiento de cámara de cada corte y los escribe dentro del prompt. Si el prompt ya trae arte, lo conserva y lo mejora.",
+    "DOP_RUN": "Dirigir fotografía",
+    "DOP_RUNNING": "Decidiendo luz y cámara…",
+    "DOP_RESULT_TITLE": "Prompts con dirección",
+    "DOP_EMPTY": "El cerebro no devolvió prompts. Prueba de nuevo.",
+    "DOP_ERROR": "No se pudo agregar la dirección de fotografía.",
     "PROHANCER_FORMAT_LABEL": "Formato de salida",
     "PROHANCER_FORMAT_VIDEO": "Video",
     "PROHANCER_FORMAT_IMAGE": "Imagen",
@@ -792,11 +802,31 @@
     "MODEL_FIT_GOOD": "Corre cómodo en tu GPU",
     "MODEL_FIT_TIGHT": "Justo para tu GPU",
     "MODEL_FIT_INSUFFICIENT": "No corre en tu GPU",
+    "MODEL_FIT_UNKNOWN": "Sin datos de tu GPU",
+    "MODEL_WORKER_VRAM": "Pide {{vram}} GB de VRAM.",
+    "MODEL_WORKER_NOT_DOWNLOADED": "Los pesos no están descargados en esa GPU.",
     "MODEL_FAVORITE": "Favorito",
+    "MODEL_INFO": "Ver toda la información del modelo",
+    "MODEL_INFO_MODALITY": "Tipo",
+    "MODEL_INFO_PROVIDER": "Proveedor",
+    "MODEL_INFO_INPUTS": "Ingredientes",
+    "MODEL_INFO_TAGS": "Etiquetas",
+    "MODEL_INFO_FLAGS": "Marcas",
+    "MODEL_INFO_WORKER": "Worker",
+    "MODEL_INFO_NO_METADATA": "El maestro no cargó metadata.",
+    "MODEL_ACCEPTS": "Este modelo acepta {{kind}} como ingrediente.",
+    "INGREDIENT_TEXT": "texto",
+    "INGREDIENT_IMAGE": "imágenes",
+    "INGREDIENT_VIDEO": "video",
+    "INGREDIENT_AUDIO": "audio",
     "MODALITY_TEXT": "Texto",
     "MODALITY_IMAGE": "Imagen",
     "MODALITY_VIDEO": "Video",
     "MODALITY_AUDIO": "Audio",
+    "INPUT_IMAGE": "Recibe imágenes",
+    "INPUT_VIDEO": "Recibe video",
+    "INPUT_AUDIO": "Recibe audio",
+    "INPUT_TEXT_ONLY": "Solo texto",
     "COVERFLOW": {
       "PREV": "Anterior",
       "NEXT": "Siguiente",
@@ -885,6 +915,13 @@
       "ERROR_SAVE_PHOTO": "No se pudo guardar la foto.",
       "ERROR_UPLOAD_PHOTO": "No se pudo subir la imagen.",
       "ERROR_REMOVE_PHOTO": "No se pudo quitar la foto."
+    },
+    "UI_STATE": {
+      "LOADING": "Cargando",
+      "EMPTY_TITLE": "Sin contenido",
+      "ERROR_TITLE": "No pudimos cargar esto",
+      "SHOW_DETAIL": "Ver detalle",
+      "HIDE_DETAIL": "Ocultar detalle"
     }
   },
   "AUTH": {
@@ -1262,6 +1299,11 @@
       "SUMMARY": "{{favorites}} favoritos · {{disabled}} desactivados",
       "AUTO_ORDER": "Orden automático",
       "AUTO_ORDER_HINT": "Numera 1..N los modelos visibles y activos en el orden mostrado (los apagados quedan en 0). Acordate de guardar.",
+      "AUTO_ORDER_CONFIRM_TITLE": "¿Aplicar orden automático?",
+      "AUTO_ORDER_CONFIRM_MESSAGE": "Se numeran del 1 al {{count}} los {{count}} modelos activos visibles, en el orden en que aparecen en la tabla (de {{total}} visibles). Los desactivados quedan en 0. Después podés guardar los cambios.",
+      "AUTO_ORDER_ACCEPT": "Aplicar orden",
+      "AUTO_ORDER_REJECT": "Cancelar",
+      "AUTO_ORDER_EMPTY": "No hay modelos activos visibles para ordenar. Revisá los filtros.",
       "PROVIDER_DISABLE": "Apagar todos los modelos de {provider}",
       "PROVIDER_ENABLE": "Encender todos los modelos de {provider}",
       "COL_MODEL": "Modelo",
@@ -1277,11 +1319,12 @@
       "TAGS_ADD": "Agregar etiqueta",
       "META_EDIT": "Ver y editar metadata",
       "META_TITLE": "Metadata del modelo",
-      "META_COUNT": "{{count}} pares",
-      "META_ADD_SHORT": "Agregar",
       "META_EMPTY": "Sin metadata. Agrega el primer par abajo.",
+      "META_NEW_PAIR": "Nuevo par clave-valor",
       "META_KEY_PH": "clave",
       "META_VALUE_PH": "valor",
+      "META_KEY_LABEL": "Clave",
+      "META_VALUE_LABEL": "Valor",
       "META_ADD": "Agregar par clave-valor",
       "META_REMOVE": "Quitar par",
       "EMPTY": "Ningún modelo coincide con el filtro.",
@@ -1340,6 +1383,7 @@
       "COL_MODEL": "Modelo",
       "COL_TYPE": "Tipo",
       "COL_PROVIDER": "Proveedor",
+      "COL_TAGS": "Etiquetas",
       "COL_STATUS": "Estado",
       "FILTER_SEARCH": "Buscar modelo…",
       "FILTER_PROVIDER": "Proveedor",
@@ -1349,6 +1393,7 @@
       "NO_RESULTS_HINT": "Ajustá los filtros para ver más modelos.",
       "READY": "Listo",
       "NO_API_KEY": "Sin API key",
+      "MASTER_DISABLED": "Desactivado",
       "SELECT_TENANT_EMPTY_TITLE": "Selecciona un tenant",
       "SELECT_TENANT_EMPTY_HINT": "Para gestionar modelos y API keys elige primero el tenant a administrar",
       "CONFIRM_DELETE_TITLE": "Confirmar eliminación",
@@ -1379,7 +1424,9 @@
       "CANCEL_DOWNLOAD": "Cancelar",
       "DELETE_WEIGHTS": "Eliminar pesos",
       "SHOW_PATH": "Ruta en disco",
-      "CONFIRM_DELETE_WORKER_MODEL": "¿Eliminar los pesos de \"{{model}}\"? No se podrán usar para generar hasta que se descarguen de nuevo."
+      "CONFIRM_DELETE_WORKER_MODEL": "¿Eliminar los pesos de \"{{model}}\"? No se podrán usar para generar hasta que se descarguen de nuevo.",
+      "NO_TENANT_TITLE": "Elegí un cliente para empezar",
+      "NO_TENANT_MESSAGE": "Los modelos, credenciales y ajustes se administran por cliente. Elegí uno en el selector de arriba a la derecha."
     },
     "VIDEOS": {
       "TITLE": "Videos generados",
@@ -1754,7 +1801,18 @@
         "ASSIGN": "No se pudo asignar el recurso al proyecto.",
         "DELETE": "No se pudo eliminar el recurso."
       }
-    }
+    },
+    "UPLOAD_RENAME": {
+      "TITLE": "Nombrar antes de subir",
+      "DESC": "Puedes cambiar el nombre de cada archivo. Así lo vas a encontrar después en Recursos.",
+      "NAME_LABEL": "Nombre del recurso",
+      "ORIGINAL": "Archivo original",
+      "CONFIRM": "Subir {{count}} archivo(s)",
+      "CANCEL": "Cancelar"
+    },
+    "CARD_UNTITLED": "{{kind}} sin nombre",
+    "LOAD_ERROR_TITLE": "No pudimos cargar los recursos",
+    "RETRY": "Reintentar"
   },
   "AGENCY": {
     "HISTORY": {
@@ -1824,7 +1882,8 @@
         "NO_PAYLOAD": "Esta generación no tiene payload de origen para reutilizar.",
         "RATING": "No se pudo guardar la calificación.",
         "RATING_CLEAR": "No se pudo limpiar la calificación."
-      }
+      },
+      "LOAD_ERROR_TITLE": "No pudimos cargar tus generaciones"
     },
     "REAL_ESTATE": {
       "TITLE": "Agente · Flujo Inmobiliaria",
@@ -2249,10 +2308,12 @@
     "ENLARGE": "Ampliar {{name}}",
     "FULLSCREEN_HINT": "Toca la imagen para pantalla completa",
     "MODEL_TITLE": "Modelo",
+    "RELOAD_MODELS": "Recargar lista de modelos",
     "LOADING_CATALOG": "Cargando catálogo…",
     "MODEL_PLACEHOLDER": "Elige el modelo de generación",
-    "MODEL_WORKER": "worker",
+    "MODEL_WORKER": "Worker",
     "MODEL_UNAVAILABLE": "no disp.",
+    "UPSCALE_HINT": "Este modelo agranda una imagen: escribí @ y elegí la imagen de tu biblioteca. No hace falta prompt.",
     "SEED_TITLE": "Seed",
     "SEED_PLACEHOLDER": "aleatoria",
     "GENERATE_HINT": "Elige un modelo y escribe un prompt para generar",
@@ -2271,7 +2332,7 @@
     "STATUS_QUEUED": "En cola",
     "STATUS_RUNNING": "Generando",
     "STATUS_SUCCEEDED": "Listo",
-    "STATUS_FAILED": "Error",
+    "STATUS_FAILED": "No se generó",
     "STATUS_CANCELLED": "Cancelado",
     "DISPATCH_BRIDGE": "Mi GPU",
     "DISPATCH_BRIDGE_TITLE": "Corrió en tu GPU emparejada (bridge): el job salió de tu máquina",
@@ -2279,6 +2340,7 @@
     "DISPATCH_CENTRAL_TITLE": "Corrió en el worker de inferencia central, no en tu GPU",
     "VIEWER_QUEUED": "En cola…",
     "VIEWER_GENERATING": "Generando…",
+    "STEP_OF_TOTAL": "Paso {{current}} de {{total}} pasos",
     "EMPTY_VIEWER_TITLE": "Tus tomas aparecen aquí",
     "EMPTY_VIEWER_HINT": "Escribe un prompt en el panel izquierdo y la toma aparecerá aquí",
     "EMPTY_VIEWER_CTA": "Generar mi primer take",
@@ -2376,13 +2438,16 @@
       "VIEWER_FAILED": "La generación falló",
       "VIEWER_QUEUED": "En cola…",
       "VIEWER_GENERATING": "Generando…",
+      "STEP_OF_TOTAL": "Paso {{current}} de {{total}} pasos",
       "VIEWER_EMPTY": "Elige un evento para verlo",
       "DISCARD_TAKE": "Descartar toma",
       "CONFIRM_DISCARD_TITLE": "Descartar toma",
       "CONFIRM_DISCARD_MESSAGE": "¿Descartás esta toma del historial? No se puede deshacer.",
       "CONFIRM_DISCARD_ACCEPT": "Descartar",
       "CONFIRM_DISCARD_REJECT": "Cancelar"
-    }
+    },
+    "RETRY": "Reintentar",
+    "RETRY_UNAVAILABLE": "Esta toma no guardó su configuración, así que no se puede repetir tal cual."
   },
   "VIDEO": {
     "TITLE": "Generación de Video",
@@ -2491,8 +2556,25 @@
       "NO_GPU_NOTE": "El worker pesa poco: los pesos de cada modelo se descargan recién cuando lo eliges y puedes borrarlos para recuperar disco.",
       "RECOMMENDED_TITLE": "Recomendados para tu GPU",
       "RECOMMENDED_SUBTITLE": "Modelos que entran en {{gpu}} y todavía no tienes descargados.",
+      "RECOMMENDED_SUBTITLE_CENTRAL": "Modelos que entran en el worker central ({{gpu}}) y todavía no están descargados.",
+      "RECOMMENDED_TITLE_CENTRAL": "Recomendados para el worker central",
+      "RECOMMENDED_META_CENTRAL": "Pide ~{{need}} GB de VRAM · el worker central tiene {{vram}}",
       "RECOMMENDED_META": "Pide ~{{need}} GB de VRAM · tu GPU tiene {{vram}}",
-      "LOW_DISK": "Quedan {{size}} de disco en {{gpu}}: liberá espacio borrando pesos que ya no uses antes de descargar otro modelo."
+      "LOW_DISK": "Quedan {{size}} de disco en {{gpu}}: liberá espacio borrando pesos que ya no uses antes de descargar otro modelo.",
+      "MORE_INFO": "Más información",
+      "MORE_INFO_TITLE": "Tu hardware y los modelos",
+      "ABOUT": "Los modelos corren en tu GPU. La VRAM decide cuáles entran: si un modelo pide más de la que tienes, no sirve descargarlo.",
+      "LABEL_GPU": "GPU detectada",
+      "LABEL_VRAM": "VRAM",
+      "VRAM_FREE": "{{free}} libres ahora",
+      "LABEL_DISK": "Disco para pesos",
+      "DISK_NOTE": "Espacio libre donde el worker guarda los modelos.",
+      "LABEL_JOBS": "Trabajos en curso",
+      "LABEL_MODELS": "Modelos del catálogo en esta GPU",
+      "FITS_RULE": "Corre bien si la VRAM pedida más un 25 % entra en la GPU; justo si entra sin margen; no alcanza si pide más.",
+      "LABEL_CATALOG": "Rango del catálogo",
+      "CATALOG_RANGE": "{{models}} modelos: el más liviano pide {{min}} GB, con {{recommended}} GB estás cómodo y con {{max}} GB entran todos.",
+      "WEIGHTS_NOTE": "Los pesos se descargan sólo cuando eliges el modelo y se borran desde esta página para recuperar disco."
     },
     "TOAST": {
       "DOWNLOAD_DONE_TITLE": "Descarga completa",
@@ -2547,6 +2629,9 @@
       "SPEED_ETA": "{{speed}} · {{eta}}",
       "COL_SIZE": "Pesos",
       "COL_ACTIONS": "Acciones",
+      "GROUP_COUNT": "{{count}} modelos",
+      "GROUP_READY": "{{ready}} de {{count}} listos",
+      "OTHER_GROUP": "Otros modelos",
       "FIT": {
         "GOOD": "Corre bien",
         "TIGHT": "Justo",
@@ -2566,6 +2651,17 @@
       "DELETE_ALL_TOOLTIP": "Borra los pesos de todos los modelos y libera el disco. No se puede deshacer.",
       "DELETE_ALL_CONFIRM": "¿Borrar los pesos de TODOS los modelos? Libera el disco, pero tendrás que descargarlos de nuevo para generar.",
       "DELETE_ALL_DONE": "{{count}} modelos desinstalados ({{size}} liberados, {{failed}} con errores).",
+      "DISCARD": "Descartar modelo",
+      "DISCARD_TOOLTIP": "Lo oculta de esta lista y de los selectores de modelos. Los pesos no se borran.",
+      "DISCARD_CONFIRM": "¿Descartar \"{{name}}\"? Dejará de aparecer en la lista de GPU y en los selectores. Podés reactivarlo desde «Descartados».",
+      "DISCARD_NOTICE": "\"{{name}}\" quedó descartado. Podés reactivarlo desde «Descartados».",
+      "DISCARDED": "Descartados ({{count}})",
+      "DISCARDED_TOOLTIP": "Modelos ocultos de la lista y de los selectores. Podés reactivarlos.",
+      "DISCARDED_TITLE": "Modelos descartados",
+      "DISCARDED_EMPTY": "No hay modelos descartados.",
+      "RESTORE": "Reactivar",
+      "RESTORE_TOOLTIP": "Vuelve a listarse en GPU y en los selectores.",
+      "RESTORE_NOTICE": "\"{{name}}\" volvió a la lista.",
       "BRIDGE_NOTICE": "Mostrando el catálogo que reporta tu GPU ({{count}} modelos). La descarga se pide a cada máquina y tarda ~20 s en arrancar.",
       "DOWNLOAD_REQUESTED": "Descarga de \"{{name}}\" pedida a {{worker}}: arranca en ~20 s y verás el progreso aquí.",
       "DOWNLOAD_BRIDGE_TOOLTIP": "Pide la descarga a {{worker}} (arranca en el próximo heartbeat).",
@@ -2637,7 +2733,9 @@
       "SECURITY": "Cualquiera con este código podría conectar una máquina a tu cuenta: no lo compartas."
     },
     "REVOKE_CONFIRM": "¿Desconectar \\\"{{name}}\\\"? La máquina dejará de generar hasta que vuelvas a emparejarla.",
-    "REVOKE_CANCEL": "Cancelar"
+    "REVOKE_CANCEL": "Cancelar",
+    "UPDATE_NEEDS_ZIP": "Seleccioná un archivo .zip primero.",
+    "UPDATE_SENT": "Actualización enviada: el worker se reiniciará al terminar."
   },
   "LEGAL": {
     "BACK_HOME": "Volver al inicio",
@@ -2874,6 +2972,16 @@
       "ASSETS_BODY": "Sube archivos y asigna su rol. Cada uno recibe una etiqueta @ que citas en el prompt.",
       "GENERATE_TITLE": "Refina y ajusta",
       "GENERATE_BODY": "Refina y edita cada toma en el visor: look, cámara, idioma o una mejora puntual."
+    },
+    "DOP_V1": {
+      "ROOT_TITLE": "DoP",
+      "ROOT_BODY": "Convierte prompts escuetos en prompts con dirección de fotografía: luz, lente, color y cámara.",
+      "PROMPT_TITLE": "Tus prompts de partida",
+      "PROMPT_BODY": "Pega uno o varios prompts, aunque no digan nada de arte. El cerebro lee la historia y decide.",
+      "ASSETS_TITLE": "Referencias con @",
+      "ASSETS_BODY": "Sube archivos y asigna su rol. Cada uno recibe una etiqueta @ que se respeta en el prompt.",
+      "GENERATE_TITLE": "Dirige y ajusta",
+      "GENERATE_BODY": "Cada corte sale con su look y su cámara decididos; puedes cambiarlos por toma o pedir una mejora."
     },
     "GPU_V1": {
       "ROOT_TITLE": "Tu GPU",

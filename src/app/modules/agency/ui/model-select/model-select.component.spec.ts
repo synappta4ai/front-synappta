@@ -332,12 +332,24 @@ describe('ModelSelectComponent recomendación por VRAM del worker', () => {
     httpMock.verify();
   });
 
-  /** Carga la lista de GPUs y el catálogo de imagen, dejando el componente estable. */
-  async function load(workers: unknown[], data: AiModel[]): Promise<void> {
+  /**
+   * Carga la lista de GPUs y el catálogo de imagen, dejando el componente estable.
+   * Sin GPU utilizable el servicio consulta el worker central (`/worker/status`):
+   * `status` es lo que ese worker reporta (VRAM incluida).
+   */
+  async function load(workers: unknown[], data: AiModel[], status: unknown = {}): Promise<void> {
     fixture.detectChanges();
     httpMock
       .expectOne(`${base}/gpu/workers`)
       .flush({ success: true, message: 'success', data: workers });
+    const usable = (workers as { online?: boolean; paused?: boolean; vram_total_mb?: number }[]).filter(
+      (w) => w.online && !w.paused && (w.vram_total_mb ?? 0) > 0,
+    );
+    if (usable.length === 0) {
+      httpMock
+        .expectOne(`${base}/worker/status`)
+        .flush({ success: true, message: 'success', data: status });
+    }
     httpMock.expectOne(`${base}/models/image`).flush({ success: true, message: 'success', data });
     await fixture.whenStable();
     fixture.detectChanges();
@@ -384,6 +396,31 @@ describe('ModelSelectComponent recomendación por VRAM del worker', () => {
     expect(internals.workerVramMb()).toBeNull();
     expect(internals.filtered().map((m) => m.name)).toEqual(['heavy-12gb', 'light-4gb']);
     expect(internals.fitFor(catalog[0]!)).toBeNull();
+  });
+
+  it('cuenta la VRAM usable del driver como el GB comercial de la GPU', async () => {
+    // Una RTX 5070 Laptop de 8 GB reporta 8123 MB: un modelo de 8 GB entra
+    // justo (amarillo), no queda fuera por los 69 MB que reserva el driver.
+    const eight = downloadedModel('needs-8gb', 8);
+    await load([], [eight], { configured: true, connected: true, vram_total_mb: 8123 });
+
+    expect(internals.workerVramMb()).toBe(8123);
+    expect(internals.fitFor(eight)).toBe('tight');
+  });
+
+  it('usa la VRAM del worker central cuando no hay GPUs emparejadas', async () => {
+    const catalog = [downloadedModel('heavy-12gb', 12), downloadedModel('light-4gb', 4)];
+    await load([], catalog, {
+      configured: true,
+      connected: true,
+      device_name: 'RTX 5070 Laptop',
+      vram_total_mb: 8192,
+    });
+
+    expect(internals.workerVramMb()).toBe(8192);
+    expect(internals.filtered().map((m) => m.name)).toEqual(['light-4gb', 'heavy-12gb']);
+    expect(internals.fitFor(catalog[0]!)).toBe('insufficient');
+    expect(internals.fitFor(catalog[1]!)).toBe('good');
   });
 
   it('no inventa veredictos para modelos no descargados ni sin spec de VRAM', async () => {

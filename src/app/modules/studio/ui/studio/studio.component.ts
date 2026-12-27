@@ -171,6 +171,57 @@ export class StudioComponent {
     this.models().filter((m) => m.modality === 'image'),
   );
 
+  /** Modelo del worker que agranda una imagen (mode "upscale"). */
+  protected readonly upscaleModel = computed(() => this.selectedModel()?.upscale === true);
+
+  /**
+   * Ingredientes que acepta el modelo elegido (tabs de la cabecera del panel
+   * «Modelo»): texto siempre, más imagen/video/audio según el catálogo.
+   */
+  protected readonly selectedInputs = computed<string[]>(() => {
+    const src = this.selectedModel()?.source;
+    if (!src) {
+      return [];
+    }
+    const kinds = ['text'];
+    const modalities = new Set((src.input_modalities ?? []).map((m) => m.toLowerCase()));
+    if (
+      modalities.has('image') ||
+      (src.max_references ?? 0) > 0 ||
+      !!src.image_endpoint
+    ) {
+      kinds.push('image');
+    }
+    if (modalities.has('video')) {
+      kinds.push('video');
+    }
+    if (modalities.has('audio')) {
+      kinds.push('audio');
+    }
+    return kinds;
+  });
+
+  /** Clases del icono de cada ingrediente (`md` base + glifo). */
+  protected inputIcon(kind: string): string {
+    switch (kind) {
+      case 'image':
+        return 'md md-image';
+      case 'video':
+        return 'md md-videocam';
+      case 'audio':
+        return 'md md-play_circle';
+      default:
+        return 'md md-text_fields';
+    }
+  }
+
+  /** Tooltip de una tab: qué ingrediente acepta el modelo. */
+  protected inputHint(kind: string): string {
+    return this.translate.instant('SHARED.MODEL_ACCEPTS', {
+      kind: this.translate.instant('SHARED.INGREDIENT_' + kind.toUpperCase()),
+    });
+  }
+
   protected readonly mode = signal<'video' | 'image'>('video');
   protected readonly modeModels = computed(() =>
     this.mode() === 'video' ? this.videoModels() : this.imageModels(),
@@ -1069,6 +1120,9 @@ export class StudioComponent {
   }
 
   /** Duration popover (slider) anchored to the prompt-foot chip. */
+  /** Selector de modelos del panel: el botón de recargar le pide refrescar. */
+  private readonly modelSelect = viewChild(ModelSelectComponent);
+
   private readonly durationPopover = viewChild<Popover>('durationPopover');
   private readonly assetPopover = viewChild<Popover>('assetPopover');
   /** Modal de asignación de proyecto (icono junto a Video/Imagen). */
@@ -1382,8 +1436,22 @@ export class StudioComponent {
   }
 
   // ─── Loaders ───────────────────────────────────────────────────
+  /** Recarga el catálogo (botón del panel «Modelo»): descarta lo memorizado
+   *  (Studio y selector) y vuelve a pedir la lista al back. */
+  protected reloadModels(): void {
+    if (this.loadingModels()) {
+      return;
+    }
+    this.studioService.refreshModels();
+    this.modelSelect()?.forceReload();
+    this.loadModels();
+  }
+
   private loadModels(): void {
     this.loadingModels.set(true);
+    // Catálogo fresco: el maestro puede haber desactivado modelos después de
+    // la última visita y la lista memorizada los seguía mostrando.
+    this.studioService.refreshModels();
     this.studioService
       .listModels()
       .pipe(
@@ -1881,13 +1949,22 @@ export class StudioComponent {
 
   // ─── Generate ──────────────────────────────────────────────────
   protected canGenerate(): boolean {
-    return !!this.selectedModel() && this.prompt().trim().length > 0 && !this.submitting();
+    // El upscaler se explica con la imagen: sin texto alcanza si hay una.
+    const listo = this.prompt().trim().length > 0 || this.upscaleWithImage();
+    return !!this.selectedModel() && listo && !this.submitting();
+  }
+
+  /** ¿Upscaler elegido y con una imagen de referencia en el pedido? */
+  private upscaleWithImage(): boolean {
+    if (!this.upscaleModel()) return false;
+    const cited = this.mentionedAssets().some((a) => (a.mime_type ?? '').startsWith('image/'));
+    return cited || this.reusedRefAssets().length > 0;
   }
 
   protected generate(): void {
     const model = this.selectedModel();
     const rawText = this.prompt().trim();
-    if (!model || !rawText || this.submitting()) {
+    if (!model || (!rawText && !this.upscaleWithImage()) || this.submitting()) {
       return;
     }
     this.error.set(null);
@@ -1992,7 +2069,30 @@ export class StudioComponent {
     }
   }
 
-  /** Payload de generacion de un clip de la cola (prompt, insumos y configuracion). */
+  /**
+   * Vuelve a lanzar una toma que falló con el mismo request original (prompt,
+   * modelo, refs, ratio y duración), sin obligar a reescribir nada.
+   */
+  protected retryTake(take: StudioTake): void {
+    if (!take.request) {
+      this.error.set(this.translate.instant('STUDIO.RETRY_UNAVAILABLE'));
+      return;
+    }
+
+    const model = this.models().find((entry) => entry.name === take.modelName);
+    this.launchGeneration(take.request, {
+      prompt: take.prompt,
+      modelName: take.modelName,
+      modelDisplayName: take.modelDisplayName || model?.displayName || take.modelName,
+      modelType: take.modelType,
+      ratio: take.ratio,
+      resolution: take.resolution,
+      duration: take.duration,
+      eventName: take.eventName ?? null,
+      refImages: take.refImages ?? [],
+    });
+  }
+
   private queuePayload(item: QueueItem): GenerateRequest {
     return {
       model: item.model,

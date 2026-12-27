@@ -585,6 +585,16 @@
     "IMAGE_LAB_ERROR": "Could not generate the image. Try again.",
     "PROHANCER": "Prohancer",
     "PROHANCER_DESC": "Refine and structure prompts by cuts, with tagged assets, look and camera.",
+    "DOP": "Director of Photography",
+    "DOP_DESC": "Reads bare prompts and decides light, lens, colour and camera like a director of photography; if art direction is already there, it improves it.",
+    "DOP_PROMPT_LABEL": "Input prompts",
+    "DOP_PROMPT_PLACEHOLDER": "Paste your prompts even if they say nothing about light, lens, colour or camera…",
+    "DOP_PROMPT_HINT": "The brain reads the story, picks the look and camera movement for each cut and writes them into the prompt. If the prompt already carries art direction, it keeps it and improves it.",
+    "DOP_RUN": "Direct photography",
+    "DOP_RUNNING": "Deciding light and camera…",
+    "DOP_RESULT_TITLE": "Prompts with direction",
+    "DOP_EMPTY": "The brain returned no prompts. Try again.",
+    "DOP_ERROR": "Could not add the photography direction.",
     "PROHANCER_FORMAT_LABEL": "Output format",
     "PROHANCER_FORMAT_VIDEO": "Video",
     "PROHANCER_FORMAT_IMAGE": "Image",
@@ -791,11 +801,31 @@
     "MODEL_FIT_GOOD": "Runs comfortably on your GPU",
     "MODEL_FIT_TIGHT": "Tight fit for your GPU",
     "MODEL_FIT_INSUFFICIENT": "Won't run on your GPU",
+    "MODEL_FIT_UNKNOWN": "No data for your GPU",
+    "MODEL_WORKER_VRAM": "Needs {{vram}} GB of VRAM.",
+    "MODEL_WORKER_NOT_DOWNLOADED": "The weights are not downloaded on that GPU.",
     "MODEL_FAVORITE": "Favorite",
+    "MODEL_INFO": "Show all model information",
+    "MODEL_INFO_MODALITY": "Type",
+    "MODEL_INFO_PROVIDER": "Provider",
+    "MODEL_INFO_INPUTS": "Ingredients",
+    "MODEL_INFO_TAGS": "Tags",
+    "MODEL_INFO_FLAGS": "Flags",
+    "MODEL_INFO_WORKER": "Worker",
+    "MODEL_INFO_NO_METADATA": "The master set no metadata.",
+    "MODEL_ACCEPTS": "This model takes {{kind}} as an ingredient.",
+    "INGREDIENT_TEXT": "text",
+    "INGREDIENT_IMAGE": "images",
+    "INGREDIENT_VIDEO": "video",
+    "INGREDIENT_AUDIO": "audio",
     "MODALITY_TEXT": "Text",
     "MODALITY_IMAGE": "Image",
     "MODALITY_VIDEO": "Video",
     "MODALITY_AUDIO": "Audio",
+    "INPUT_IMAGE": "Takes images",
+    "INPUT_VIDEO": "Takes video",
+    "INPUT_AUDIO": "Takes audio",
+    "INPUT_TEXT_ONLY": "Text only",
     "COVERFLOW": {
       "PREV": "Previous",
       "NEXT": "Next",
@@ -884,6 +914,13 @@
       "ERROR_SAVE_PHOTO": "Could not save the photo.",
       "ERROR_UPLOAD_PHOTO": "Could not upload the image.",
       "ERROR_REMOVE_PHOTO": "Could not remove the photo."
+    },
+    "UI_STATE": {
+      "LOADING": "Loading",
+      "EMPTY_TITLE": "Nothing here yet",
+      "ERROR_TITLE": "We could not load this",
+      "SHOW_DETAIL": "Show details",
+      "HIDE_DETAIL": "Hide details"
     }
   },
   "AUTH": {
@@ -1261,6 +1298,11 @@
       "SUMMARY": "{{favorites}} favorites · {{disabled}} disabled",
       "AUTO_ORDER": "Auto order",
       "AUTO_ORDER_HINT": "Numbers the visible, enabled models 1..N in the shown order (disabled ones go to 0). Remember to save.",
+      "AUTO_ORDER_CONFIRM_TITLE": "Apply auto order?",
+      "AUTO_ORDER_CONFIRM_MESSAGE": "The {{count}} visible active models are numbered 1 to {{count}}, in the order they appear in the table (of {{total}} visible). Disabled ones go to 0. You can save the changes after.",
+      "AUTO_ORDER_ACCEPT": "Apply order",
+      "AUTO_ORDER_REJECT": "Cancel",
+      "AUTO_ORDER_EMPTY": "No visible active models to order. Check the filters.",
       "PROVIDER_DISABLE": "Turn off every {provider} model",
       "PROVIDER_ENABLE": "Turn on every {provider} model",
       "COL_MODEL": "Model",
@@ -1276,11 +1318,12 @@
       "TAGS_ADD": "Add tag",
       "META_EDIT": "View and edit metadata",
       "META_TITLE": "Model metadata",
-      "META_COUNT": "{{count}} pairs",
-      "META_ADD_SHORT": "Add",
       "META_EMPTY": "No metadata. Add the first pair below.",
+      "META_NEW_PAIR": "New key-value pair",
       "META_KEY_PH": "key",
       "META_VALUE_PH": "value",
+      "META_KEY_LABEL": "Key",
+      "META_VALUE_LABEL": "Value",
       "META_ADD": "Add key-value pair",
       "META_REMOVE": "Remove pair",
       "EMPTY": "No models match the filter.",
@@ -1339,6 +1382,7 @@
       "COL_MODEL": "Model",
       "COL_TYPE": "Type",
       "COL_PROVIDER": "Provider",
+      "COL_TAGS": "Tags",
       "COL_STATUS": "Status",
       "FILTER_SEARCH": "Search model…",
       "FILTER_PROVIDER": "Provider",
@@ -1348,6 +1392,7 @@
       "NO_RESULTS_HINT": "Adjust the filters to see more models.",
       "READY": "Ready",
       "NO_API_KEY": "No API key",
+      "MASTER_DISABLED": "Disabled",
       "SELECT_TENANT_EMPTY_TITLE": "Select a tenant",
       "SELECT_TENANT_EMPTY_HINT": "To manage models and API keys, first choose the tenant to administer",
       "CONFIRM_DELETE_TITLE": "Confirm deletion",
@@ -1378,7 +1423,9 @@
       "CANCEL_DOWNLOAD": "Cancel",
       "DELETE_WEIGHTS": "Delete weights",
       "SHOW_PATH": "Disk path",
-      "CONFIRM_DELETE_WORKER_MODEL": "Delete weights of \"{{model}}\"? They will not be usable for generation until downloaded again."
+      "CONFIRM_DELETE_WORKER_MODEL": "Delete weights of \"{{model}}\"? They will not be usable for generation until downloaded again.",
+      "NO_TENANT_TITLE": "Pick a client to start",
+      "NO_TENANT_MESSAGE": "Models, credentials and settings are managed per client. Choose one in the selector at the top right."
     },
     "VIDEOS": {
       "TITLE": "Generated videos",
@@ -1753,7 +1800,18 @@
         "ASSIGN": "Could not assign the resource to the project.",
         "DELETE": "Could not delete the resource."
       }
-    }
+    },
+    "UPLOAD_RENAME": {
+      "TITLE": "Name before uploading",
+      "DESC": "You can rename each file. That is how you will find it later in Resources.",
+      "NAME_LABEL": "Resource name",
+      "ORIGINAL": "Original file",
+      "CONFIRM": "Upload {{count}} file(s)",
+      "CANCEL": "Cancel"
+    },
+    "CARD_UNTITLED": "{{kind}} without a name",
+    "LOAD_ERROR_TITLE": "We could not load your resources",
+    "RETRY": "Try again"
   },
   "AGENCY": {
     "HISTORY": {
@@ -1823,7 +1881,8 @@
         "NO_PAYLOAD": "This generation has no source payload to reuse.",
         "RATING": "Could not save the rating.",
         "RATING_CLEAR": "Could not clear the rating."
-      }
+      },
+      "LOAD_ERROR_TITLE": "We could not load your generations"
     },
     "REAL_ESTATE": {
       "TITLE": "Agent · Real Estate Flow",
@@ -2248,10 +2307,12 @@
     "ENLARGE": "Enlarge {{name}}",
     "FULLSCREEN_HINT": "Click the image for fullscreen",
     "MODEL_TITLE": "Model",
+    "RELOAD_MODELS": "Reload model list",
     "LOADING_CATALOG": "Loading catalog…",
     "MODEL_PLACEHOLDER": "Choose the generation model",
-    "MODEL_WORKER": "worker",
+    "MODEL_WORKER": "Worker",
     "MODEL_UNAVAILABLE": "n/a",
+    "UPSCALE_HINT": "This model enlarges an image: type @ and pick the image from your library. No prompt needed.",
     "SEED_TITLE": "Seed",
     "SEED_PLACEHOLDER": "random",
     "GENERATE_HINT": "Choose a model and write a prompt to generate",
@@ -2270,7 +2331,7 @@
     "STATUS_QUEUED": "Queued",
     "STATUS_RUNNING": "Generating",
     "STATUS_SUCCEEDED": "Ready",
-    "STATUS_FAILED": "Error",
+    "STATUS_FAILED": "Not generated",
     "STATUS_CANCELLED": "Cancelled",
     "DISPATCH_BRIDGE": "My GPU",
     "DISPATCH_BRIDGE_TITLE": "Ran on your paired GPU (bridge): the job ran on your machine",
@@ -2278,6 +2339,7 @@
     "DISPATCH_CENTRAL_TITLE": "Ran on the central inference worker, not on your GPU",
     "VIEWER_QUEUED": "Queued…",
     "VIEWER_GENERATING": "Generating…",
+    "STEP_OF_TOTAL": "Step {{current}} of {{total}}",
     "EMPTY_VIEWER_TITLE": "Your takes appear here",
     "EMPTY_VIEWER_HINT": "Write a prompt in the left panel and the take will appear here",
     "EMPTY_VIEWER_CTA": "Generate my first take",
@@ -2375,13 +2437,16 @@
       "VIEWER_FAILED": "Generation failed",
       "VIEWER_QUEUED": "Queued…",
       "VIEWER_GENERATING": "Generating…",
+      "STEP_OF_TOTAL": "Step {{current}} of {{total}}",
       "VIEWER_EMPTY": "Choose an event to view it",
       "DISCARD_TAKE": "Discard take",
       "CONFIRM_DISCARD_TITLE": "Discard take",
       "CONFIRM_DISCARD_MESSAGE": "Discard this take from history? This cannot be undone.",
       "CONFIRM_DISCARD_ACCEPT": "Discard",
       "CONFIRM_DISCARD_REJECT": "Cancel"
-    }
+    },
+    "RETRY": "Try again",
+    "RETRY_UNAVAILABLE": "This take did not keep its settings, so it cannot be replayed as is."
   },
   "VIDEO": {
     "TITLE": "Video Generation",
@@ -2490,8 +2555,25 @@
       "NO_GPU_NOTE": "The worker itself is small: each model's weights download only when you pick it, and you can delete them to get disk back.",
       "RECOMMENDED_TITLE": "Recommended for your GPU",
       "RECOMMENDED_SUBTITLE": "Models that fit in {{gpu}} and are not downloaded yet.",
+      "RECOMMENDED_SUBTITLE_CENTRAL": "Models that fit in the central worker ({{gpu}}) and are not downloaded yet.",
+      "RECOMMENDED_TITLE_CENTRAL": "Recommended for the central worker",
+      "RECOMMENDED_META_CENTRAL": "Needs ~{{need}} GB of VRAM · the central worker has {{vram}}",
       "RECOMMENDED_META": "Needs ~{{need}} GB of VRAM · your GPU has {{vram}}",
-      "LOW_DISK": "Only {{size}} of disk left on {{gpu}}: free space by deleting weights you no longer use before downloading another model."
+      "LOW_DISK": "Only {{size}} of disk left on {{gpu}}: free space by deleting weights you no longer use before downloading another model.",
+      "MORE_INFO": "More information",
+      "MORE_INFO_TITLE": "Your hardware and the models",
+      "ABOUT": "Models run on your GPU. VRAM decides what fits: if a model needs more than you have, downloading it is useless.",
+      "LABEL_GPU": "Detected GPU",
+      "LABEL_VRAM": "VRAM",
+      "VRAM_FREE": "{{free}} free right now",
+      "LABEL_DISK": "Disk for weights",
+      "DISK_NOTE": "Free space where the worker stores the models.",
+      "LABEL_JOBS": "Running jobs",
+      "LABEL_MODELS": "Catalog models on this GPU",
+      "FITS_RULE": "Runs well if the requested VRAM plus 25 % fits in the GPU; tight if it fits with no margin; too big if it needs more.",
+      "LABEL_CATALOG": "Catalog range",
+      "CATALOG_RANGE": "{{models}} models: the lightest needs {{min}} GB, {{recommended}} GB is comfortable and {{max}} GB runs them all.",
+      "WEIGHTS_NOTE": "Weights download only when you pick the model, and you delete them from this page to get disk back."
     },
     "TOAST": {
       "DOWNLOAD_DONE_TITLE": "Download complete",
@@ -2546,6 +2628,9 @@
       "SPEED_ETA": "{{speed}} · {{eta}}",
       "COL_SIZE": "Weights",
       "COL_ACTIONS": "Actions",
+      "GROUP_COUNT": "{{count}} models",
+      "GROUP_READY": "{{ready}} of {{count}} ready",
+      "OTHER_GROUP": "Other models",
       "FIT": {
         "GOOD": "Runs well",
         "TIGHT": "Tight",
@@ -2565,6 +2650,17 @@
       "DELETE_ALL_TOOLTIP": "Delete every model weight and free disk space. Cannot be undone.",
       "DELETE_ALL_CONFIRM": "Delete ALL model weights? This frees disk space, but you will need to download them again to generate.",
       "DELETE_ALL_DONE": "{{count}} models uninstalled ({{size}} freed, {{failed}} failed).",
+      "DISCARD": "Discard model",
+      "DISCARD_TOOLTIP": "Hides it from this list and from the model selectors. Weights are not deleted.",
+      "DISCARD_CONFIRM": "Discard \"{{name}}\"? It will stop showing in the GPU list and in the selectors. You can restore it from \"Discarded\".",
+      "DISCARD_NOTICE": "\"{{name}}\" is discarded. You can restore it from \"Discarded\".",
+      "DISCARDED": "Discarded ({{count}})",
+      "DISCARDED_TOOLTIP": "Models hidden from the list and from the selectors. You can restore them.",
+      "DISCARDED_TITLE": "Discarded models",
+      "DISCARDED_EMPTY": "No discarded models.",
+      "RESTORE": "Restore",
+      "RESTORE_TOOLTIP": "Shows it again in the GPU list and in the selectors.",
+      "RESTORE_NOTICE": "\"{{name}}\" is back in the list.",
       "BRIDGE_NOTICE": "Showing the catalog reported by your GPU ({{count}} models). Downloads are requested per machine and start in ~20 s.",
       "DOWNLOAD_REQUESTED": "Download of \"{{name}}\" requested on {{worker}}: starts in ~20 s, progress shows here.",
       "DOWNLOAD_BRIDGE_TOOLTIP": "Request the download on {{worker}} (starts on the next heartbeat).",
@@ -2636,7 +2732,9 @@
       "SECURITY": "Anyone with this code could connect a machine to your account: don't share it."
     },
     "REVOKE_CONFIRM": "Disconnect \"{{name}}\"? That machine will stop generating until you pair it again.",
-    "REVOKE_CANCEL": "Cancel"
+    "REVOKE_CANCEL": "Cancel",
+    "UPDATE_NEEDS_ZIP": "Pick a .zip file first.",
+    "UPDATE_SENT": "Update sent: the worker will restart when it finishes."
   },
   "LEGAL": {
     "BACK_HOME": "Back to home",
@@ -2873,6 +2971,16 @@
       "ASSETS_BODY": "Upload files and set their role. Each one gets an @ tag you cite in the prompt.",
       "GENERATE_TITLE": "Refine and adjust",
       "GENERATE_BODY": "Refine and edit each take in the viewer: look, camera, language or a targeted fix."
+    },
+    "DOP_V1": {
+      "ROOT_TITLE": "DoP",
+      "ROOT_BODY": "Turns bare prompts into prompts with photography direction: light, lens, colour and camera.",
+      "PROMPT_TITLE": "Your starting prompts",
+      "PROMPT_BODY": "Paste one or more prompts even if they say nothing about art. The brain reads the story and decides.",
+      "ASSETS_TITLE": "References with @",
+      "ASSETS_BODY": "Upload files and set their role. Each one gets an @ tag that is preserved in the prompt.",
+      "GENERATE_TITLE": "Direct and adjust",
+      "GENERATE_BODY": "Every cut comes out with its look and camera decided; change them per take or ask for a fix."
     },
     "GPU_V1": {
       "ROOT_TITLE": "Your GPU",

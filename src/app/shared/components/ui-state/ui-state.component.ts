@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 /**
  * Bloque de estado para superficies asíncronas (DESIGN.md §3.5).
@@ -22,6 +23,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
  */
 @Component({
   selector: 'app-ui-state',
+  imports: [TranslatePipe],
   templateUrl: './ui-state.component.html',
   styleUrl: './ui-state.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,11 +58,11 @@ export class UiStateComponent {
   protected readonly defaultTitle = computed(() => {
     switch (this.kind()) {
       case 'error':
-        return 'Error';
+        return 'SHARED.UI_STATE.ERROR_TITLE';
       case 'loading':
-        return 'Cargando';
+        return 'SHARED.UI_STATE.LOADING';
       default:
-        return 'Sin contenido';
+        return 'SHARED.UI_STATE.EMPTY_TITLE';
     }
   });
 

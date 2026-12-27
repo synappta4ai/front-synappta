@@ -7,10 +7,12 @@ import { environment } from '@env/environment';
 
 import {
   BulkDeleteResult,
+  DiscardedWorkerModels,
   GpuWorker,
   ManagedWorkerModel,
   PairingCode,
   WorkerModelOperation,
+  WorkerStatusInfo,
   WorkerUpdatePayloadResponse,
   WorkerUpdateResponse,
 } from '../interfaces/gpu.interface';
@@ -26,6 +28,15 @@ export class GpuApiRepository {
 
   listWorkers(): Observable<ApiResponse<GpuWorker[]>> {
     return this.http.get<ApiResponse<GpuWorker[]>>(`${this.apiUrl}/gpu/workers`);
+  }
+
+  /**
+   * Estado en vivo del worker de inferencia (`GET /worker/status`): nombre de
+   * la GPU y VRAM total/libre. Es la única fuente de hardware cuando el worker
+   * atiende por gRPC y no quedó una fila en `/gpu/workers`.
+   */
+  workerStatus(): Observable<ApiResponse<WorkerStatusInfo>> {
+    return this.http.get<ApiResponse<WorkerStatusInfo>>(`${this.apiUrl}/worker/status`);
   }
 
   createPairingCode(): Observable<ApiResponse<PairingCode>> {
@@ -86,6 +97,28 @@ export class GpuApiRepository {
 
   deleteAllWorkerModels(): Observable<ApiResponse<BulkDeleteResult>> {
     return this.http.delete<ApiResponse<BulkDeleteResult>>(`${this.apiUrl}/worker/models`);
+  }
+
+  /** Modelos descartados: no se listan en /admin/gpu ni en los selectores. */
+  listDiscardedWorkerModels(): Observable<ApiResponse<DiscardedWorkerModels>> {
+    return this.http.get<ApiResponse<DiscardedWorkerModels>>(`${this.apiUrl}/worker/discarded`);
+  }
+
+  /** Descarta un modelo del worker (deja de listarse; los pesos no se tocan). */
+  discardWorkerModel(key: string): Observable<ApiResponse<{ model_name: string; discarded: boolean }>> {
+    const encoded = encodeURIComponent(key);
+    return this.http.put<ApiResponse<{ model_name: string; discarded: boolean }>>(
+      `${this.apiUrl}/worker/discarded/${encoded}`,
+      {},
+    );
+  }
+
+  /** Vuelve a activar un modelo descartado. */
+  restoreWorkerModel(key: string): Observable<ApiResponse<{ model_name: string; discarded: boolean }>> {
+    const encoded = encodeURIComponent(key);
+    return this.http.delete<ApiResponse<{ model_name: string; discarded: boolean }>>(
+      `${this.apiUrl}/worker/discarded/${encoded}`,
+    );
   }
 
   /**

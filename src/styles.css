@@ -432,6 +432,10 @@
 .md-visibility {
   --md-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yLjA2MiAxMi4zNDhhMSAxIDAgMCAxIDAtLjY5NiAxMC43NSAxMC43NSAwIDAgMSAxOS44NzYgMCAxIDEgMCAwIDEgMCAuNjk2IDEwLjc1IDEwLjc1IDAgMCAxLTE5Ljg3NiAwIiAvPgogIDxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjMiIC8+PC9zdmc+");
 }
+/* Ojo tachado: "oculto/descartado" (panel GPU). */
+.md-visibility_off {
+  --md-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMC43MzMgNS4wNzZhMTAuNzQ0IDEwLjc0NCAwIDAgMSAxMS4yMDUgNi41NzUgMSAxIDAgMCAxIDAgLjY5NiAxMC43NDcgMTAuNzQ3IDAgMCAxLTEuNDQ0IDIuNDkiIC8+CiAgPHBhdGggZD0iTTE0LjA4NCAxNC4xNThhMyAzIDAgMCAxLTQuMjQyLTQuMjQyIiAvPgogIDxwYXRoIGQ9Ik0xNy40NzkgMTcuNDk5YTEwLjc1IDEwLjc1IDAgMCAxLTE1LjQxNy01LjE1MSAxIDEgMCAwIDEgMC0uNjk2IDEwLjc1IDEwLjc1IDAgMCAxIDQuNDQ2LTUuMTQzIiAvPgogIDxwYXRoIGQ9Im0yIDIgMjAgMjAiIC8+PC9zdmc+");
+}
 .md-warning {
   --md-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0yMS43MyAxOC04LTE0YTIgMiAwIDAgMC0zLjQ4IDBsLTggMTRBMiAyIDAgMCAwIDQgMjFoMTZhMiAyIDAgMCAwIDEuNzMtMyIgLz4KICA8cGF0aCBkPSJNMTIgOXY0IiAvPgogIDxwYXRoIGQ9Ik0xMiAxN2guMDEiIC8+PC9zdmc+");
 }
@@ -1249,6 +1253,17 @@ h3 {
   border-color: var(--color-surface-border);
 }
 
+/* p-treeTable (tabla de modelos del panel GPU): mismas cabeceras que
+   p-datatable; PrimeNG no las estilaba y quedaban sin padding. */
+.p-treetable .p-treetable-thead > tr > th {
+  background: var(--color-surface-2);
+  color: var(--color-ink-on-dark);
+  font-weight: 700;
+  padding: var(--space-4);
+  font-size: 0.75rem;
+  border-color: var(--color-surface-border);
+}
+
 /* ============================================
    PrimeNG: tags. Neutros por defecto; severidades con
    tinte suave + borde del mismo token.
@@ -1261,6 +1276,16 @@ h3 {
   background: var(--color-surface-2);
   color: var(--color-ink-on-dark);
   border: 1px solid var(--color-surface-border);
+}
+
+/* `[rounded]="true"` de p-tag: PrimeNG pone la clase pero el tema propio no
+   traía la regla, así que las tabs de ingredientes salían con esquinas de tag. */
+.p-tag.p-tag-rounded {
+  border-radius: var(--radius-full);
+}
+
+.p-tag.p-tag-rounded .p-tag-icon {
+  margin: 0;
 }
 
 .p-tag.p-tag-secondary {
@@ -1546,6 +1571,67 @@ h3 {
 .p-select-overlay .p-select-list-container,
 .p-select-overlay .p-select-list {
   background: transparent !important;
+}
+
+/* El panel topa la altura con scrollHeight, pero sin overflow la lista larga
+   se dibujaba fuera del recorte y no había forma de bajar: scroll propio. */
+.p-select-overlay .p-select-list-container {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Botón de información de cada modelo (abre el popover con todo el detalle). */
+.model-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--color-surface-border-strong);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-ink-muted-on-dark);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.model-info-btn:hover,
+.model-info-btn:focus-visible {
+  background: var(--color-surface-hover);
+  color: var(--color-ink-on-dark);
+}
+
+.p-select-overlay .p-select-option.p-select-option-selected .model-info-btn {
+  border-color: currentColor;
+  color: inherit;
+}
+
+/* Popover del botón de información: el reset global deja el contenido con
+   padding 0, así que el texto tocaba el borde. */
+.model-info-pop .p-popover-content {
+  padding: 12px 14px;
+}
+
+/* Tabs de ingredientes del modelo elegido en la cabecera del panel «Modelo». */
+.studio-shell .panel-head .panel-head-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+}
+
+.studio-shell .panel-head .panel-head-tags .p-tag {
+  font-size: 10px;
+  padding: 2px 6px;
+}
+
+.studio-shell .panel-head .panel-head-tags .p-tag-icon {
+  font-size: 12px;
 }
 
 .p-select-overlay .p-select-option {
@@ -2704,11 +2790,12 @@ main:has(> app-prohancer) {
   overflow: hidden;
 }
 
-/* Apilado (≤1100px): el shell pasa a una sola columna y crece con su
+/* Apilado (≤1100px) o ventana baja (≤700px de alto): el shell crece con su
    contenido, así que main deja de estar topado al viewport y scrollea la
    página. Con el overflow:hidden y la altura fija, la columna izquierda
-   del Studio quedaba recortada a 0px y no había forma de llegar al resto. */
-@media (max-width: 1100px) {
+   del Studio quedaba recortada a 0px y los paneles se aplastaban (16px de
+   alto) sin forma de llegar al resto. */
+@media (max-width: 1100px), (max-height: 700px) {
   main:has(> app-studio),
   main:has(> app-pose-sheet),
   main:has(> app-location),
@@ -2954,7 +3041,7 @@ main:has(> app-prohancer) {
   border-bottom: 0;
   background: transparent;
   color: var(--color-accent-ink);
-  font-size: 9px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   cursor: pointer;
@@ -3075,6 +3162,35 @@ main:has(> app-prohancer) {
 .studio-shell .panel-head i {
   color: var(--st-text-2);
   margin-right: 6px;
+}
+
+/* Botón pequeño de recargar el catálogo de modelos (panel «Modelo»). */
+.studio-shell .panel-head .model-reload {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--st-text-2);
+  cursor: pointer;
+}
+
+.studio-shell .panel-head .model-reload:hover:not(:disabled) {
+  background: var(--st-surface-2, rgba(255, 255, 255, 0.08));
+  color: var(--st-text);
+}
+
+.studio-shell .panel-head .model-reload:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.studio-shell .panel-head .model-reload i {
+  margin-right: 0;
 }
 
 /* ── Mode switch ─────────────────────────────────────────────── */
@@ -3605,7 +3721,7 @@ main:has(> app-prohancer) {
   background: transparent;
   color: var(--st-muted);
   cursor: pointer;
-  font-size: 9px;
+  font-size: 0.75rem;
 }
 
 .studio-shell .mention-chip-x:hover {
@@ -4025,7 +4141,7 @@ main:has(> app-prohancer) {
 }
 
 .studio-shell .foot-chip i {
-  font-size: 11px;
+  font-size: 0.75rem;
   color: var(--st-text-2);
 }
 
@@ -4215,6 +4331,14 @@ main:has(> app-prohancer) {
   font-weight: 800;
 }
 
+/* Conteo de pasos del denoising ("Paso N de X pasos"): va debajo del
+   porcentaje, con menos peso para no competir con la barra. */
+.studio-shell .viewer-loading-step {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
 .studio-shell .viewer-placeholder {
   display: flex;
   flex-direction: column;
@@ -4378,7 +4502,7 @@ main:has(> app-prohancer) {
 }
 
 .studio-shell .take-sub {
-  font-size: 11px;
+  font-size: 0.75rem;
   margin: 2px 0 4px;
 }
 
@@ -4424,7 +4548,7 @@ main:has(> app-prohancer) {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--color-ink);
   background: var(--st-panel-2, rgba(255, 255, 255, 0.06));
@@ -4449,7 +4573,7 @@ main:has(> app-prohancer) {
   text-overflow: ellipsis;
   color: var(--color-ink-muted);
   font-weight: 500;
-  font-size: 10px;
+  font-size: 0.75rem;
   border-left: 1px solid var(--st-line, rgba(255, 255, 255, 0.1));
   padding-left: 4px;
 }
@@ -4532,7 +4656,7 @@ main:has(> app-prohancer) {
 }
 
 .take-detail-dialog .detail-label {
-  font-size: 10px;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -4556,7 +4680,7 @@ main:has(> app-prohancer) {
 }
 
 .take-detail-dialog .detail-tx {
-  font-size: 11px;
+  font-size: 0.75rem;
   font-weight: 500;
   padding: 2px 6px;
   border-radius: var(--radius-md);
@@ -4608,7 +4732,7 @@ main:has(> app-prohancer) {
   justify-content: space-between;
   gap: 8px;
   font-family: inherit;
-  font-size: 11px;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: capitalize;
   color: var(--color-ink-muted);
@@ -4642,7 +4766,7 @@ main:has(> app-prohancer) {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--st-accent);
   background: color-mix(in srgb, var(--st-accent) 14%, transparent);
@@ -4679,10 +4803,10 @@ main:has(> app-prohancer) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 28px;
+  min-height: 2.25rem;
   padding: 2px 10px;
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: 0.75rem;
   font-weight: 700;
   white-space: nowrap;
   color: var(--st-text-2);
@@ -4708,7 +4832,7 @@ main:has(> app-prohancer) {
 }
 
 .studio-shell .day-chip-count {
-  font-size: 10px;
+  font-size: 0.75rem;
   font-weight: 700;
   border-radius: var(--radius-full);
   padding: 1px 6px;
@@ -4723,7 +4847,7 @@ main:has(> app-prohancer) {
 
 .studio-shell .reel-day-hint {
   padding: 8px;
-  font-size: 11px;
+  font-size: 0.75rem;
   color: var(--st-text-2);
   text-align: center;
 }
@@ -4830,7 +4954,7 @@ main:has(> app-prohancer) {
   border-bottom: 0;
   background: transparent;
   color: var(--st-accent);
-  font-size: 9px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   cursor: pointer;
@@ -4853,7 +4977,7 @@ main:has(> app-prohancer) {
   border-radius: var(--radius-lg);
   background: var(--st-panel-2);
   color: var(--st-muted);
-  font-size: 9px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   padding: 2px 9px;
@@ -5239,6 +5363,14 @@ main:has(> app-prohancer) {
   z-index: 1;
 }
 
+/* El contenido del destino (etiqueta, icono y flecha) va por encima de la
+   píldora aunque el link no tenga posición propia: así el destino activo se
+   lee siempre y nunca queda como un rectángulo amarillo vacío. */
+.seg-on .p-menubar-root-list > .p-menubar-item > .p-menubar-item-content {
+  position: relative;
+  z-index: 1;
+}
+
 .seg-pill.nav-pill {
   border-radius: var(--radius-full);
 }
@@ -5485,7 +5617,7 @@ main:has(> app-prohancer) {
   background: var(--color-surface-2);
   border: 1px solid var(--color-surface-border-strong);
   border-bottom-width: 2px;
-  font-size: 10px;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.6;
   white-space: nowrap;
@@ -5631,7 +5763,7 @@ main:has(> app-prohancer) {
 
 .agency-reel-popover .reel-section {
   padding: 10px 14px 4px;
-  font-size: 11px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -6556,7 +6688,7 @@ textarea[appAutogrow] {
   color: #f5f5f5;
   border: 1px solid rgb(255 255 255 / 14%);
   backdrop-filter: blur(8px);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -6605,7 +6737,7 @@ textarea[appAutogrow] {
 
 .cf-card__subtitle {
   margin: 0;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--color-ink-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -6622,7 +6754,7 @@ textarea[appAutogrow] {
   padding: 0.1rem 0.4rem;
   border-radius: var(--radius-full);
   background: rgb(255 255 255 / 9%);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   color: var(--color-ink-muted);
   white-space: nowrap;
 }
@@ -6662,7 +6794,7 @@ textarea[appAutogrow] {
   }
 
   .cf-card__meta {
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
   }
 }
 
@@ -6716,7 +6848,7 @@ textarea[appAutogrow] {
   align-items: baseline;
   gap: 0.35rem;
   min-width: 0;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   line-height: 1.35;
   color: var(--color-ink-muted);
 }
@@ -6746,7 +6878,7 @@ textarea[appAutogrow] {
   margin: 0.15rem 0 0;
   padding-top: 0.3rem;
   border-top: 1px solid var(--color-surface-border);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   line-height: 1.35;
   color: var(--color-ink);
   display: -webkit-box;
@@ -6785,7 +6917,7 @@ textarea[appAutogrow] {
   display: flex;
   align-items: center;
   gap: 0.2rem;
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   line-height: 1.2;
   color: var(--color-ink-muted);
   text-transform: uppercase;
@@ -6796,7 +6928,7 @@ textarea[appAutogrow] {
 }
 
 .cf-card__cell .lbl i {
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   opacity: 0.8;
 }
 
@@ -6823,7 +6955,7 @@ textarea[appAutogrow] {
   background: transparent;
   color: var(--color-ink-muted);
   font: inherit;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-style: italic;
   text-align: left;
   cursor: pointer;
@@ -6851,11 +6983,11 @@ textarea[appAutogrow] {
 }
 
 .cf-card__grid--4 .cf-card__cell .val {
-  font-size: 0.65rem;
+  font-size: 0.6875rem;
 }
 
 .cf-card__grid--4 .cf-card__cell .lbl {
-  font-size: 0.575rem;
+  font-size: 0.6875rem;
 }
 
 /* ── Indicador de ubicación del navbar ────────────────────────────────────
@@ -6882,7 +7014,7 @@ textarea[appAutogrow] {
 }
 
 .nav-location__group {
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-ink-muted);
@@ -6896,6 +7028,19 @@ textarea[appAutogrow] {
 .nav-location__name {
   font-weight: 600;
   color: var(--color-ink);
+}
+
+/* ── Gate legal por encima de la guía ──────────────────────────────────────
+   El cartel de bienvenida de la guía (capa fija, z-index 8995) quedaba BRE
+   del gate de consentimiento: tapaba las casillas y «Aceptar y continuar»
+   respondía que faltaba aceptar, así que la aceptación nunca se guardaba.
+   El gate es bloqueante: va por encima de la guía y de su botón flotante. */
+.p-dialog-mask:has(.consent-gate-dialog) {
+  z-index: 9390 !important;
+}
+
+.p-dialog.consent-gate-dialog {
+  z-index: 9400 !important;
 }
 
 /* ── Pastilla única del navbar («Menú») ───────────────────────────────────
@@ -6915,35 +7060,10 @@ textarea[appAutogrow] {
   border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-surface-border));
 }
 
-/* Aparición de los destinos: solo opacidad, con un pelo de retardo entre
-   pastillas. Animar transform descoloca la píldora deslizante, que mide
-   geometría justo cuando el ítem se monta. */
-.custom-menubar--open .p-menubar-root-list > .p-menubar-item {
-  animation: nav-destinations-in 180ms var(--ease-app) both;
-}
-
-.custom-menubar--open .p-menubar-root-list > .p-menubar-item:nth-child(2) {
-  animation-delay: 45ms;
-}
-
-.custom-menubar--open .p-menubar-root-list > .p-menubar-item:nth-child(3) {
-  animation-delay: 90ms;
-}
-
-@keyframes nav-destinations-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .custom-menubar--open .p-menubar-root-list > .p-menubar-item {
-    animation: none;
-  }
-}
+/* Los destinos aparecen ya visibles, sin fundido de entrada. La animación
+   dejaba el tercer destino (Admin) en opacidad 0 durante su retardo: si la
+   animación no llegaba a correr (pestaña de fondo, captura, motion pausado),
+   la píldora amarilla se veía sin su etiqueta. */
 
 @media (max-width: 1180px) {
   .nav-location__group,
@@ -6987,3 +7107,64 @@ html.lenis body {
     scroll-behavior: auto;
   }
 }
+
+/* ─── Área táctil mínima (DESIGN.md §5) ───────────────────────────────────
+   Controles que median menos de 32 px de alto medidos en el navegador
+   (auditoría 2026-12-24). Se agranda el área interactiva sin tocar el
+   aspecto: el padding es el que crece, no la tipografía. */
+.studio-shell .reel-day-head {
+  min-height: 2.25rem;
+}
+
+.provider-badge {
+  min-width: 2rem;
+  min-height: 2rem;
+}
+
+.panel-head.as-btn {
+  min-height: 2rem;
+}
+
+.rating-check,
+.rating-redo {
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+}
+
+
+/* La guía contextual no debe tapar los diálogos modales: el FAB flotaba por
+   encima del modal de nombrado y de cualquier p-dialog. */
+body:has(.p-dialog-mask) .guide-welcome-layer,
+body:has(.p-dialog-mask) .guide-fab-layer,
+body:has(.p-dialog-mask) .guide-pill {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Controles por debajo del mínimo cómodo (32 px): se pulsaban mal en móvil.
+   Medidos en /studio: rating-check 30x28, rating-redo 77x28, assistant-icon
+   30x30, guide-btn h30. */
+.rating-check,
+.rating-redo,
+.assistant-icon-btn,
+.guide-btn {
+  min-height: 2rem;
+}
+
+.rating-check,
+.assistant-icon-btn {
+  min-width: 2rem;
+}
+
+/* Objetivos táctiles de PrimeNG por debajo de 32 px (menubar 28, select 30). */
+.p-menubar-button,
+.p-select-dropdown {
+  min-width: 2rem;
+  min-height: 2rem;
+}
+
+/* El check de valoración medía 30 px de ancho. */
+.studio-shell .rating-check {
+  min-width: 2rem;
+}
+

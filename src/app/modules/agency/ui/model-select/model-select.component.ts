@@ -20,9 +20,12 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 
+import { Popover } from 'primeng/popover';
 import { Select } from 'primeng/select';
 import { Tag } from 'primeng/tag';
 import { Tooltip } from 'primeng/tooltip';
+
+import { TranslateService } from '@ngx-translate/core';
 
 import { AiModel, CredentialProvider, Modality } from '../../interfaces';
 import { ModelCatalogService } from '../../services';
@@ -70,8 +73,10 @@ type ModelFit = 'good' | 'tight' | 'insufficient';
  * siempre de la modalidad pedida), `filter` fuerza el buscador (si no,
  * se activa solo con más de 5 modelos), `showBadges` muestra
  * worker/VRAM/no disponible (Studio) y `tooltip` el hint del desplegable.
- * Cada fila lleva su insignia de modalidad (texto, imagen, video, audio)
- * para distinguir modelos aunque el selector junte varias modalidades.
+ * Cada fila lleva tabs redondos con icono por cada ingrediente que el modelo
+ * acepta (texto, imagen, video, audio), el proveedor y un botón de
+ * información con un popover: tipo, ingredientes, etiquetas del maestro,
+ * metadata y detalle del worker.
  *
  * El valor es el `name` del modelo (sirve en `ngModel` y en formularios
  * reactivos); `selectionChange` entrega el modelo completo cuando el consumidor
@@ -84,7 +89,15 @@ type ModelFit = 'good' | 'tight' | 'insufficient';
  */
 @Component({
   selector: 'app-model-select',
-  imports: [ReactiveFormsModule, TranslatePipe, Select, Tag, Tooltip, UiStateComponent],
+  imports: [
+    ReactiveFormsModule,
+    TranslatePipe,
+    Popover,
+    Select,
+    Tag,
+    Tooltip,
+    UiStateComponent,
+  ],
   templateUrl: './model-select.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -98,6 +111,7 @@ type ModelFit = 'good' | 'tight' | 'insufficient';
 export class ModelSelectComponent implements ControlValueAccessor {
   private readonly catalog = inject(ModelCatalogService);
   private readonly gpuCaps = inject(GpuCapabilityService);
+  private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
 
   /** Modalidad(es) a listar: 'text' | 'audio' | 'image' | 'video'. */
@@ -161,6 +175,20 @@ export class ModelSelectComponent implements ControlValueAccessor {
     this.retryTick.update((v) => v + 1);
   }
 
+  /**
+    * Recarga pedida desde afuera (botón del panel): olvida el catálogo
+    * memorizado por el servicio y vuelve a pedirlo. Las GPU del worker
+    * aparecen/desaparecen sin reiniciar la app, así que la lista puede
+    * quedar vieja.
+    */
+  forceReload(): void {
+    this.catalog.refresh();
+    // La VRAM puede haber cambiado (GPU emparejada, pausa, otro equipo): el
+    // color del chip [Worker] sale de esa medición, no de la lista.
+    this.gpuCaps.refresh();
+    this.retryTick.update((v) => v + 1);
+  }
+
   /** VRAM total (MB) de la GPU del tenant; `null` = sin GPU o back caído. */
   private readonly workerVramMb = toSignal(this.gpuCaps.vramMb(), { initialValue: null });
 
@@ -174,7 +202,10 @@ export class ModelSelectComponent implements ControlValueAccessor {
     if (totalMb === null || !this.isDownloaded(model)) return null;
     const needGb = this.vramGb(model) ?? 0;
     if (needGb <= 0) return null;
-    const totalGb = totalMb / 1024;
+    // La GPU reporta la VRAM usable, algo por debajo de la comercial (una de
+    // 8 GB marca ~8123 MB): se redondea hacia arriba al GB para comparar con
+    // el spec del catálogo y no marcar en rojo un modelo que sí entra.
+    const totalGb = Math.ceil(totalMb / 1024);
     if (totalGb >= needGb * FIT_HEADROOM) return 'good';
     if (totalGb >= needGb) return 'tight';
     return 'insufficient';
@@ -246,6 +277,104 @@ export class ModelSelectComponent implements ControlValueAccessor {
     };
   }
 
+  /**
+   * Insumos que el modelo recibe además del texto ("ingredientes"): imagen,
+   * video y audio. Lista vacía = solo texto. Se arma con lo que el catálogo
+   * declara de verdad: `input_modalities` y las rutas/cupos de referencia.
+   */
+  protected ingredients(model: AiModel): string[] {
+    const kinds: string[] = [];
+    const modalities = new Set((model.input_modalities ?? []).map((m) => m.toLowerCase()));
+    const takesImages =
+      modalities.has('image') || (model.max_references ?? 0) > 0 || !!model.image_endpoint;
+    if (takesImages) kinds.push('image');
+    if (modalities.has('video')) kinds.push('video');
+    if (modalities.has('audio')) kinds.push('audio');
+    return kinds;
+  }
+
+  /**
+    * Color del chip [Worker]: verde = corre cómodo en la GPU del tenant,
+    * amarillo = justo, rojo = no entra o los pesos no están ahí. Gris = no
+    * se conoce la GPU (no se inventa un veredicto).
+    */
+  protected workerSeverity(model: AiModel): 'success' | 'warn' | 'danger' | 'secondary' {
+    if (this.isUnavailable(model)) return 'danger';
+    switch (this.fitFor(model)) {
+      case 'good':
+        return 'success';
+      case 'tight':
+        return 'warn';
+      case 'insufficient':
+        return 'danger';
+      default:
+        return 'secondary';
+    }
+  }
+
+  /** Texto del tooltip del chip [Worker]: el detalle que no va en la fila. */
+  protected workerTooltip(model: AiModel): string {
+    const fit = this.fitFor(model) ?? 'unknown';
+    const parts = [this.translate.instant('SHARED.MODEL_FIT_' + fit.toUpperCase())];
+    const vram = this.vramGb(model);
+    if (vram) {
+      parts.push(this.translate.instant('SHARED.MODEL_WORKER_VRAM', { vram }));
+    }
+    if (this.isUnavailable(model)) {
+      parts.push(this.translate.instant('SHARED.MODEL_WORKER_NOT_DOWNLOADED'));
+    }
+    return parts.join(' ');
+  }
+
+  /**
+   * Tabs de ingredientes de la fila: texto (siempre) más lo que el modelo
+   * acepta leer además del texto. Cada tab muestra su icono y un tooltip.
+   */
+  protected ingredientTabs(model: AiModel): string[] {
+    return ['text', ...this.ingredients(model)];
+  }
+
+  /** Clases del icono de cada ingrediente (`md` base + glifo). */
+  protected ingredientIcon(kind: string): string {
+    switch (kind) {
+      case 'image':
+        return 'md md-image';
+      case 'video':
+        return 'md md-videocam';
+      case 'audio':
+        return 'md md-play_circle';
+      default:
+        return 'md md-text_fields';
+    }
+  }
+
+  /** Proveedor visible: el worker para modelos descargados, o el del catálogo. */
+  protected providerLabel(model: AiModel): string {
+    if (this.isDownloaded(model)) {
+      return this.workerLabel() ?? 'Worker';
+    }
+    return model.credential_provider ? this.providerTag(model.credential_provider) : '';
+  }
+
+  /** Tooltip de una tab: dice que el modelo acepta ese ingrediente. */
+  protected ingredientHint(kind: string): string {
+    return this.translate.instant('SHARED.MODEL_ACCEPTS', {
+      kind: this.translate.instant('SHARED.INGREDIENT_' + kind.toUpperCase()),
+    });
+  }
+
+  /** Lista legible de ingredientes para el popover de información. */
+  protected ingredientList(model: AiModel): string {
+    return this.ingredientTabs(model)
+      .map((kind) => this.translate.instant('SHARED.INGREDIENT_' + kind.toUpperCase()))
+      .join(' · ');
+  }
+
+  /** Metadata del maestro como pares clave-valor para el popover. */
+  protected metadataEntries(model: AiModel): { key: string; value: string }[] {
+    return Object.entries(model.metadata ?? {}).map(([key, value]) => ({ key, value }));
+  }
+
   protected isDownloaded(model: AiModel): boolean {
     return model.type === 'downloaded';
   }
@@ -260,10 +389,19 @@ export class ModelSelectComponent implements ControlValueAccessor {
 
   /** Los servidores que corre el propio tenant llevan chip verde con su
    *  nombre comercial; el resto conserva el identificador del catálogo. */
-  /** Etiquetas de recomendación del maestro (null = usa el texto genérico). */
+  /** Primera etiqueta del maestro: lo que entra en el chip (null = texto genérico). */
   protected recommendTag(model: AiModel): string | null {
-    const tags = (model.recommend_tags ?? []).map((t) => t.trim()).filter((t) => t !== '');
-    return tags.length > 0 ? tags.slice(0, 2).join(' · ') : null;
+    return this.recommendTagsList(model)[0] ?? null;
+  }
+
+  /** Todas las etiquetas del maestro, para el tooltip del chip (null = sin tooltip). */
+  protected recommendTags(model: AiModel): string | null {
+    const tags = this.recommendTagsList(model);
+    return tags.length > 1 ? tags.join(' · ') : null;
+  }
+
+  private recommendTagsList(model: AiModel): string[] {
+    return (model.recommend_tags ?? []).map((t) => t.trim()).filter((t) => t !== '');
   }
 
   protected providerTag(provider: CredentialProvider): string {

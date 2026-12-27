@@ -56,7 +56,10 @@
     }
   </p-tabView>
 
-  <div class="min-h-0 flex-1 overflow-hidden">
+  <!-- Las páginas sin scroll propio (bucket, papelera, usuarios, videos,
+       imágenes) crecen: este marco las desplaza. `data-lenis-prevent` deja que
+       la rueda llegue aquí y no la captura el scroll suave global. -->
+  <div class="min-h-0 flex-1 overflow-y-auto" data-lenis-prevent>
     <router-outlet />
   </div>
 </div>

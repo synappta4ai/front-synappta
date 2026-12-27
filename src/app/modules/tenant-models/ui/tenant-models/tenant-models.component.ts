@@ -88,6 +88,15 @@ export class TenantModelsComponent {
   protected readonly first = signal(0);
   protected readonly pageSize = signal(25);
 
+  /**
+   * La lista de deshabilitados puede tener cientos de filas (456 medidas en
+   * producción): sin paginar ni colapsar, la página medía 37 000 px de alto.
+   * Arranca cerrada y con su propio paginador.
+   */
+  protected readonly showDisabled = signal(false);
+  protected readonly disabledFirst = signal(0);
+  protected readonly disabledPageSize = signal(10);
+
   protected readonly rows = signal<Record<string, TenantRow>>({});
   /** Nombres con fila propia en el back (para saber qué mandar al guardar). */
   protected readonly ownNames = signal<ReadonlySet<string>>(new Set());

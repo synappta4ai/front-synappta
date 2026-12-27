@@ -164,6 +164,7 @@ export class NavBarComponent {
     { path: '/tools/storyboard', label: 'TOOLS.STORYBOARD', icon: 'md md-movie', group: 'studio' },
     { path: '/tools/image-lab', label: 'TOOLS.IMAGE_LAB', icon: 'md md-image', group: 'studio' },
     { path: '/tools/prohancer', label: 'TOOLS.PROHANCER', icon: 'md md-auto_fix_high', group: 'studio' },
+    { path: '/tools/dop', label: 'TOOLS.DOP', icon: 'md md-photo_camera', group: 'studio' },
     { path: '/tools/editor', label: 'TOOLS.EDITOR', icon: 'md md-content_cut', group: 'studio' },
     { path: '/projects', label: 'APP.ROUTES.PROJECTS', icon: 'md md-grid_view', group: 'library' },
     { path: '/resources', label: 'APP.ROUTES.RESOURCES', icon: 'md md-photo_library', group: 'library' },
@@ -189,6 +190,9 @@ export class NavBarComponent {
     },
     { path: '/admin/papelera', label: 'ADMIN.CONSOLE.MENU_TRASH', icon: 'md md-delete', group: 'admin' },
     { path: '/admin/tenants', label: 'ADMIN.CONSOLE.MENU_TENANTS', icon: 'md md-business', group: 'admin' },
+    // Pantallas del admin del tenant que hasta ahora solo existían por URL.
+    { path: '/mis-modelos', label: 'TENANT_MODELS.TITLE', icon: 'md md-tune', group: 'admin' },
+    { path: '/gpu', label: 'GPU.TITLE', icon: 'md md-computer', group: 'admin' },
   ];
 
   /** Destino actual (el prefijo más largo que matchee la URL). */
@@ -270,6 +274,13 @@ export class NavBarComponent {
         routerLink: '/tools/prohancer',
       },
       {
+        label: t('TOOLS.DOP'),
+        description: t('TOOLS.DOP_DESC'),
+        icon: 'md md-photo_camera',
+        section: 'pre',
+        routerLink: '/tools/dop',
+      },
+      {
         label: t('TOOLS.EDITOR'),
         description: t('TOOLS.EDITOR_DESC'),
         icon: 'md md-content_cut',
@@ -295,6 +306,8 @@ export class NavBarComponent {
     // Secciones de la consola Admin, agrupadas bajo el menú /admin.
     const adminItems: MenuItem[] = [
       { label: t('ADMIN.CONSOLE.MENU_MODELS'), icon: 'md md-memory', routerLink: '/admin/models' },
+      // Curaduría propia del tenant: hermana de /admin/models, no dentro de ella.
+      { label: t('TENANT_MODELS.TITLE'), icon: 'md md-tune', routerLink: '/mis-modelos' },
       { label: t('ADMIN.CONSOLE.MENU_MASTER'), icon: 'md md-star', routerLink: '/admin/maestro' },
       {
         label: t('ADMIN.CONSOLE.MENU_VIDEOS'),
@@ -308,6 +321,8 @@ export class NavBarComponent {
         icon: 'md md-desktop_windows',
         routerLink: '/admin/gpu',
       },
+      // Emparejar las máquinas con GPU del equipo (hermana de /admin/gpu).
+      { label: t('GPU.TITLE'), icon: 'md md-computer', routerLink: '/gpu' },
       { label: t('ADMIN.CONSOLE.MENU_USERS'), icon: 'md md-people', routerLink: '/admin/users' },
       { label: t('ADMIN.CONSOLE.MENU_BUCKET'), icon: 'md md-storage', routerLink: '/admin/bucket' },
       {
@@ -382,11 +397,16 @@ export class NavBarComponent {
           },
         ],
       },
+      // Admin, igual que Estudio: la etiqueta abre el submenú y la navegación
+      // la elige el usuario. Con routerLink, tocar «Admin» saltaba directo a
+      // /admin/models y nunca se veía la lista de secciones.
       {
         label: t('ADMIN.CONSOLE.MENU_TITLE'),
-        routerLink: '/admin',
+        // Sin `routerLink` a propósito, igual que Estudio: tocar la etiqueta
+        // debe SOLO desplegar las secciones de la consola y dejar que el
+        // usuario elija cuál mirar. Con `routerLink: '/admin'` abría además la
+        // consola de una vez, saltándose la elección.
         styleClass: groupClass('admin'),
-        routerLinkActiveOptions: { exact: false },
         items: adminItems,
       },
     ];

@@ -110,8 +110,17 @@ export class AdminConsoleComponent {
     void this.router.navigate(['/admin/tenants']);
   }
 
-  protected onTabChange(event: any): void {
-    const index = typeof event === 'number' ? event : event.index;
+  /**
+   * El evento real de p-tabs llega como `Event` desde el template (PrimeNG no
+   * lo tipa como `{ index }`), así que se acepta la forma amplia y se lee el
+   * índice solo si existe.
+   */
+  protected onTabChange(event: Event | { index: number } | number): void {
+    const index =
+      typeof event === 'number' ? event : (event as { index?: number }).index;
+    if (typeof index !== 'number') {
+      return;
+    }
     const tab = this.tabs()[index];
     if (tab) {
       void this.router.navigate([tab.route]);
