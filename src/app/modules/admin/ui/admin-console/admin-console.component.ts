@@ -6,7 +6,6 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { MenuItem } from 'primeng/api';
 import { Button } from 'primeng/button';
-import { InputText } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
 import { TabsModule } from 'primeng/tabs';
 import { Select } from 'primeng/select';
@@ -24,7 +23,7 @@ export interface TabItem {
 }
 @Component({
   selector: 'app-admin-console',
-  imports: [FormsModule, RouterOutlet, Button, InputText, TableModule, TabsModule, Select, Tooltip, TranslatePipe],
+  imports: [FormsModule, RouterOutlet, Button, TableModule, TabsModule, Select, Tooltip, TranslatePipe],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './admin-console.component.html',
   styleUrls: ['./admin-console.component.css'],

@@ -15,7 +15,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom, switchMap, takeWhile, timer } from 'rxjs';
 
@@ -107,7 +107,6 @@ const VIDEO_ROW_HEIGHT = 56;
     GuideOverlay,
     TranslatePipe,
     ServerUrlPipe,
-    RouterLink,
     ImportGenerationsDialogComponent,
     ExportDialogComponent,
   ],
