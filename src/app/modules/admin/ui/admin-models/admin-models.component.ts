@@ -178,6 +178,7 @@ export class AdminModelsComponent {
     { label: 'Anthropic', value: 'anthropic', icon: 'md md-description' },
     { label: 'Higgsfield', value: 'higgsfield', icon: 'md md-inventory_2' },
     { label: 'OpenRouter', value: 'openrouter', icon: 'md md-smart-toy' },
+    { label: 'MuAPI', value: 'muapi', icon: 'md md-movie' },
     { label: 'Ollama', value: 'ollama', icon: 'md md-computer' },
     { label: 'LM Studio', value: 'lmstudio', icon: 'md md-computer' },
     // Inference providers hospedados: el tenant trae su key y el catálogo
