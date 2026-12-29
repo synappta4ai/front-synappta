@@ -1,6 +1,6 @@
 export const environment = {
   PRODUCTION: false,
-  APP_VERSION: '1.19.15',
+  APP_VERSION: '1.33.0',
   API_URL: 'http://localhost:8099/api/v1',
   SOCKET_URL: 'ws://localhost:3000',
   ATMOSPHERE: 'development',
