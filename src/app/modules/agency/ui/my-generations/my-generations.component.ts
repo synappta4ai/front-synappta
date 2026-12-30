@@ -6,7 +6,7 @@ import { humanFileName } from '@utils/human-filename';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { catchError, EMPTY, finalize } from 'rxjs';
+import { catchError, EMPTY, finalize, of } from 'rxjs';
 
 import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
@@ -20,6 +20,8 @@ import { ServerUrlPipe } from '@pipes/server-url.pipe';
 import { formatDurationValue } from '@pipes/format-duration.pipe';
 import { DispatchOrigin, GenerateRequest, GenerationLog } from '@modules/agency/interfaces';
 import { AgencyService, TaskDispatchService } from '@modules/agency/services';
+import { AdminService } from '@modules/admin/services/admin.service';
+import type { BudgetCharge } from '@modules/admin/interfaces';
 import { CoverflowComponent } from '@shared/components/coverflow/coverflow.component';
 import { ImgFadeDirective } from '@shared/components/img-fade/img-fade.directive';
 import { VideoFrameDirective } from '@shared/components/video-frame/video-frame.directive';
@@ -99,6 +101,7 @@ export class MyGenerationsComponent {
     },
   ]);
   private readonly agencyService = inject(AgencyService);
+  private readonly adminService = inject(AdminService);
   private readonly dispatchRegistry = inject(TaskDispatchService);
   private readonly router = inject(Router);
   private readonly serverUrl = inject(ServerUrlPipe);
@@ -108,6 +111,8 @@ export class MyGenerationsComponent {
   private cursorTo: string | null = null;
 
   protected readonly logs = signal<GenerationLog[]>([]);
+  /** Presupuesto aplicado por tarea (task_id -> cargo). */
+  protected readonly budgetCharges = signal<Record<string, BudgetCharge>>({});
   protected readonly loading = signal(false);
   protected readonly loadingMore = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -194,7 +199,36 @@ export class MyGenerationsComponent {
         }
         this.exhausted.set(list.length < this.pageSize);
         this.cursorTo = list.length > 0 ? list[list.length - 1].created_at : null;
+        this.loadBudgetCharges();
       });
+  }
+
+  private loadBudgetCharges(): void {
+    const ids = Array.from(new Set(this.logs().map((l) => l.task_id).filter((id) => !!id)));
+    if (ids.length === 0) {
+      this.budgetCharges.set({});
+      return;
+    }
+    this.adminService
+      .getBudgetChargesByTasks(ids)
+      .pipe(catchError(() => of<BudgetCharge[]>([])))
+      .subscribe((items) => {
+        const map: Record<string, BudgetCharge> = {};
+        for (const ch of items ?? []) {
+          if (!map[ch.task_id]) {
+            map[ch.task_id] = ch;
+          }
+        }
+        this.budgetCharges.set(map);
+      });
+  }
+
+  protected budgetChargeOf(taskId: string): BudgetCharge | null {
+    return this.budgetCharges()[taskId] ?? null;
+  }
+
+  protected budgetChargeAmount(ch: BudgetCharge): number {
+    return ch.charged_usd > 0 ? ch.charged_usd : ch.estimated_usd;
   }
 
   protected loadMore(): void {

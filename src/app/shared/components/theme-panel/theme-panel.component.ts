@@ -14,6 +14,7 @@ import { Tooltip } from 'primeng/tooltip';
 import { Dialog } from 'primeng/dialog';
 import { Button } from 'primeng/button';
 import { ToggleSwitch } from 'primeng/toggleswitch';
+import { Checkbox } from 'primeng/checkbox';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { UserSessionStore } from '@core/store/user.session';
@@ -22,6 +23,7 @@ import { UpdateAvatarRequest } from '@modules/auth/interfaces';
 import { LibraryService } from '@modules/library/services';
 import { ThemeService } from '@services/theme.service';
 import { NotificationsPreferencesService } from '@core/services/notifications-preferences.service';
+import { GuidePreferencesService } from '@core/services/guide-preferences.service';
 import { DevicePushService } from '@core/services/device-push.service';
 import { LanguageService, AppLang } from '@services/language.service';
 import { ThemeMode, AccentId, ACCENTS } from '@interfaces/theme.interface';
@@ -33,7 +35,7 @@ const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
 
 @Component({
   selector: 'app-theme-panel',
-  imports: [FormsModule, Popover, Tooltip, Dialog, Button, ToggleSwitch, TranslatePipe],
+  imports: [FormsModule, Popover, Tooltip, Dialog, Button, ToggleSwitch, Checkbox, TranslatePipe],
   templateUrl: './theme-panel.component.html',
   styleUrls: ['./theme-panel.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,6 +49,7 @@ export class ThemePanelComponent {
   private readonly translate = inject(TranslateService);
   private readonly languageService = inject(LanguageService);
   private readonly notificationsPrefs = inject(NotificationsPreferencesService);
+  protected readonly guidePrefs = inject(GuidePreferencesService);
   protected readonly devicePush = inject(DevicePushService);
 
   protected readonly popover = viewChild.required<Popover>('popover');
@@ -101,6 +104,10 @@ export class ThemePanelComponent {
 
   protected setLang(lang: AppLang): void {
     this.languageService.setLang(lang);
+  }
+
+  protected setGuideHidden(hidden: boolean): void {
+    this.guidePrefs.setHidden(hidden);
   }
 
   /** Toggle único: encendido = dispositivo suscripto + avisos activos. */

@@ -204,6 +204,12 @@
                 <span class="lbl"><i class="md md-inventory_2" aria-hidden="true"></i>{{ 'LIBRARY.CARD_COST' | translate }}</span>
                 <span class="val">{{ cost(log) | currency: 'USD' : 'symbol' : '1.2-4' }}</span>
               </div>
+              @if (budgetChargeOf(log.task_id); as ch) {
+                <div class="cf-card__cell">
+                  <span class="lbl"><i class="md md-payments" aria-hidden="true"></i>{{ 'AGENCY.HISTORY.BUDGET_APPLIED' | translate }}</span>
+                  <span class="val">{{ budgetChargeAmount(ch) | currency: 'USD' : 'symbol' : '1.2-4' }}</span>
+                </div>
+              }
               <div class="cf-card__cell">
                 <span class="lbl"><i class="md md-image" aria-hidden="true"></i>{{ 'LIBRARY.CARD_CATEGORY' | translate }}</span>
                 <span class="val">

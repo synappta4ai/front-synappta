@@ -11,6 +11,7 @@ import { Card } from 'primeng/card';
 import { Checkbox } from 'primeng/checkbox';
 import { Dialog } from 'primeng/dialog';
 import { InputText } from 'primeng/inputtext';
+import { InputNumber } from 'primeng/inputnumber';
 import { Textarea } from 'primeng/textarea';
 import { Tag } from 'primeng/tag';
 import { Message } from 'primeng/message';
@@ -20,7 +21,9 @@ import { ConfirmationService } from 'primeng/api';
 import { Tooltip } from 'primeng/tooltip';
 
 import { EventsService } from '@modules/events/services/events.service';
-import { Event } from '@modules/events/interfaces';
+import { Event, NewProjectBudgetDraft } from '@modules/events/interfaces';
+import { AdminService } from '@modules/admin/services/admin.service';
+import type { Budget, BudgetCharge } from '@modules/admin/interfaces';
 import { ActiveProjectStore } from '@modules/projects/services';
 import { AgencyService } from '@modules/agency/services';
 import type { GenerationLog } from '@modules/agency/interfaces';
@@ -35,6 +38,16 @@ import { AssetPickerDialogComponent, PageContainerComponent } from '@shared/comp
 import { GuideOverlay } from '@shared/components/guide/guide-overlay.component';
 import { tourSteps } from '@shared/components/guide/guide-tours';
 import { UiIcon } from '@shared/components/ui-icon/ui-icon.component';
+
+interface ProjectBudgetForm {
+  amount_usd: number;
+  transferable: boolean;
+  overspend_enabled: boolean;
+  overspend_cap_pct: number;
+  expires_at: string;
+  applies_to_video: boolean;
+  applies_to_image: boolean;
+}
 
 const SECTION_LABEL_KEYS: Record<AssetSectionKey, string> = {
   character: 'PROJECTS.FILTERS.CHARACTER',
@@ -56,6 +69,7 @@ const SECTION_LABEL_KEYS: Record<AssetSectionKey, string> = {
     Checkbox,
     Dialog,
     InputText,
+    InputNumber,
     Textarea,
     Tag,
     Message,
@@ -97,6 +111,7 @@ export class ProjectsComponent {
   ]);
 
   private readonly eventsService = inject(EventsService);
+  private readonly adminService = inject(AdminService);
   protected readonly activeProject = inject(ActiveProjectStore);
   private readonly agencyService = inject(AgencyService);
   private readonly libraryService = inject(LibraryService);
@@ -116,9 +131,17 @@ export class ProjectsComponent {
   protected readonly selectedProject = signal<Event | null>(null);
   /** Generaciones (videos/imágenes) hechas en el proyecto. */
   protected readonly generations = signal<readonly GenerationLog[]>([]);
+  /** Presupuesto aplicado por tarea de generación (task_id -> cargo). */
+  protected readonly budgetCharges = signal<Record<string, BudgetCharge>>({});
   /** Recursos de la biblioteca asignados al proyecto. */
   protected readonly projectFiles = signal<readonly FileAsset[]>([]);
   protected readonly loadingDetail = signal(false);
+  /** Presupuestos creados por el usuario actual (puede editar su vencimiento). */
+  protected readonly myBudgets = signal<Budget[]>([]);
+  protected readonly expiryDialogVisible = signal(false);
+  protected readonly expiryBudget = signal<Budget | null>(null);
+  protected readonly expiryDate = signal('');
+  protected readonly expirySaving = signal(false);
   /** Diálogo de asignación de recursos de la biblioteca. */
   protected readonly assignDialogVisible = signal(false);
   protected readonly assigning = signal(false);
@@ -130,6 +153,21 @@ export class ProjectsComponent {
   protected readonly saving = signal(false);
 
   protected readonly newProject = signal({ name: '', description: '', venue: '' });
+
+  // Presupuesto del proyecto: elegir uno activo sin dueño o crearlo en una modal.
+  protected readonly availableBudgets = signal<readonly Budget[]>([]);
+  protected readonly selectedBudgetId = signal<string | null>(null);
+  protected readonly newBudgetDraft = signal<NewProjectBudgetDraft | null>(null);
+  protected readonly budgetDialogVisible = signal(false);
+  protected readonly budgetForm = signal<ProjectBudgetForm>({
+    amount_usd: 100,
+    transferable: true,
+    overspend_enabled: false,
+    overspend_cap_pct: 0,
+    expires_at: '',
+    applies_to_video: true,
+    applies_to_image: true,
+  });
 
   constructor() {
     // Deep-link: /projects?project=<id> opens the detail panel directly.
@@ -168,7 +206,48 @@ export class ProjectsComponent {
 
   protected openProjectDialog(): void {
     this.newProject.set({ name: '', description: '', venue: '' });
+    this.selectedBudgetId.set(null);
+    this.newBudgetDraft.set(null);
     this.projectDialogVisible.set(true);
+    this.adminService.listAvailableBudgets().subscribe({
+      next: (items) => this.availableBudgets.set(items),
+      error: () => this.availableBudgets.set([]),
+    });
+  }
+
+  protected patchBudgetForm(patch: Partial<ProjectBudgetForm>): void {
+    this.budgetForm.update((f) => ({ ...f, ...patch }));
+  }
+
+  protected openBudgetDialog(): void {
+    this.budgetForm.set({
+      amount_usd: 100,
+      transferable: true,
+      overspend_enabled: false,
+      overspend_cap_pct: 0,
+      expires_at: '',
+      applies_to_video: true,
+      applies_to_image: true,
+    });
+    this.budgetDialogVisible.set(true);
+  }
+
+  protected confirmNewBudget(): void {
+    const f = this.budgetForm();
+    if (f.amount_usd <= 0 || (!f.applies_to_video && !f.applies_to_image)) {
+      return;
+    }
+    this.newBudgetDraft.set({
+      amount_usd: f.amount_usd,
+      transferable: f.transferable,
+      overspend_enabled: f.overspend_enabled,
+      overspend_cap_pct: f.overspend_cap_pct,
+      expires_at: f.expires_at ? new Date(f.expires_at + 'T23:59:59').toISOString() : null,
+      applies_to_video: f.applies_to_video,
+      applies_to_image: f.applies_to_image,
+    });
+    this.selectedBudgetId.set(null);
+    this.budgetDialogVisible.set(false);
   }
 
   protected saveProject(): void {
@@ -182,6 +261,8 @@ export class ProjectsComponent {
         name: data.name.trim(),
         description: data.description.trim() || undefined,
         venue: data.venue.trim() || undefined,
+        budget_id: this.selectedBudgetId() ?? undefined,
+        new_budget: this.newBudgetDraft() ?? undefined,
       })
       .pipe(
         catchError(() => {
@@ -224,6 +305,7 @@ export class ProjectsComponent {
             if (this.selectedProject()?.id === project.id) {
               this.selectedProject.set(null);
               this.generations.set([]);
+              this.budgetCharges.set({});
               this.projectFiles.set([]);
             }
             if (this.activeProject.projectId() === project.id) {
@@ -263,6 +345,7 @@ export class ProjectsComponent {
   protected closeDetail(): void {
     this.selectedProject.set(null);
     this.generations.set([]);
+    this.budgetCharges.set({});
     this.projectFiles.set([]);
     this.router.navigate([], { relativeTo: this.route, queryParams: { project: null } });
   }
@@ -280,9 +363,78 @@ export class ProjectsComponent {
     })
       .pipe(finalize(() => this.loadingDetail.set(false)))
       .subscribe(({ logs, files }) => {
-        this.generations.set(logs ?? []);
+        this.adminService
+          .listMyBudgets()
+          .pipe(catchError(() => of<Budget[]>([])))
+          .subscribe((mine) => this.myBudgets.set(mine ?? []));
+        const list = logs ?? [];
+        this.generations.set(list);
         this.projectFiles.set(files ?? []);
+        this.budgetCharges.set({});
+        const taskIds = Array.from(new Set(list.map((l) => l.task_id).filter((id) => !!id)));
+        if (taskIds.length > 0) {
+          this.adminService
+            .getBudgetChargesByTasks(taskIds)
+            .pipe(catchError(() => of<BudgetCharge[]>([])))
+            .subscribe((items) => {
+              const map: Record<string, BudgetCharge> = {};
+              for (const ch of items ?? []) {
+                if (!map[ch.task_id]) {
+                  map[ch.task_id] = ch;
+                }
+              }
+              this.budgetCharges.set(map);
+            });
+        }
       });
+  }
+
+  /** Presupuestos creados por el usuario actual para un proyecto. */
+  protected creatorBudgetsFor(projectId: string): Budget[] {
+    return this.myBudgets().filter((b) => b.owner_type === 'project' && b.owner_id === projectId);
+  }
+
+  protected openExpiry(b: Budget): void {
+    this.expiryBudget.set(b);
+    this.expiryDate.set(b.expires_at ? b.expires_at.slice(0, 10) : '');
+    this.expiryDialogVisible.set(true);
+  }
+
+  /** El creador no admin solo envía fecha de vencimiento o su eliminación. */
+  protected saveExpiry(clear = false): void {
+    const b = this.expiryBudget();
+    if (!b) {
+      return;
+    }
+    const date = this.expiryDate();
+    const payload = clear || !date
+      ? { clear_expiry: true, reason: 'cambio de vencimiento' }
+      : { expires_at: new Date(date + 'T23:59:59').toISOString(), reason: 'cambio de vencimiento' };
+    this.expirySaving.set(true);
+    this.adminService
+      .updateBudget(b.id, payload)
+      .pipe(
+        catchError(() => {
+          this.error.set(this.translate.instant('PROJECTS.ERRORS.EXPIRY'));
+          return EMPTY;
+        }),
+        finalize(() => this.expirySaving.set(false)),
+      )
+      .subscribe((updated) => {
+        this.myBudgets.update((list) => list.map((x) => (x.id === updated.id ? updated : x)));
+        this.expiryDialogVisible.set(false);
+        this.flashSaved();
+      });
+  }
+
+  /** Cargo de presupuesto aplicado a una tarea de generación. */
+  protected budgetChargeOf(taskId: string): BudgetCharge | null {
+    return this.budgetCharges()[taskId] ?? null;
+  }
+
+  /** Monto descontado de una generación (cobrado o estimado si sigue reservada). */
+  protected budgetChargeAmount(ch: BudgetCharge): number {
+    return ch.charged_usd > 0 ? ch.charged_usd : ch.estimated_usd;
   }
 
   /** Costo total (USD) de las generaciones del proyecto abierto. */

@@ -8,7 +8,12 @@ import { environment } from '@env/environment';
 import { MasterModelPref, MasterPrefsView } from '@modules/agency/interfaces';
 import { FileAsset } from '@modules/library/interfaces';
 import {
+  Budget,
+  BudgetAlertRule,
+  BudgetCharge,
+  BudgetMovementsResponse,
   CostRecoveryTrace,
+  CreateBudgetRequest,
   CreateTenantMemberRequest,
   CreateTenantRequest,
   GeneratedImagesPage,
@@ -28,6 +33,7 @@ import {
   TenantStorageConfig,
   TenantStorageConfigRequest,
   TenantUser,
+  UpdateBudgetRequest,
   UpdateTenantPermissionsRequest,
   UpsertTenantCredentialRequest,
   WorkerArtifact,
@@ -95,6 +101,94 @@ export class AdminApiRepository {
 
   listTenants(): Observable<ApiResponse<Tenant[]>> {
     return this.http.get<ApiResponse<Tenant[]>>(`${this.apiUrl}/tenants`);
+  }
+
+  // ─── Presupuestos ─────────────────────────────────────────────
+
+  listBudgets(tenantSlug?: string): Observable<ApiResponse<Budget[]>> {
+    return this.http.get<ApiResponse<Budget[]>>(`${this.apiUrl}/budgets`, {
+      ...this.tenantHeaders(tenantSlug),
+    });
+  }
+
+  listAvailableBudgets(): Observable<ApiResponse<Budget[]>> {
+		return this.http.get<ApiResponse<Budget[]>>(`${this.apiUrl}/budgets/available`);
+	}
+
+	listMyBudgets(): Observable<ApiResponse<Budget[]>> {
+		return this.http.get<ApiResponse<Budget[]>>(`${this.apiUrl}/budgets/mine`);
+	}
+
+  createBudget(payload: CreateBudgetRequest, tenantSlug?: string): Observable<ApiResponse<Budget>> {
+    return this.http.post<ApiResponse<Budget>>(`${this.apiUrl}/budgets`, payload, {
+      ...this.tenantHeaders(tenantSlug),
+    });
+  }
+
+  updateBudget(
+    id: string,
+    payload: UpdateBudgetRequest,
+    tenantSlug?: string,
+  ): Observable<ApiResponse<Budget>> {
+    return this.http.patch<ApiResponse<Budget>>(`${this.apiUrl}/budgets/${id}`, payload, {
+      ...this.tenantHeaders(tenantSlug),
+    });
+  }
+
+  allocateBudget(id: string, amountUsd: number, reason: string): Observable<ApiResponse<Budget>> {
+    return this.http.post<ApiResponse<Budget>>(`${this.apiUrl}/budgets/${id}/allocations`, {
+      amount_usd: amountUsd,
+      reason,
+    });
+  }
+
+  transferBudget(
+    id: string,
+    toBudgetId: string,
+    amountUsd: number,
+    reason: string,
+  ): Observable<ApiResponse<null>> {
+    return this.http.post<ApiResponse<null>>(`${this.apiUrl}/budgets/${id}/transfers`, {
+      to_budget_id: toBudgetId,
+      amount_usd: amountUsd,
+      reason,
+    });
+  }
+
+  adjustBudget(id: string, amountUsd: number, reason: string): Observable<ApiResponse<Budget>> {
+    return this.http.post<ApiResponse<Budget>>(`${this.apiUrl}/budgets/${id}/adjustments`, {
+      amount_usd: amountUsd,
+      reason,
+    });
+  }
+
+  getBudgetMovements(id: string): Observable<ApiResponse<BudgetMovementsResponse>> {
+    return this.http.get<ApiResponse<BudgetMovementsResponse>>(`${this.apiUrl}/budgets/${id}/movements`);
+  }
+
+  getBudgetCharges(id: string): Observable<ApiResponse<BudgetCharge[]>> {
+  	return this.http.get<ApiResponse<BudgetCharge[]>>(`${this.apiUrl}/budgets/${id}/charges`);
+  }
+
+  getBudgetChargesByTasks(taskIds: string[]): Observable<ApiResponse<BudgetCharge[]>> {
+  	return this.http.get<ApiResponse<BudgetCharge[]>>(`${this.apiUrl}/budget-charges`, {
+  		params: { task_ids: taskIds.join(',') },
+  	});
+  }
+
+  listBudgetAlertRules(id: string): Observable<ApiResponse<BudgetAlertRule[]>> {
+    return this.http.get<ApiResponse<BudgetAlertRule[]>>(`${this.apiUrl}/budgets/${id}/alert-rules`);
+  }
+
+  createBudgetAlertRule(id: string, thresholdPct: number, channel = ''): Observable<ApiResponse<BudgetAlertRule>> {
+		return this.http.post<ApiResponse<BudgetAlertRule>>(`${this.apiUrl}/budgets/${id}/alert-rules`, {
+			threshold_pct: thresholdPct,
+			channel,
+		});
+	}
+
+  deleteBudgetAlertRule(id: string, ruleId: string): Observable<ApiResponse<null>> {
+    return this.http.delete<ApiResponse<null>>(`${this.apiUrl}/budgets/${id}/alert-rules/${ruleId}`);
   }
 
   createTenant(payload: CreateTenantRequest): Observable<ApiResponse<Tenant>> {

@@ -240,6 +240,27 @@
             </div>
           </ng-template>
 
+          @if (creatorBudgetsFor(project.id).length > 0) {
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-surface-border px-6 py-3 text-xs text-ink-muted-on-dark">
+              @for (b of creatorBudgetsFor(project.id); track b.id) {
+                <span class="inline-flex items-center gap-1">
+                  <i class="md md-payments text-sm text-accent" aria-hidden="true"></i>
+                  {{ 'PROJECTS.CREATOR_BUDGET' | translate }}:
+                  {{ b.amount_usd | currency: 'USD' : 'symbol' : '1.2-2' }} ·
+                  {{ 'PROJECTS.EXPIRY' | translate }}:
+                  {{ b.expires_at ? (b.expires_at | date: 'dd MMM yyyy') : ('PROJECTS.EXPIRY_NONE' | translate) }}
+                </span>
+                <p-button
+                  [label]="'PROJECTS.EXPIRY_CHANGE' | translate"
+                  icon="md md-event"
+                  size="small"
+                  text
+                  (onClick)="openExpiry(b)"
+                />
+              }
+            </div>
+          }
+
           @if (loadingDetail()) {
             <div class="flex flex-col gap-2 py-6" aria-busy="true">
               <span class="sr-only">{{ 'PROJECTS.DETAIL_LOADING' | translate }}</span>
@@ -328,6 +349,16 @@
                                 · {{ log.video_duration }}s
                               }
                             </span>
+                            @if (budgetChargeOf(log.task_id); as ch) {
+                              <span
+                                class="inline-flex items-center gap-1"
+                                [title]="'PROJECTS.BUDGET_APPLIED' | translate"
+                              >
+                                <i class="md md-payments text-sm text-accent" aria-hidden="true"></i>
+                                {{ 'PROJECTS.BUDGET_DISCOUNT' | translate }}:
+                                {{ budgetChargeAmount(ch) | currency: 'USD' : 'symbol' : '1.2-4' }}
+                              </span>
+                            }
                           </div>
                           @if (log.status === 'succeeded' || log.status === 'failed') {
                             <div
@@ -577,6 +608,40 @@
         />
       </div>
       <div class="flex flex-col gap-2">
+        <label for="project-budget" class="text-xs font-bold text-ink-on-dark">
+          {{ 'PROJECTS.BUDGET' | translate }}
+        </label>
+        <div class="flex items-center gap-2">
+          <select
+            id="project-budget"
+            name="project-budget"
+            [ngModel]="selectedBudgetId()"
+            (ngModelChange)="selectedBudgetId.set($event); newBudgetDraft.set(null)"
+            [disabled]="!!newBudgetDraft()"
+            class="w-full rounded-md border border-surface-border bg-surface px-2 py-2 text-sm"
+          >
+            <option [ngValue]="null">{{ 'PROJECTS.BUDGET_NONE' | translate }}</option>
+            @for (b of availableBudgets(); track b.id) {
+              <option [ngValue]="b.id">
+                {{ b.owner_name || b.id }} · {{ b.amount_usd | currency: 'USD' : 'symbol' : '1.2-2' }}
+              </option>
+            }
+          </select>
+          <p-button
+            [label]="'PROJECTS.BUDGET_NEW' | translate"
+            icon="md md-add"
+            size="small"
+            [outlined]="true"
+            (onClick)="openBudgetDialog()"
+          />
+        </div>
+        @if (newBudgetDraft(); as draft) {
+          <p class="text-xs text-ink-muted-on-dark">
+            {{ 'PROJECTS.BUDGET_NEW' | translate }}: {{ draft.amount_usd | currency: 'USD' : 'symbol' : '1.2-2' }}
+          </p>
+        }
+      </div>
+      <div class="flex flex-col gap-2">
         <label for="project-desc" class="text-xs font-bold text-ink-on-dark">{{
           'PROJECTS.DESCRIPTION' | translate
         }}</label>
@@ -613,6 +678,140 @@
           styleClass="active:scale-[0.98]"
         />
       </span>
+    </ng-template>
+  </p-dialog>
+
+  <!-- ─── Modal: crear presupuesto desde el proyecto ─────────── -->
+  <p-dialog
+    [header]="'PROJECTS.BUDGET_NEW' | translate"
+    [visible]="budgetDialogVisible()"
+    (visibleChange)="budgetDialogVisible.set($event)"
+    [modal]="true"
+    [style]="{ width: 'min(92vw, 30rem)' }"
+    [draggable]="false"
+    [resizable]="true"
+    [maximizable]="true"
+  >
+    <div class="flex flex-col gap-3 pt-2">
+      <div class="flex flex-col gap-1">
+        <label for="pb-amount" class="text-xs font-bold text-ink-on-dark">Monto (USD)</label>
+        <p-inputnumber
+          inputId="pb-amount"
+          [ngModel]="budgetForm().amount_usd"
+          (ngModelChange)="patchBudgetForm({ amount_usd: $event ?? 0 })"
+          mode="currency"
+          currency="USD"
+          [min]="0"
+          styleClass="w-full"
+        />
+      </div>
+      <div class="flex flex-col gap-1">
+        <label for="pb-expires" class="text-xs font-bold text-ink-on-dark">Vencimiento (opcional)</label>
+        <input
+          pInputText
+          id="pb-expires"
+          type="date"
+          [ngModel]="budgetForm().expires_at"
+          (ngModelChange)="patchBudgetForm({ expires_at: $event })"
+          class="w-full"
+        />
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <div class="flex items-center gap-2">
+          <p-checkbox
+            inputId="pb-transferable"
+            [binary]="true"
+            [ngModel]="budgetForm().transferable"
+            (ngModelChange)="patchBudgetForm({ transferable: $event })"
+          />
+          <label for="pb-transferable" class="text-sm">Transferible</label>
+        </div>
+        <div class="flex items-center gap-2">
+          <p-checkbox
+            inputId="pb-video"
+            [binary]="true"
+            [ngModel]="budgetForm().applies_to_video"
+            (ngModelChange)="patchBudgetForm({ applies_to_video: $event })"
+          />
+          <label for="pb-video" class="text-sm">Video</label>
+        </div>
+        <div class="flex items-center gap-2">
+          <p-checkbox
+            inputId="pb-image"
+            [binary]="true"
+            [ngModel]="budgetForm().applies_to_image"
+            (ngModelChange)="patchBudgetForm({ applies_to_image: $event })"
+          />
+          <label for="pb-image" class="text-sm">Imagen</label>
+        </div>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="flex items-center gap-2">
+          <p-checkbox
+            inputId="pb-overspend"
+            [binary]="true"
+            [ngModel]="budgetForm().overspend_enabled"
+            (ngModelChange)="patchBudgetForm({ overspend_enabled: $event })"
+          />
+          <label for="pb-overspend" class="text-sm">Sobregiro</label>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="pb-overspend-pct" class="text-xs font-bold text-ink-on-dark">Sobregiro (%)</label>
+          <p-inputnumber
+            inputId="pb-overspend-pct"
+            [ngModel]="budgetForm().overspend_cap_pct"
+            (ngModelChange)="patchBudgetForm({ overspend_cap_pct: $event ?? 0 })"
+            suffix="%"
+            [min]="0"
+            [max]="100"
+            [disabled]="!budgetForm().overspend_enabled"
+            styleClass="w-full"
+          />
+        </div>
+      </div>
+    </div>
+    <ng-template #footer>
+      <p-button label="Cancelar" severity="secondary" text (onClick)="budgetDialogVisible.set(false)" />
+      <p-button label="Usar presupuesto" icon="md md-check" (onClick)="confirmNewBudget()" />
+    </ng-template>
+  </p-dialog>
+
+  <!-- ─── Modal: editar vencimiento del presupuesto creado ──── -->
+  <p-dialog
+    [header]="'PROJECTS.EXPIRY_TITLE' | translate"
+    [visible]="expiryDialogVisible()"
+    (visibleChange)="expiryDialogVisible.set($event)"
+    [modal]="true"
+    [style]="{ width: 'min(92vw, 26rem)' }"
+    [draggable]="false"
+  >
+    <div class="flex flex-col gap-3 pt-2">
+      <label for="expiry-date" class="text-xs font-bold text-ink-on-dark">
+        {{ 'PROJECTS.EXPIRY' | translate }}
+      </label>
+      <input
+        pInputText
+        id="expiry-date"
+        type="date"
+        [ngModel]="expiryDate()"
+        (ngModelChange)="expiryDate.set($event)"
+        class="w-full"
+      />
+    </div>
+    <ng-template #footer>
+      <p-button
+        [label]="'PROJECTS.EXPIRY_CLEAR' | translate"
+        severity="secondary"
+        text
+        [disabled]="expirySaving()"
+        (onClick)="saveExpiry(true)"
+      />
+      <p-button
+        [label]="'PROJECTS.EXPIRY_SAVE' | translate"
+        icon="md md-check"
+        [loading]="expirySaving()"
+        (onClick)="saveExpiry(false)"
+      />
     </ng-template>
   </p-dialog>
 

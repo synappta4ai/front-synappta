@@ -15,6 +15,16 @@ export interface Event {
   updated_at: string;
 }
 
+export interface NewProjectBudgetDraft {
+  amount_usd: number;
+  transferable?: boolean;
+  overspend_enabled?: boolean;
+  overspend_cap_pct?: number;
+  expires_at?: string | null;
+  applies_to_video?: boolean;
+  applies_to_image?: boolean;
+}
+
 export interface CreateEventRequest {
   name: string;
   description?: string;
@@ -22,6 +32,8 @@ export interface CreateEventRequest {
   venue?: string;
   starts_at?: string;
   ends_at?: string;
+  budget_id?: string;
+  new_budget?: NewProjectBudgetDraft;
 }
 
 export interface UpdateEventRequest extends Partial<CreateEventRequest> {

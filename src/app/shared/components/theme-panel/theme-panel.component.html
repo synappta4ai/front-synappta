@@ -247,6 +247,18 @@
         </dd>
       </div>
     </dl>
+    <div class="mt-4 flex items-center gap-2">
+      <p-checkbox
+        inputId="profile-hide-guide"
+        [binary]="true"
+        [ngModel]="guidePrefs.hidden()"
+        (ngModelChange)="setGuideHidden($event)"
+        [disabled]="!guidePrefs.loaded()"
+      />
+      <label for="profile-hide-guide" class="text-sm">
+        {{ 'SHARED.THEME_PANEL.PROFILE_HIDE_GUIDE' | translate }}
+      </label>
+    </div>
   }
   <ng-template #footer>
     <p-button

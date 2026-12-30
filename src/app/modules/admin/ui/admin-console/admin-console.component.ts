@@ -56,7 +56,6 @@ export class AdminConsoleComponent {
     const t = (key: string): string => this.translate.instant(key);
 
     const isSuperadmin = this.adminTenants.isSuperadmin();
-    const roleLevel = isSuperadmin ? 0 : 1;
 
     const baseTabs: TabItem[] = [
       { label: t('ADMIN.CONSOLE.MENU_LOGS'), route: '/admin/logs', icon: 'md md-list' },
@@ -68,13 +67,14 @@ export class AdminConsoleComponent {
       { label: t('ADMIN.CONSOLE.MENU_GPU'), route: '/admin/gpu', icon: 'md md-desktop_windows' },
       { label: t('ADMIN.CONSOLE.MENU_USERS'), route: '/admin/users', icon: 'md md-people' },
       { label: t('ADMIN.CONSOLE.MENU_BUCKET'), route: '/admin/bucket', icon: 'md md-storage' },
+      { label: t('ADMIN.CONSOLE.MENU_BUDGETS'), route: '/admin/presupuestos', icon: 'md md-payments' },
       { label: t('ADMIN.CONSOLE.MENU_NOTIFICATIONS'), route: '/admin/notifications', icon: 'md md-notifications' },
       { label: t('ADMIN.CONSOLE.MENU_TRASH'), route: '/admin/papelera', icon: 'md md-delete' },
       { label: t('ADMIN.CONSOLE.MENU_DRIVE'), route: '/admin/drive', icon: 'md md-folder_open', disabled: true, title: t('ADMIN.CONSOLE.MENU_SOON') },
     ];
 
-    if (roleLevel <= 1) {
-      // role ≤ 1: solo GPU y modelos (y sus secciones propias).
+    if (!isSuperadmin) {
+      // Admin de tenant (role ≤ 1): solo GPU y modelos (y sus secciones propias).
       return baseTabs.filter((tab) => tab.route === '/admin/models' || tab.route === '/admin/gpu');
     }
     return baseTabs;
