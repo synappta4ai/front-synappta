@@ -6,6 +6,8 @@ export type CredentialProvider =
   | 'anthropic'
   | 'higgsfield'
   | 'openrouter'
+  /** MuAPI: API agregadora de video con key propia por tenant. */
+  | 'muapi'
   /** Servidores OpenAI-compatibles del propio tenant (sin API key). */
   | 'ollama'
   | 'lmstudio';

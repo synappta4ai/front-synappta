@@ -20,6 +20,9 @@ export type CredentialProviderType =
   | 'anthropic'
   | 'higgsfield'
   | 'openrouter'
+  /** MuAPI: API agregadora de video (Veo, Kling, Wan, Sora…). El tenant trae
+   *  su propia key y los modelos se llaman muapi/<model-id>. */
+  | 'muapi'
   /** Servidores OpenAI-compatibles del propio tenant (Ollama, LM Studio):
    *  no llevan API key, solo base URL, y sus modelos se descubren en vivo. */
   | 'ollama'

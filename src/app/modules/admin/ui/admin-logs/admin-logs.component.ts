@@ -111,6 +111,7 @@ export class AdminLogsComponent {
     { label: 'BytePlus', value: 'byteplus' },
     { label: 'Gemini', value: 'gemini' },
     { label: 'OpenRouter', value: 'openrouter' },
+    { label: 'MuAPI', value: 'muapi' },
     { label: 'Anthropic', value: 'anthropic' },
     { label: 'RunPod', value: 'runpod' },
     { label: 'Together', value: 'together' },

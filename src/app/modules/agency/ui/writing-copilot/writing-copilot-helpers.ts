@@ -128,7 +128,7 @@ export function promptKinds(assets: readonly TaggedAsset[]): ReadonlyMap<string,
 
 /** Mensaje que pide el prompt final en inglés con las referencias tagueadas. */
 export const FINAL_PROMPT_INSTRUCTION =
-  'Traducí al inglés los prompts anteriores, incluidos los rótulos (LOCACIÓN → LOCATION, REFERENCIAS → REFERENCES, Movimiento → Movement, Velocidad → Speed, Encuadre → Framing, Lente y foco → Lens and focus, Luz y color → Light and colour, Actuación → Acting, Diálogo → Dialogue, Transición → Transition, EVITAR → AVOID), e integrá las referencias con sus etiquetas (@nombre-de-archivo). Devolvé solo el prompt final listo para generar el video, sin comentarios ni supuestos.';
+  'Traduce al inglés los prompts anteriores, incluidos los rótulos (LOCACIÓN → LOCATION, REFERENCIAS → REFERENCES, Movimiento → Movement, Velocidad → Speed, Encuadre → Framing, Lente y foco → Lens and focus, Luz y color → Light and colour, Actuación → Acting, Diálogo → Dialogue, Transición → Transition, EVITAR → AVOID), e integra las referencias con sus etiquetas (@nombre-de-archivo). Devuelve solo el prompt final listo para generar el video, sin comentarios ni supuestos.';
 
 export interface PromptHeader {
   number: number;
