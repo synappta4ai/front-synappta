@@ -1,0 +1,534 @@
+<div class="mx-auto flex h-full w-full max-w-6xl flex-col gap-4 px-1 py-1" data-lenis-prevent>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="text-lg font-bold text-ink">{{ 'ADMIN.BUDGETS.TITLE' | translate }}</h2>
+    <p-button
+      [label]="'ADMIN.BUDGETS.NEW' | translate"
+      icon="md md-add"
+      size="small"
+      (onClick)="openCreate()"
+    />
+  </div>
+
+  @if (error(); as message) {
+    <p-message severity="error" [text]="message" styleClass="w-full" />
+  }
+  @if (saved()) {
+    <p-message severity="success" [text]="'ADMIN.BUDGETS.SAVED' | translate" styleClass="w-full" />
+  }
+
+  <div class="min-h-0 flex-1 overflow-auto rounded-2xl border border-surface-border">
+    <p-table
+      [value]="budgets()"
+      [loading]="loading()"
+      styleClass="p-datatable-sm"
+      [tableStyle]="{ 'min-width': '60rem' }"
+    >
+      <ng-template #header>
+        <tr>
+          <th>{{ 'ADMIN.BUDGETS.COL_OWNER' | translate }}</th>
+          <th>{{ 'ADMIN.BUDGETS.COL_AMOUNT' | translate }}</th>
+          <th>{{ 'ADMIN.BUDGETS.COL_CAP' | translate }}</th>
+          <th>{{ 'ADMIN.BUDGETS.COL_BALANCE' | translate }}</th>
+          <th>{{ 'ADMIN.BUDGETS.COL_MODALITIES' | translate }}</th>
+          <th>{{ 'ADMIN.BUDGETS.COL_EXPIRES' | translate }}</th>
+          <th>{{ 'ADMIN.BUDGETS.COL_STATUS' | translate }}</th>
+          <th>{{ 'ADMIN.BUDGETS.COL_ACTIONS' | translate }}</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-b>
+        <tr>
+          <td>
+            <span class="font-bold text-ink">
+              @switch (b.owner_type) {
+                @case ('project') {
+                  {{ 'ADMIN.BUDGETS.OWNER_PROJECT' | translate }}: {{ b.owner_name || b.owner_id }}
+                }
+                @case ('user') {
+                  {{ 'ADMIN.BUDGETS.OWNER_USER' | translate }}: {{ b.owner_name || b.owner_id }}
+                }
+                @default {
+                  {{ 'ADMIN.BUDGETS.OWNER_NONE' | translate }}
+                }
+              }
+            </span>
+            @if (!b.transferable) {
+              <p-tag [value]="'ADMIN.BUDGETS.NON_TRANSFERABLE' | translate" severity="secondary" />
+            }
+          </td>
+          <td>{{ b.amount_usd | currency: 'USD' : 'symbol' : '1.2-2' }}</td>
+          <td>{{ b.cap_usd | currency: 'USD' : 'symbol' : '1.2-2' }}</td>
+          <td>{{ b.balance_usd | currency: 'USD' : 'symbol' : '1.2-2' }}</td>
+          <td>
+            @if (b.applies_to_video) {
+              <p-tag value="Video" severity="info" />
+            }
+            @if (b.applies_to_image) {
+              <p-tag value="Imagen" severity="info" />
+            }
+          </td>
+          <td>{{ b.expires_at ? (b.expires_at | date: 'dd MMM yyyy') : '—' }}</td>
+          <td>
+            <p-tag
+              [value]="(b.active ? 'ADMIN.BUDGETS.ACTIVE' : 'ADMIN.BUDGETS.INACTIVE') | translate"
+              [severity]="b.active ? 'success' : 'danger'"
+            />
+          </td>
+          <td>
+            <div class="flex flex-wrap gap-1">
+              <p-button
+                icon="md md-edit"
+                text
+                size="small"
+                [ariaLabel]="'ADMIN.BUDGETS.EDIT' | translate"
+                [pTooltip]="'ADMIN.BUDGETS.EDIT' | translate"
+                (onClick)="openEdit(b)"
+              />
+              <p-button
+                icon="md md-add"
+                text
+                size="small"
+                [ariaLabel]="'ADMIN.BUDGETS.ALLOCATE' | translate"
+                [pTooltip]="'ADMIN.BUDGETS.ALLOCATE' | translate"
+                (onClick)="openAction('allocate', b)"
+              />
+              @if (b.transferable) {
+                <p-button
+                  icon="md md-chevron_right"
+                  text
+                  size="small"
+                  [ariaLabel]="'ADMIN.BUDGETS.TRANSFER' | translate"
+                  [pTooltip]="'ADMIN.BUDGETS.TRANSFER' | translate"
+                  (onClick)="openAction('transfer', b)"
+                />
+              }
+              <p-button
+                icon="md md-refresh"
+                text
+                size="small"
+                [ariaLabel]="'ADMIN.BUDGETS.ADJUST' | translate"
+                [pTooltip]="'ADMIN.BUDGETS.ADJUST' | translate"
+                (onClick)="openAction('adjust', b)"
+              />
+              <p-button
+                icon="md md-edit_note"
+                text
+                size="small"
+                [ariaLabel]="'ADMIN.BUDGETS.CLONE' | translate"
+                [pTooltip]="'ADMIN.BUDGETS.CLONE' | translate"
+                (onClick)="openClone(b)"
+              />
+              <p-button
+                icon="md md-visibility"
+                text
+                size="small"
+                [ariaLabel]="'ADMIN.BUDGETS.HISTORY' | translate"
+                [pTooltip]="'ADMIN.BUDGETS.HISTORY' | translate"
+                (onClick)="openHistory(b)"
+              />
+              <p-button
+                [icon]="b.active ? 'md md-block' : 'md md-check'"
+                text
+                size="small"
+                [ariaLabel]="(b.active ? 'ADMIN.BUDGETS.DEACTIVATE' : 'ADMIN.BUDGETS.ACTIVATE') | translate"
+                [pTooltip]="(b.active ? 'ADMIN.BUDGETS.DEACTIVATE' : 'ADMIN.BUDGETS.ACTIVATE') | translate"
+                (onClick)="toggleActive(b)"
+              />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="8" class="py-8 text-center text-sm text-ink-muted-on-dark">
+            {{ 'ADMIN.BUDGETS.EMPTY' | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <!-- Create / edit / clone -->
+  <p-dialog
+    [header]="(editingId() ? 'ADMIN.BUDGETS.FORM_EDIT' : 'ADMIN.BUDGETS.FORM_NEW') | translate"
+    [visible]="formVisible()"
+    (visibleChange)="formVisible.set($event)"
+    [modal]="true"
+    [style]="{ width: 'min(94vw, 34rem)' }"
+    [draggable]="false"
+    [resizable]="true"
+    [maximizable]="true"
+  >
+    <div class="flex flex-col gap-3 pt-2">
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="flex flex-col gap-1">
+          <label for="budget-owner-type" class="text-xs font-bold">
+            {{ 'ADMIN.BUDGETS.FIELD_OWNER_TYPE' | translate }}
+          </label>
+          <p-select
+            inputId="budget-owner-type"
+            [options]="ownerTypeOptions"
+            [ngModel]="form().owner_type"
+            (ngModelChange)="patchForm({ owner_type: $event })"
+            optionLabel="label"
+            optionValue="value"
+            [disabled]="ownerLocked()"
+            styleClass="w-full"
+          />
+        </div>
+        @if (form().owner_type) {
+          <div class="flex flex-col gap-1">
+            <label for="budget-owner-id" class="text-xs font-bold">
+              {{ 'ADMIN.BUDGETS.FIELD_OWNER_ID' | translate }}
+            </label>
+            <input
+              pInputText
+              id="budget-owner-id"
+              [ngModel]="form().owner_id"
+              (ngModelChange)="patchForm({ owner_id: $event })"
+              [disabled]="ownerLocked()"
+              class="w-full"
+            />
+          </div>
+        }
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="flex flex-col gap-1">
+          <label for="budget-amount" class="text-xs font-bold">
+            {{ 'ADMIN.BUDGETS.FIELD_AMOUNT' | translate }}
+          </label>
+          <p-inputnumber
+            inputId="budget-amount"
+            [ngModel]="form().amount_usd"
+            (ngModelChange)="patchForm({ amount_usd: $event ?? 0 })"
+            mode="currency"
+            currency="USD"
+            [min]="0"
+            styleClass="w-full"
+          />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="budget-expires" class="text-xs font-bold">
+            {{ 'ADMIN.BUDGETS.FIELD_EXPIRES' | translate }}
+          </label>
+          <input
+            pInputText
+            id="budget-expires"
+            type="date"
+            [ngModel]="form().expires_at"
+            (ngModelChange)="patchForm({ expires_at: $event })"
+            class="w-full"
+          />
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <div class="flex items-center gap-2">
+          <p-checkbox
+            inputId="budget-transferable"
+            [binary]="true"
+            [ngModel]="form().transferable"
+            (ngModelChange)="patchForm({ transferable: $event })"
+          />
+          <label for="budget-transferable" class="text-sm">{{
+            'ADMIN.BUDGETS.FIELD_TRANSFERABLE' | translate
+          }}</label>
+        </div>
+        <div class="flex items-center gap-2">
+          <p-checkbox
+            inputId="budget-video"
+            [binary]="true"
+            [ngModel]="form().applies_to_video"
+            (ngModelChange)="patchForm({ applies_to_video: $event })"
+          />
+          <label for="budget-video" class="text-sm">{{ 'ADMIN.BUDGETS.FIELD_VIDEO' | translate }}</label>
+        </div>
+        <div class="flex items-center gap-2">
+          <p-checkbox
+            inputId="budget-image"
+            [binary]="true"
+            [ngModel]="form().applies_to_image"
+            (ngModelChange)="patchForm({ applies_to_image: $event })"
+          />
+          <label for="budget-image" class="text-sm">{{ 'ADMIN.BUDGETS.FIELD_IMAGE' | translate }}</label>
+        </div>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="flex items-center gap-2">
+          <p-checkbox
+            inputId="budget-overspend"
+            [binary]="true"
+            [ngModel]="form().overspend_enabled"
+            (ngModelChange)="patchForm({ overspend_enabled: $event })"
+          />
+          <label for="budget-overspend" class="text-sm">{{
+            'ADMIN.BUDGETS.FIELD_OVERSPEND' | translate
+          }}</label>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="budget-overspend-pct" class="text-xs font-bold">
+            {{ 'ADMIN.BUDGETS.FIELD_OVERSPEND_PCT' | translate }}
+          </label>
+          <p-inputnumber
+            inputId="budget-overspend-pct"
+            [ngModel]="form().overspend_cap_pct"
+            (ngModelChange)="patchForm({ overspend_cap_pct: $event ?? 0 })"
+            suffix="%"
+            [min]="0"
+            [max]="100"
+            [disabled]="!form().overspend_enabled"
+            styleClass="w-full"
+          />
+        </div>
+      </div>
+      @if (editingId()) {
+        <div class="flex items-center gap-2">
+          <p-checkbox
+            inputId="budget-active"
+            [binary]="true"
+            [ngModel]="form().active"
+            (ngModelChange)="patchForm({ active: $event })"
+          />
+          <label for="budget-active" class="text-sm">{{ 'ADMIN.BUDGETS.ACTIVE' | translate }}</label>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="budget-reason" class="text-xs font-bold">
+            {{ 'ADMIN.BUDGETS.FIELD_REASON' | translate }}
+          </label>
+          <input
+            pInputText
+            id="budget-reason"
+            [ngModel]="form().reason"
+            (ngModelChange)="patchForm({ reason: $event })"
+            class="w-full"
+          />
+        </div>
+      }
+    </div>
+    <ng-template #footer>
+      <p-button
+        [label]="'ADMIN.BUDGETS.CANCEL' | translate"
+        severity="secondary"
+        text
+        (onClick)="formVisible.set(false)"
+      />
+      <p-button
+        [label]="'ADMIN.BUDGETS.SAVE' | translate"
+        icon="md md-check"
+        [loading]="saving()"
+        (onClick)="save()"
+      />
+    </ng-template>
+  </p-dialog>
+
+  <!-- Allocate / transfer / adjust -->
+  <p-dialog
+    [header]="'ADMIN.BUDGETS.ACTION_TITLE' | translate"
+    [visible]="actionVisible()"
+    (visibleChange)="actionVisible.set($event)"
+    [modal]="true"
+    [style]="{ width: 'min(94vw, 28rem)' }"
+    [draggable]="false"
+    [resizable]="true"
+    [maximizable]="true"
+  >
+    <div class="flex flex-col gap-3 pt-2">
+      @if (actionBudget(); as b) {
+        <p class="text-sm text-ink-muted-on-dark">
+          {{ b.owner_name || b.id }} · {{ b.balance_usd | currency: 'USD' : 'symbol' : '1.2-2' }}
+        </p>
+      }
+      @if (actionKind() === 'transfer') {
+        <div class="flex flex-col gap-1">
+          <label for="budget-target" class="text-xs font-bold">
+            {{ 'ADMIN.BUDGETS.FIELD_TARGET' | translate }}
+          </label>
+          <p-select
+            inputId="budget-target"
+            [options]="transferTargets(actionBudget())"
+            [ngModel]="actionTargetId()"
+            (ngModelChange)="actionTargetId.set($event)"
+            optionLabel="owner_name"
+            optionValue="id"
+            [placeholder]="'ADMIN.BUDGETS.FIELD_TARGET' | translate"
+            styleClass="w-full"
+          />
+        </div>
+      }
+      <div class="flex flex-col gap-1">
+        <label for="budget-action-amount" class="text-xs font-bold">
+          {{ 'ADMIN.BUDGETS.FIELD_ACTION_AMOUNT' | translate }}
+        </label>
+        <p-inputnumber
+          inputId="budget-action-amount"
+          [ngModel]="actionAmount()"
+          (ngModelChange)="actionAmount.set($event ?? 0)"
+          mode="currency"
+          currency="USD"
+          styleClass="w-full"
+        />
+      </div>
+      <div class="flex flex-col gap-1">
+        <label for="budget-action-reason" class="text-xs font-bold">
+          {{ 'ADMIN.BUDGETS.FIELD_REASON' | translate }}
+        </label>
+        <input
+          pInputText
+          id="budget-action-reason"
+          [ngModel]="actionReason()"
+          (ngModelChange)="actionReason.set($event)"
+          class="w-full"
+        />
+      </div>
+    </div>
+    <ng-template #footer>
+      <p-button
+        [label]="'ADMIN.BUDGETS.CANCEL' | translate"
+        severity="secondary"
+        text
+        (onClick)="actionVisible.set(false)"
+      />
+      <p-button
+        [label]="'ADMIN.BUDGETS.SAVE' | translate"
+        icon="md md-check"
+        [loading]="saving()"
+        (onClick)="runAction()"
+      />
+    </ng-template>
+  </p-dialog>
+
+  <!-- History -->
+  <p-dialog
+    [header]="'ADMIN.BUDGETS.HISTORY' | translate"
+    [visible]="historyVisible()"
+    (visibleChange)="historyVisible.set($event)"
+    [modal]="true"
+    [style]="{ width: 'min(96vw, 64rem)' }"
+    [draggable]="false"
+    [resizable]="true"
+    [maximizable]="true"
+  >
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <p-inputnumber
+          inputId="budget-threshold"
+          [ngModel]="newThreshold()"
+          (ngModelChange)="newThreshold.set($event ?? 80)"
+          suffix="%"
+          [min]="1"
+          [max]="100"
+        />
+        <p-select
+          inputId="budget-alert-channel"
+          [options]="channelOptions()"
+          [ngModel]="newChannel()"
+          (ngModelChange)="newChannel.set($event ?? '')"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="min-w-44"
+        />
+        <p-button
+          [label]="'ADMIN.BUDGETS.ADD_ALERT' | translate"
+          size="small"
+          (onClick)="addAlertRule()"
+        />
+        @for (rule of alertRules(); track rule.id) {
+          <span class="inline-flex items-center gap-1 rounded-full border border-surface-border px-2 py-1 text-xs">
+            {{ rule.threshold_pct }}%
+            @if (rule.channel) {
+              · {{ rule.channel }}
+            }
+            <button
+              type="button"
+              class="text-danger"
+              [attr.aria-label]="'ADMIN.BUDGETS.CANCEL' | translate"
+              (click)="removeAlertRule(rule)"
+            >
+              ×
+            </button>
+          </span>
+        }
+      </div>
+      <p-tabs value="movements">
+        <p-tablist>
+          <p-tab value="movements">{{ 'ADMIN.BUDGETS.TAB_MOVEMENTS' | translate }}</p-tab>
+          <p-tab value="charges">{{ 'ADMIN.BUDGETS.CHARGES_TITLE' | translate }}</p-tab>
+        </p-tablist>
+        <p-tabpanels>
+          <p-tabpanel value="movements">
+      <div class="max-h-[55vh] overflow-auto" data-lenis-prevent>
+        <p-table [value]="movements()" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '54rem' }">
+          <ng-template #header>
+            <tr>
+              <th>{{ 'ADMIN.BUDGETS.COL_DATE' | translate }}</th>
+              <th>{{ 'ADMIN.BUDGETS.COL_KIND' | translate }}</th>
+              <th>{{ 'ADMIN.BUDGETS.COL_ESTIMATED' | translate }}</th>
+              <th>{{ 'ADMIN.BUDGETS.COL_REAL' | translate }}</th>
+              <th>{{ 'ADMIN.BUDGETS.COL_AMOUNT_MOV' | translate }}</th>
+              <th>{{ 'ADMIN.BUDGETS.COL_BALANCE_AFTER' | translate }}</th>
+              <th>{{ 'ADMIN.BUDGETS.COL_USER' | translate }}</th>
+              <th>{{ 'ADMIN.BUDGETS.COL_PROJECT' | translate }}</th>
+              <th>{{ 'ADMIN.BUDGETS.COL_REASON' | translate }}</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-m>
+            <tr>
+              <td>{{ m.created_at | date: 'dd MMM HH:mm' }}</td>
+              <td>{{ kindLabel(m.kind) | translate }}</td>
+              <td>{{ m.estimated_usd | currency: 'USD' : 'symbol' : '1.2-4' }}</td>
+              <td>{{ m.real_usd | currency: 'USD' : 'symbol' : '1.2-4' }}</td>
+              <td>{{ m.amount_usd | currency: 'USD' : 'symbol' : '1.2-4' }}</td>
+              <td>{{ m.balance_after | currency: 'USD' : 'symbol' : '1.2-2' }}</td>
+              <td>{{ m.actor_user_name || m.actor_user_id }}</td>
+              <td>{{ m.project_name || '—' }}</td>
+              <td>{{ m.reason }}</td>
+            </tr>
+          </ng-template>
+          <ng-template #emptymessage>
+            <tr>
+              <td colspan="9" class="py-6 text-center text-sm text-ink-muted-on-dark">
+                {{ 'ADMIN.BUDGETS.NO_MOVEMENTS' | translate }}
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+          </p-tabpanel>
+          <p-tabpanel value="charges">
+      <div class="max-h-[50vh] overflow-auto" data-lenis-prevent>
+        <p-table [value]="charges()" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '42rem' }">
+          <ng-template #header>
+            <tr>
+              <th>{{ 'ADMIN.BUDGETS.COL_DATE' | translate }}</th>
+              <th>{{ 'ADMIN.BUDGETS.COL_TASK' | translate }}</th>
+              <th>{{ 'ADMIN.BUDGETS.COL_MODALITY' | translate }}</th>
+              <th>{{ 'ADMIN.BUDGETS.COL_ESTIMATED' | translate }}</th>
+              <th>{{ 'ADMIN.BUDGETS.COL_REAL' | translate }}</th>
+              <th>{{ 'ADMIN.BUDGETS.COL_CHARGED' | translate }}</th>
+              <th>{{ 'ADMIN.BUDGETS.COL_STATUS' | translate }}</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-ch>
+            <tr>
+              <td>{{ ch.created_at | date: 'dd MMM HH:mm' }}</td>
+              <td>{{ ch.task_id || '—' }}</td>
+              <td>{{ ch.modality }}</td>
+              <td>{{ ch.estimated_usd | currency: 'USD' : 'symbol' : '1.2-4' }}</td>
+              <td>{{ ch.real_usd | currency: 'USD' : 'symbol' : '1.2-4' }}</td>
+              <td>{{ ch.charged_usd | currency: 'USD' : 'symbol' : '1.2-4' }}</td>
+              <td>{{ ch.status }}</td>
+            </tr>
+          </ng-template>
+          <ng-template #emptymessage>
+            <tr>
+              <td colspan="7" class="py-6 text-center text-sm text-ink-muted-on-dark">
+                {{ 'ADMIN.BUDGETS.NO_CHARGES' | translate }}
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+          </p-tabpanel>
+        </p-tabpanels>
+      </p-tabs>
+    </div>
+  </p-dialog>
+</div>

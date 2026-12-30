@@ -182,6 +182,7 @@ export class NavBarComponent {
     { path: '/admin/gpu', label: 'ADMIN.CONSOLE.MENU_GPU', icon: 'md md-desktop_windows', group: 'admin' },
     { path: '/admin/users', label: 'ADMIN.CONSOLE.MENU_USERS', icon: 'md md-people', group: 'admin' },
     { path: '/admin/bucket', label: 'ADMIN.CONSOLE.MENU_BUCKET', icon: 'md md-storage', group: 'admin' },
+    { path: '/admin/presupuestos', label: 'ADMIN.CONSOLE.MENU_BUDGETS', icon: 'md md-payments', group: 'admin' },
     {
       path: '/admin/notifications',
       label: 'ADMIN.CONSOLE.MENU_NOTIFICATIONS',
@@ -301,7 +302,8 @@ export class NavBarComponent {
     const t = (key: string): string => this.translate.instant(key);
     const roleLevel = this.sessionStore.currentUser()?.role_level;
     const isSuperadmin = roleLevel === 0;
-    const isTenantAdmin = roleLevel !== undefined && roleLevel !== null && roleLevel <= 1;
+    /** Usuario común: no ve ninguna opción de administración en el menú. */
+    const isRegularUser = roleLevel !== undefined && roleLevel !== null && roleLevel > 1;
 
     // Secciones de la consola Admin, agrupadas bajo el menú /admin.
     const adminItems: MenuItem[] = [
@@ -326,6 +328,11 @@ export class NavBarComponent {
       { label: t('ADMIN.CONSOLE.MENU_USERS'), icon: 'md md-people', routerLink: '/admin/users' },
       { label: t('ADMIN.CONSOLE.MENU_BUCKET'), icon: 'md md-storage', routerLink: '/admin/bucket' },
       {
+        label: t('ADMIN.CONSOLE.MENU_BUDGETS'),
+        icon: 'md md-payments',
+        routerLink: '/admin/presupuestos',
+      },
+      {
         label: t('ADMIN.CONSOLE.MENU_NOTIFICATIONS'),
         icon: 'md md-notifications',
         routerLink: '/admin/notifications',
@@ -337,6 +344,12 @@ export class NavBarComponent {
         routerLink: '/admin/tenants',
       },
     ];
+
+    // La consola /admin es solo para el superadmin. Un admin de tenant (nivel 1)
+    // solo conserva sus pantallas propias. Un usuario común no ve el grupo Admin.
+    const visibleAdminItems = isSuperadmin
+      ? adminItems
+      : adminItems.filter((item) => item.routerLink === '/mis-modelos' || item.routerLink === '/gpu');
 
     // Tres destinos, agrupados por lo que el usuario viene a hacer:
     //   Estudio    → producir (video sencillo + agentes + flujos por etapa)
@@ -400,15 +413,19 @@ export class NavBarComponent {
       // Admin, igual que Estudio: la etiqueta abre el submenú y la navegación
       // la elige el usuario. Con routerLink, tocar «Admin» saltaba directo a
       // /admin/models y nunca se veía la lista de secciones.
-      {
-        label: t('ADMIN.CONSOLE.MENU_TITLE'),
-        // Sin `routerLink` a propósito, igual que Estudio: tocar la etiqueta
-        // debe SOLO desplegar las secciones de la consola y dejar que el
-        // usuario elija cuál mirar. Con `routerLink: '/admin'` abría además la
-        // consola de una vez, saltándose la elección.
-        styleClass: groupClass('admin'),
-        items: adminItems,
-      },
+      ...(isRegularUser
+        ? []
+        : [
+            {
+              label: t('ADMIN.CONSOLE.MENU_TITLE'),
+              // Sin `routerLink` a propósito, igual que Estudio: tocar la etiqueta
+              // debe SOLO desplegar las secciones de la consola y dejar que el
+              // usuario elija cuál mirar. Con `routerLink: '/admin'` abría además la
+              // consola de una vez, saltándose la elección.
+              styleClass: groupClass('admin'),
+              items: visibleAdminItems,
+            },
+          ]),
     ];
 
     // Barra ancha y menú cerrado = una sola pastilla. En móvil (panel del

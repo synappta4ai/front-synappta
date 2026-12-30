@@ -13,7 +13,9 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Tooltip } from 'primeng/tooltip';
 
+import { GuidePreferencesService } from '@core/services/guide-preferences.service';
 import { GuideService } from './guide.service';
 import { GuideRect, GuideStep } from './guide.types';
 
@@ -32,7 +34,7 @@ import { GuideRect, GuideStep } from './guide.types';
 @Component({
   selector: 'app-guide-overlay',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, Tooltip],
   styles: [
     `
       :host {
@@ -378,6 +380,7 @@ import { GuideRect, GuideStep } from './guide.types';
     `,
   ],
   template: `
+    @if (guidePrefs.loaded() && !guidePrefs.hidden()) {
     @if (welcome()) {
       <div class="guide-welcome-layer">
         <div class="guide-card guide-welcome" role="dialog" aria-live="polite">
@@ -404,6 +407,8 @@ import { GuideRect, GuideStep } from './guide.types';
           [style.left.px]="fabPos()?.left"
           [style.top.px]="fabPos()?.top"
           [attr.aria-label]="'GUIDE.LABEL' | translate"
+          [pTooltip]="'GUIDE.HIDE_HINT' | translate"
+          tooltipPosition="right"
           (click)="onFabClick($event)"
           (dblclick)="resetFabPos($event)"
           (pointerdown)="onFabDown($event)"
@@ -475,6 +480,7 @@ import { GuideRect, GuideStep } from './guide.types';
         </div>
       </div>
     }
+    }
   `,
 })
 export class GuideOverlay {
@@ -488,6 +494,7 @@ export class GuideOverlay {
   readonly welcomeBody = input<string | null>(null);
 
   private readonly guide = inject(GuideService);
+  protected readonly guidePrefs = inject(GuidePreferencesService);
   private readonly doc = inject(DOCUMENT);
   private readonly bubble = viewChild<ElementRef<HTMLElement>>('bubble');
   /**

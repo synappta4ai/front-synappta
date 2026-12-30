@@ -6,7 +6,13 @@ import { unwrap } from '@utils/unwrap-api-response';
 
 import { MasterModelPref, MasterPrefsView } from '@modules/agency/interfaces';
 import {
+  Budget,
+  BudgetAlertRule,
+  BudgetCharge,
+  BudgetMovementsResponse,
   CostRecoveryTrace,
+  NotificationChannel,
+  CreateBudgetRequest,
   CreateTenantMemberRequest,
   CreateTenantRequest,
   GeneratedImagesPage,
@@ -23,6 +29,7 @@ import {
   TenantStorageConfig,
   TenantStorageConfigRequest,
   TenantUser,
+  UpdateBudgetRequest,
   UpdateTenantPermissionsRequest,
   UpsertTenantCredentialRequest,
   WorkerArtifact,
@@ -38,6 +45,68 @@ export class AdminService {
 
   listTenants(): Observable<Tenant[]> {
     return unwrap(this.adminApiRepository.listTenants());
+  }
+
+  // ─── Presupuestos ─────────────────────────────────────────────
+
+  listBudgets(): Observable<Budget[]> {
+    return unwrap(this.adminApiRepository.listBudgets());
+  }
+
+  listAvailableBudgets(): Observable<Budget[]> {
+    return unwrap(this.adminApiRepository.listAvailableBudgets());
+  }
+
+  listMyBudgets(): Observable<Budget[]> {
+    return unwrap(this.adminApiRepository.listMyBudgets());
+  }
+
+  createBudget(payload: CreateBudgetRequest): Observable<Budget> {
+    return unwrap(this.adminApiRepository.createBudget(payload));
+  }
+
+  updateBudget(id: string, payload: UpdateBudgetRequest): Observable<Budget> {
+    return unwrap(this.adminApiRepository.updateBudget(id, payload));
+  }
+
+  allocateBudget(id: string, amountUsd: number, reason: string): Observable<Budget> {
+    return unwrap(this.adminApiRepository.allocateBudget(id, amountUsd, reason));
+  }
+
+  transferBudget(id: string, toBudgetId: string, amountUsd: number, reason: string): Observable<null> {
+    return unwrap(this.adminApiRepository.transferBudget(id, toBudgetId, amountUsd, reason));
+  }
+
+  adjustBudget(id: string, amountUsd: number, reason: string): Observable<Budget> {
+    return unwrap(this.adminApiRepository.adjustBudget(id, amountUsd, reason));
+  }
+
+  getBudgetMovements(id: string): Observable<BudgetMovementsResponse> {
+    return unwrap(this.adminApiRepository.getBudgetMovements(id));
+  }
+
+  getBudgetCharges(id: string): Observable<BudgetCharge[]> {
+    return unwrap(this.adminApiRepository.getBudgetCharges(id));
+  }
+
+  getBudgetChargesByTasks(taskIds: string[]): Observable<BudgetCharge[]> {
+    return unwrap(this.adminApiRepository.getBudgetChargesByTasks(taskIds));
+  }
+
+  listBudgetAlertRules(id: string): Observable<BudgetAlertRule[]> {
+    return unwrap(this.adminApiRepository.listBudgetAlertRules(id));
+  }
+
+  createBudgetAlertRule(id: string, thresholdPct: number, channel = ''): Observable<BudgetAlertRule> {
+    return unwrap(this.adminApiRepository.createBudgetAlertRule(id, thresholdPct, channel));
+  }
+
+  listNotificationChannels(): Observable<NotificationChannel[]> {
+    return unwrap(this.adminApiRepository.listNotificationChannels());
+  }
+
+  deleteBudgetAlertRule(id: string, ruleId: string): Observable<null> {
+    return unwrap(this.adminApiRepository.deleteBudgetAlertRule(id, ruleId));
   }
 
   createTenant(payload: CreateTenantRequest): Observable<Tenant> {

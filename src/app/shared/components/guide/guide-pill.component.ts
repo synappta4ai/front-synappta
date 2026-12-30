@@ -14,6 +14,9 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Tooltip } from 'primeng/tooltip';
+
+import { GuidePreferencesService } from '@core/services/guide-preferences.service';
 
 interface PillPos {
   left: number;
@@ -32,9 +35,10 @@ interface PillPos {
  */
 @Component({
   selector: 'app-guide-pill',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, Tooltip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    @if (guidePrefs.loaded() && !guidePrefs.hidden()) {
     <button
       #pill
       type="button"
@@ -42,6 +46,8 @@ interface PillPos {
       [class.is-free]="!!pos()"
       [style.left.px]="pos()?.left"
       [style.top.px]="pos()?.top"
+      [pTooltip]="'GUIDE.HIDE_HINT' | translate"
+      tooltipPosition="right"
       (click)="onClick($event)"
       (dblclick)="resetPos($event)"
       (pointerdown)="onPointerDown($event)"
@@ -49,6 +55,7 @@ interface PillPos {
       <span class="guide-pill__q" aria-hidden="true">?</span>
       <span>{{ 'GUIDE.LABEL' | translate }}</span>
     </button>
+    }
   `,
   styles: [
     `
@@ -130,6 +137,7 @@ export class GuidePillComponent {
   readonly open = output<void>();
 
   private readonly platformId = inject(PLATFORM_ID);
+  protected readonly guidePrefs = inject(GuidePreferencesService);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly pillRef = viewChild<ElementRef<HTMLButtonElement>>('pill');
 
