@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import QRCode from 'qrcode';
+// QRCode is loaded dynamically to avoid CommonJS optimization bailout
 
 import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
@@ -365,7 +365,9 @@ export class AdminNotificationsComponent {
       this.pairCode.set(pairing.code);
       this.pairExpires.set(pairing.expires_at);
       const url = `${window.location.origin}/pair?code=${encodeURIComponent(pairing.code)}`;
-      this.pairQr.set(await QRCode.toDataURL(url, { width: 240, margin: 2 }));
+      // Dynamic import to avoid CommonJS optimization bailout
+      const QRCodeModule = await import('qrcode');
+      this.pairQr.set(await QRCodeModule.toDataURL(url, { width: 240, margin: 2 }));
     } catch (err: unknown) {
       const detail =
         err instanceof Error && err.message ? ` (${err.message.slice(0, 160)})` : '';
