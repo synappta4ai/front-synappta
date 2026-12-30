@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -104,7 +104,6 @@ const INGREDIENTS_VISIBLE = 3;
     InputIcon,
     InputText,
     Message,
-    DatePipe,
     CurrencyPipe,
     ServerUrlPipe,
     ImgFadeDirective,
