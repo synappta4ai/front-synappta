@@ -2551,10 +2551,10 @@ export class AgencyComponent {
       `${this.translate.instant(AGENT_KIND_LABEL[agent])}: ${raw.propertyName} (${raw.location}).`,
       raw.description,
       agent === 'real_estate'
-        ? `Generá ${count} ángulos de venta y detené el flujo ahí.`
+        ? `Genera ${count} ángulos de venta y detén el flujo ahí.`
         : agent === 'commercial'
-          ? `Generá ${count} prompts de escena, uno por escena del spot, y detené el flujo ahí.`
-          : 'Generá los ángulos necesarios para comunicar el guion (máximo 10) y detené el flujo ahí.',
+          ? `Genera ${count} prompts de escena, uno por escena del spot, y detén el flujo ahí.`
+          : 'Genera los ángulos necesarios para comunicar el guion (máximo 10) y detén el flujo ahí.',
     ].join(' ');
     const token = this.session.token();
     const controller = new AbortController();

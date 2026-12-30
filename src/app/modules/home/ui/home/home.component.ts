@@ -1,4 +1,15 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, computed, signal, viewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  DOCUMENT,
+  ElementRef,
+  inject,
+  computed,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
 import { CONTACT_EMAIL } from '@constants/contact.constants';
@@ -43,8 +54,11 @@ interface HomeCase {
   readonly vertical: string;
   readonly headline: string;
   readonly detail: string;
-  readonly video: string;
+  /** Teaser local de 8 s, mudo y en loop: solo el vistazo en la tarjeta. */
+  readonly video?: string;
   readonly poster: string;
+  /** ID de YouTube de la pieza completa. Sin ID, la tarjeta no abre nada. */
+  readonly youtube?: string;
 }
 
 @Component({
@@ -53,7 +67,11 @@ interface HomeCase {
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(window:scroll)': 'onScroll()', '(window:resize)': 'onScroll()' },
+  host: {
+    '(window:scroll)': 'onScroll()',
+    '(window:resize)': 'onScroll()',
+    '(document:keydown.escape)': 'closeCase()',
+  },
 })
 export class HomeComponent implements AfterViewInit {
   /**
@@ -63,8 +81,131 @@ export class HomeComponent implements AfterViewInit {
   protected readonly registerUrl = '/auth/login';
   protected readonly contactEmail = CONTACT_EMAIL;
 
+  private readonly doc = inject(DOCUMENT);
+  private readonly sanitizer = inject(DomSanitizer);
+
+  // ── Carrusel de piezas ────────────────────────────────────────────────────
+  /** Índice centrado en el carrusel. */
+  protected readonly active = signal(0);
+
+  /**
+   * Posición relativa al centro, en corto: -1 es «la de la izquierda», 1 la de
+   * la derecha. Con 8 piezas, la primera también asoma por la izquierda del
+   * último y el carrusel da la vuelta sin saltos.
+   */
+  protected offset(i: number): number {
+    const total = this.cases.length;
+    let d = i - this.active();
+    if (d > total / 2) {
+      d -= total;
+    }
+    if (d < -total / 2) {
+      d += total;
+    }
+    return d;
+  }
+
+  /** Distancia al centro: decide escala, opacidad y z. */
+  protected depth(i: number): number {
+    return Math.abs(this.offset(i));
+  }
+
+  /** Circular: la última pieza encadena con la primera. */
+  protected goTo(i: number): void {
+    const total = this.cases.length;
+    this.active.set(((i % total) + total) % total);
+    this.syncActiveTeaser();
+  }
+
+  protected nextPiece(): void {
+    this.goTo(this.active() + 1);
+  }
+
+  protected prevPiece(): void {
+    this.goTo(this.active() - 1);
+  }
+
+  /** Solo la tarjeta centrada se mueve: las demás quedan quietas y mudas. */
+  private syncActiveTeaser(): void {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    setTimeout(() => {
+      this.doc.querySelectorAll<HTMLVideoElement>('.pcard video').forEach((v) => v.pause());
+      const active = this.doc.querySelector<HTMLVideoElement>('.pcard--active video');
+      if (active) {
+        void active.play().catch(() => undefined);
+      }
+    }, 0);
+  }
+
+  // ── Visor de la pieza completa (YouTube) ──────────────────────────────────
+  /** Pieza abierta en el visor; null = cerrado. */
+  protected readonly activeCase = signal<HomeCase | null>(null);
+  /** El iframe se sanea una vez por ID: no se reconstruye en cada ciclo. */
+  private embedCache: { id: string; url: SafeResourceUrl } | null = null;
+
+  /** URL del reproductor. Solo se pide cuando el visor está abierto. */
+  protected embedUrl(item: HomeCase): SafeResourceUrl | null {
+    if (!item.youtube) {
+      return null;
+    }
+    if (this.embedCache?.id === item.youtube) {
+      return this.embedCache.url;
+    }
+    const url = this.sanitizer.bypassSecurityTrustResourceUrl(
+      `https://www.youtube-nocookie.com/embed/${item.youtube}?autoplay=1&rel=0&modestbranding=1&playsinline=1&color=white`,
+    );
+    this.embedCache = { id: item.youtube, url };
+    return url;
+  }
+
+  /** Abre la pieza completa. Sin ID no hay nada que ver: no se abre nada. */
+  protected openCase(item: HomeCase): void {
+    if (!item.youtube) {
+      return;
+    }
+    this.lastFocus = this.doc.activeElement as HTMLElement | null;
+    this.activeCase.set(item);
+    this.doc.body.classList.add('is-reel-open');
+    // El foco entra en el visor: Esc y Tab funcionan sin ratón.
+    setTimeout(() => this.doc.querySelector<HTMLButtonElement>('.reel__close')?.focus(), 0);
+  }
+
+  protected closeCase(): void {
+    if (!this.activeCase()) {
+      return;
+    }
+    this.activeCase.set(null);
+    this.doc.body.classList.remove('is-reel-open');
+    this.lastFocus?.focus();
+    this.lastFocus = null;
+  }
+
+  /** Tarjeta que abrió el visor, para devolverle el foco al cerrar. */
+  private lastFocus: HTMLElement | null = null;
+
   private readonly hero = viewChild<ElementRef<HTMLElement>>('heroSection');
   private readonly video = viewChild<ElementRef<HTMLVideoElement>>('heroVideo');
+
+  /**
+   * El explicativo de la sección de herramientas. `preload="none"`: los 9 MB
+   * solo viajan cuando alguien pulsa play, así la sección no pesa al cargar.
+   */
+  protected readonly film = {
+    src: '/Media/video/synappta-como-funciona.mp4',
+    poster: '/Media/video/synappta-como-funciona.webp',
+    duration: '1:36',
+  };
+  /** Hasta el primer play no hay barra de controles: solo el póster y el botón. */
+  protected readonly filmStarted = signal(false);
+  protected readonly filmPlaying = signal(false);
+  protected readonly filmMuted = signal(false);
+  /** 0 → 1, para la barra de progreso. */
+  protected readonly filmProgress = signal(0);
+  protected readonly filmTime = signal('0:00');
+  /** Si el navegador no puede decodificar el MP4, se ofrece abrirlo aparte. */
+  protected readonly filmError = signal(false);
 
   /** Clip activo del hero (aleatorio por visita, ver ngAfterViewInit). */
   protected readonly heroClip = signal<HeroClip>(HERO_CLIPS[0]);
@@ -168,7 +309,7 @@ export class HomeComponent implements AfterViewInit {
   protected readonly steps: readonly HomeStep[] = [
     {
       index: '01',
-      title: 'Escribí la idea',
+      title: 'Escribe la idea',
       text: 'Un brief, un guion o dos líneas de lo que quieres contar. Eliges formato, duración y cuántas tomas.',
     },
     {
@@ -188,34 +329,43 @@ export class HomeComponent implements AfterViewInit {
     },
   ];
 
+  /**
+   * El teaser local (8 s, mudo) se reproduce en hover; el clic abre la pieza
+   * completa desde YouTube. `youtube` es solo el ID: el iframe se construye
+   * aquí y no viaja ninguna petición a Google hasta que alguien toca.
+   */
   protected readonly cases: readonly HomeCase[] = [
     {
-      vertical: 'Telco · campaña de temporada',
+      vertical: 'Brilla · fútbol',
       headline: 'Sálgase del trancón',
       detail: 'Cast, locación, storyboard y piezas para campaña de temporada.',
       video: '/Media/piezas/salgase-del-trancon.mp4',
       poster: '/Media/piezas/salgase-del-trancon.webp',
+      youtube: '_trcNNm1HgA',
     },
     {
-      vertical: 'Telco · Mundial',
+      vertical: 'Brilla · Mundial',
       headline: 'Ya lo tienes',
       detail: 'Segunda pieza del mismo universo: continúa el cast y el tono.',
       video: '/Media/piezas/ya-lo-tienes.mp4',
       poster: '/Media/piezas/ya-lo-tienes.webp',
+      youtube: '3CRD9XwaM74',
     },
     {
-      vertical: 'Telco · Navidad',
+      vertical: 'Brilla · Navidad',
       headline: 'Temporada de deseos',
       detail: '24 escenas dirigidas, del concepto a la pieza final de 30 segundos.',
       video: '/Media/piezas/temporada-de-deseos.mp4',
       poster: '/Media/piezas/temporada-de-deseos.webp',
+      youtube: 'hcUgdYEqIhc',
     },
     {
-      vertical: 'Banca · retail',
+      vertical: 'Banca · Pichincha',
       headline: 'Black Friday',
       detail: 'Cápsulas de oferta, casting consistente y montaje en el editor de la plataforma.',
       video: '/Media/piezas/black-friday.mp4',
       poster: '/Media/piezas/black-friday.webp',
+      youtube: 'SubadtHf5cI',
     },
     {
       vertical: 'Tecnología · producto',
@@ -230,6 +380,7 @@ export class HomeComponent implements AfterViewInit {
       detail: 'Testimonial con producto real y locación en obra.',
       video: '/Media/piezas/argos.mp4',
       poster: '/Media/piezas/argos.webp',
+      youtube: 'HwH22cyGckM',
     },
     {
       vertical: 'Bebidas · producto',
@@ -237,6 +388,15 @@ export class HomeComponent implements AfterViewInit {
       detail: 'Producto y momento de consumo en clave publicitaria.',
       video: '/Media/piezas/smirnoff.mp4',
       poster: '/Media/piezas/smirnoff.webp',
+      youtube: 'ax5H0e983Vw',
+    },
+    {
+      // Sin teaser local: la lámina es el frame del propio tráiler.
+      vertical: 'Serie · tráiler',
+      headline: 'Swipe Right',
+      detail: 'Tráiler de la serie hecha enteramente con IA, distribuida en plataformas digitales.',
+      poster: '/Media/piezas/swipe-right.webp',
+      youtube: '0tGa2tHJ2lU',
     },
   ];
 
@@ -252,13 +412,72 @@ export class HomeComponent implements AfterViewInit {
     video.pause();
   }
 
-  /** Tap en móvil: alterna reproducción. */
-  protected togglePiece(video: HTMLVideoElement): void {
+  // ── Explicativo de la sección de herramientas ────────────────────────────
+
+  /** Arranca con sonido: solo se llama desde un clic, así el navegador lo permite. */
+  protected playFilm(video: HTMLVideoElement): void {
+    this.filmStarted.set(true);
+    video.muted = this.filmMuted();
+    void video.play().catch(() => this.filmPlaying.set(false));
+  }
+
+  /** Play/pausa desde el propio video o desde la barra. */
+  protected toggleFilm(video: HTMLVideoElement): void {
     if (video.paused) {
-      this.playPiece(video);
+      void video.play().catch(() => undefined);
     } else {
-      this.pausePiece(video);
+      video.pause();
     }
+  }
+
+  protected onFilmTime(event: Event): void {
+    const video = event.target as HTMLVideoElement;
+    const total = Number.isFinite(video.duration) ? video.duration : 0;
+    this.filmProgress.set(total > 0 ? video.currentTime / total : 0);
+    this.filmTime.set(this.clock(video.currentTime));
+  }
+
+  /** Si el navegador saltó al final o se reanuda, la barra refleja la duración real. */
+  protected onFilmMeta(event: Event): void {
+    const video = event.target as HTMLVideoElement;
+    this.filmTime.set(this.clock(video.currentTime));
+  }
+
+  protected onFilmEnded(): void {
+    this.filmPlaying.set(false);
+    this.filmProgress.set(1);
+  }
+
+  /** Clic en la barra: se busca el punto exacto. */
+  protected seekFilm(event: MouseEvent, video: HTMLVideoElement): void {
+    const track = event.currentTarget as HTMLElement | null;
+    if (!track) {
+      return;
+    }
+    const rect = track.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+    if (Number.isFinite(video.duration) && video.duration > 0) {
+      video.currentTime = ratio * video.duration;
+      this.filmProgress.set(ratio);
+      this.filmTime.set(this.clock(video.currentTime));
+    }
+  }
+
+  protected toggleFilmMute(video: HTMLVideoElement): void {
+    const next = !video.muted;
+    video.muted = next;
+    this.filmMuted.set(next);
+  }
+
+  protected expandFilm(video: HTMLVideoElement): void {
+    const frame = video.parentElement ?? video;
+    void frame.requestFullscreen?.().catch(() => undefined);
+  }
+
+  /** 96 s → «1:36», para la barra de tiempo. */
+  private clock(seconds: number): string {
+    const safe = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
+    return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, '0')}`;
   }
 
   private lastSync = 0;
