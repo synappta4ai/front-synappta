@@ -70,7 +70,6 @@
 }
 
 .hero__intro {
-  will-change: opacity;
 }
 
 .hero__kicker {
@@ -121,9 +120,6 @@
   font-size: 0.9rem;
   letter-spacing: 0.02em;
   color: rgb(255 255 255 / 26%);
-  transition:
-    color 200ms ease,
-    transform 200ms ease;
 }
 
 .hero__chapter.is-active {
@@ -158,7 +154,6 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: rgb(255 255 255 / 62%);
-  transition: opacity 180ms linear;
 }
 
 /* Pantallas bajas (laptops 720p, ventanas a media altura): el hero entra
@@ -271,7 +266,6 @@
 }
 
 .tools__cta i {
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .tools__cta:hover {
@@ -372,9 +366,7 @@
   border-radius: 1.1rem;
   transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
   transform-style: preserve-3d;
-  transition: border-color 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.35s ease;
-  will-change: transform;
+  transition: border-color 0.3s ease;
 }
 
 /* Foco de luz que sigue al cursor. */
@@ -388,12 +380,10 @@
     transparent 65%
   );
   opacity: 0;
-  transition: opacity 0.35s ease;
 }
 
 .tool-card:hover {
   border-color: rgb(231 254 100 / 45%);
-  box-shadow: 0 18px 44px -24px rgb(231 254 100 / 55%);
 }
 
 .tool-card:hover .tool-card__glow {
@@ -409,7 +399,6 @@
   line-height: 1;
   color: rgb(255 255 255 / 6%);
   letter-spacing: -0.04em;
-  transition: color 0.35s ease, transform 0.35s ease;
 }
 
 .tool-card:hover .tool-card__num {
@@ -427,7 +416,6 @@
   background: rgb(231 254 100 / 10%);
   border: 1px solid rgb(231 254 100 / 22%);
   border-radius: 0.75rem;
-  transition: background 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .tool-card__icon i {
@@ -445,14 +433,12 @@
   line-height: 1.2;
   color: #fff;
   letter-spacing: -0.01em;
-  transition: transform 0.3s ease;
 }
 
 .tool-card__text {
   font-size: 0.8125rem;
   line-height: 1.6;
   color: rgb(255 255 255 / 58%);
-  transition: color 0.3s ease;
 }
 
 .tool-card:hover .tool-card__text {
@@ -467,7 +453,6 @@
   color: rgb(255 255 255 / 38%);
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  transition: color 0.3s ease;
 }
 
 .tool-card:hover .tool-card__meta {
@@ -523,7 +508,6 @@
   color: rgb(255 255 255 / 60%);
   text-transform: uppercase;
   letter-spacing: 0.16em;
-  transition: color 0.3s ease;
 }
 
 .tool-card--stat__value {
@@ -533,7 +517,6 @@
   line-height: 1;
   color: #fff;
   letter-spacing: -0.02em;
-  transition: color 0.3s ease, transform 0.3s ease;
 }
 
 .tool-card--stat .tool-card__text {
@@ -609,9 +592,6 @@
   box-shadow:
     0 0 0 10px rgb(255 255 255 / 7%),
     0 18px 44px -22px rgb(0 0 0 / 85%);
-  transition:
-    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow 0.35s ease;
 }
 
 .film__disc i {
@@ -662,7 +642,6 @@
   background: rgb(255 255 255 / 8%);
   border: 1px solid rgb(255 255 255 / 16%);
   border-radius: 50%;
-  transition: background 0.25s ease, color 0.25s ease;
 }
 
 .film__btn:hover {
@@ -797,7 +776,6 @@
   opacity: 0.18;
   filter: grayscale(0.5) brightness(0.55) contrast(1.05);
   mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 45%) 55%, transparent 94%);
-  transition: opacity 0.5s ease, filter 0.5s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tool-card__media--whole {
@@ -852,11 +830,6 @@
     rotateY(calc(var(--off) * -9deg))
     scale(calc(1 - var(--abs) * 0.07));
   opacity: calc(1 - var(--abs) * 0.26);
-  transition:
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.45s ease,
-    border-color 0.3s ease;
-  will-change: transform;
   cursor: pointer;
 }
 
@@ -1005,7 +978,6 @@
   background: transparent;
   border: 1px solid rgb(255 255 255 / 18%);
   border-radius: 0.6rem;
-  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
 .carousel__nav button:hover {
@@ -1058,7 +1030,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pcard {
-    transition: opacity 0.2s ease;
+    transition: none;
   }
 }
 
@@ -1076,7 +1048,6 @@
 
 .reel__box {
   width: min(1100px, 100%);
-  animation: reel-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes reel-in {
@@ -1122,7 +1093,6 @@
   background: rgb(255 255 255 / 8%);
   border: 1px solid rgb(255 255 255 / 16%);
   border-radius: 50%;
-  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .reel__close:hover {

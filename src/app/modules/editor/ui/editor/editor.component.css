@@ -261,7 +261,6 @@ input[type='range']:focus-visible {
   position: absolute;
   border-radius: var(--radius-full);
   background: transparent;
-  transition: background 0.12s ease;
 }
 
 .ed-split:hover::after,
@@ -424,7 +423,6 @@ input[type='range']:focus-visible {
   place-items: center;
   background: rgb(0 0 0 / 0.45);
   opacity: 0;
-  transition: opacity 0.12s ease;
 }
 
 .ed-asset__thumb:hover .ed-asset__add,
